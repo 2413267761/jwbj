@@ -51,5 +51,5 @@ class PasswordForm(FlaskForm):
 			raise ValidationError('当前密码不正确')
 
 class SearchForm(FlaskForm):
-	search = StringField('search', validators=[DataRequired()])
+	search = StringField('search', validators=[DataRequired(), Length(1, 64, message='搜索内容不能超过64个字符')])
 

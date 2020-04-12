@@ -9,6 +9,7 @@ from app.extensions import db
 from ..import db, sitemap
 from app.util import get_bing_img_url
 
+
 @main.before_request
 def before_request():
     if '/css/' in request.path or '/js/' in request.path or '/img/' in request.path:
@@ -126,7 +127,7 @@ def archive():
         tag['articles'].append(a)
     return render_template('archives.html',time_tag = time_tag)
 
-@main.route('/search/', methods=['GET', 'POST'])
+@main.route('/search/', methods=['POST'])
 def search():
     if not g.search_form.validate_on_submit():
         return redirect(url_for('.index'))
@@ -137,7 +138,7 @@ def search():
 @main.route('/search_results/<query>', methods=['GET', 'POST'])
 def search_results(query):
     page = request.args.get('page', 1, type=int)
-    articles = Article.query.filter(Article.body.like('%%%s%%' % query)).order_by(Article.timestamp.desc()). \
+    articles = Article.query.filter(Article.content_html.like('%%%s%%' % query)).order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template('search_result.html', articles=articles, query=query)
 

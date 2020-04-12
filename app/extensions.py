@@ -2,9 +2,7 @@
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
-from flask_login import LoginManager
 from flask_migrate import Migrate
-
 
 class AppHelper(object):
     def init_app(self, app, db=None, directory=None, **kwargs):

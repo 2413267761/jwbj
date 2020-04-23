@@ -30,6 +30,7 @@
 
 ## 运行
 
+Linux 下运行环境配置
 ```bash
 $ git clone https://gitee.com/pojoin/h3blog.git
 $ cd h3blog
@@ -41,6 +42,22 @@ $ flask initdb #创建数据库
 $ export FLASK_ENV=development
 $ flask run # 启动
 ```
+
+windows 下运行环境配置
+
+```bash
+> git clone https://gitee.com/pojoin/h3blog.git
+> cd h3blog
+> python -m venv venv  #创建python虚拟环境
+> .\venv\Scripts\activate.bat #激活虚拟环境
+> 
+> pip install -r requirements.txt # 安装项目依赖，可能不全，根据提示自行安装即可
+> flask initdb #创建数据库
+> export FLASK_ENV=development
+> flask run # 启动
+```
+
+`首次访问后台先创建后台管理账号：http://127.0.0.1:5000/admin 根据提示创建账号，并登录`
 
 **项目配置文件推荐是.env进行私密配置，这也可以减少配置文件的修改**
 

@@ -16,7 +16,7 @@ def before_request():
         return
     g.tags = Tag.query.all()
     g.categorys = Category.query.all()
-    g.recent_articles = Article.query.filter(Article.state ==1).order_by(Article.timestamp.desc()).limit(5).all()
+    g.recent_articles = Article.query.filter(Article.state ==1).order_by(Article.timestamp.desc()).limit(10).all()
     g.search_form = SearchForm(prefix='search')
 
 

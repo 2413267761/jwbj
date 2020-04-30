@@ -17,6 +17,7 @@ class User(UserMixin, db.Model):
     last_seen = db.Column(db.DateTime(), default=datetime.utcnow)
     status = db.Column(db.Boolean, default=False)
     role = db.Column(db.Boolean, default=False)
+    avatar = db.Column(db.String(120),default='')
     articles = db.relationship('Article', backref='author', lazy='dynamic')
 
     @property
@@ -142,6 +143,21 @@ class Article(db.Model):
     def __repr__(self):
         return '<Title %r>' % self.title
 
+
+class Comment(db.Model):
+    '''
+    评论
+    '''
+    __tablename__ = 'comment'
+    id = db.Column(db.Integer, primary_key=True)
+    author_id = db.Column(db.Integer, db.ForeignKey('user.id'), default=0)
+    author = db.relationship('user', db.foreign_keys=[author_id], backref='comments', lazy='dynamic')
+    to_user_id = db.Column(db.Integer, db.ForeignKey('user.id'), default=0)
+    content = db.Column(db.String(1024))
+    pid = db.Column(db.Integer,default=0)
+    reply_id = db.Column(db.Integer,default=0)
+    state = db.Column(db.Integer,default=0)
+    timestamp = db.Column(db.DateTime, default=datetime.now)
 
 class Recommend(db.Model):
     '''

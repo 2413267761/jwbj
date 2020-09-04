@@ -28,6 +28,17 @@
                         <li class="list-group-item ml-5 border-0" title="提示：已验证邮箱的用户有更多特权！">
                             <span class="font-weight-bold">邮 箱：</span>
                             <span>{{current_user.email}}</span>
+                            {% if not current_user.email_state %}
+                            <a class="btn btn-info btn-sm mx-lg-3 mx-sm-2">验证</a>
+                            {% endif %}
+                        </li>
+
+                        <li class="list-group-item ml-5 border-0" title="">
+                            <span class="font-weight-bold">网 址：</span>
+                            <span>{{current_user.email}}</span>
+                            {% if not current_user.email_state %}
+                            <a class="btn btn-info btn-sm mx-lg-3 mx-sm-2">验证</a>
+                            {% endif %}
                         </li>
                         
                     </ul>

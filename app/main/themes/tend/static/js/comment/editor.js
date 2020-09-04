@@ -1,5 +1,4 @@
 $(function() {
-	console.log('==============')
 	var simplemde = new SimpleMDE({
 		element: document.getElementById("comment-form"),
 		autoDownloadFontAwesome:false,
@@ -101,7 +100,8 @@ $(function() {
             alert("评论字数(含空格)为：" + content.length + "，超过1048，请精简后再提交！");
             return;
         }
-        var base_t = sessionStorage.getItem('base_t');
+		var base_t = sessionStorage.getItem('base_t');
+		base_t = 0;
         var now_t = Date.parse(new Date());
         if (base_t) {
             var tt = now_t - base_t;
@@ -114,29 +114,29 @@ $(function() {
         } else {
             sessionStorage.setItem('base_t', now_t)
         };
-        var csrf = $(this).data('csrf');
         var article_id = $(this).data('article-id');
         var URL = $(this).data('ajax-url');
-        var rep_id = sessionStorage.getItem('rep_id');
-        $.ajaxSetup({
-            data: {
-                'csrfmiddlewaretoken': csrf
-            }
-        });
+		var rep_id = sessionStorage.getItem('rep_id');
+		if(!rep_id) {
+			rep_id = 0;
+		}
         $.ajax({
             type: 'post',
             url: URL,
             data: {
-                'rep_id': rep_id,
+                'reply_id': rep_id,
                 'content': content,
                 'article_id': article_id
             },
             dataType: 'json',
             success: function(ret) {
-                simplemde.value('')
-                sessionStorage.removeItem('rep_id');
-                sessionStorage.setItem('new_point', ret.new_point);
-                window.location.reload();
+				console.log(ret)
+				if(ret.code === 1){
+					simplemde.value('')
+					sessionStorage.removeItem('rep_id');
+					sessionStorage.setItem('new_point', ret.id);
+					window.location.reload();
+				}
             },
             error: function(ret) {
                 alert(ret.msg);

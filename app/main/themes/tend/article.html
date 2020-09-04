@@ -112,38 +112,7 @@
         </div>
     </div>
 
-    <!--评论开始-->
-    <div class="card mt-2 rounded-0 border-0" id="comment-block">
-        <div class="card border-0 rounded-0 f-16" id="editor-block">
-            {% if current_user.is_authenticated %}
-            <div class="card-body p-2 p-md-3">
-                <textarea class="form-control rounded-0" id="comment-form" name="text" placeholder="评论请使用 markdown 语法"
-                    rows="5" required></textarea>
-            </div>
-            <div class="card-footer border-0 bg-white py-0 px-2 px-md-3" id="editor-footer">
-                <button type="button" class="btn btn-info btn-sm float-right f-16" id="push-com"
-                    data-csrf="WGg9basdDRoK8clCAQ72StrUIv8Ge5EK9Mcf4QapULGmEKhT6YTivLN5L6iO9bwU" data-article-id="41"
-                    data-ajax-url="/comment/add/">提交评论</button>
-            </div>
-            {% else %}
-            <div class="card-body text-center m-2 m-md-3 f-16" id="no-editor">
-                <div>您尚未登录，请
-                    <a class="text-danger" href="{{url_for('main.login')}}">登录</a> 或
-                    <a class="text-danger" href="{{url_for('main.regist')}}">注册</a> 后评论
-                </div>
-            </div>
-            {% endif %}
-        </div>
-
-        <div class="card-body p-2 p-md-3 f-17" id="comment-list">
-            <ul class="list-unstyled">
-                <div class="mb-3">
-                    <strong>18&nbsp;人参与&nbsp;|&nbsp;36&nbsp;条评论</strong>
-                </div>
-
-            </ul>
-        </div>
-    </div>
-    <!--评论结束-->
+    {% import "macros/_comment.html" as macro %}
+    {{ macro.macro_comment(article,current_user) }}
 </div>
 {% endblock %}

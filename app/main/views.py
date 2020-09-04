@@ -1,10 +1,11 @@
 from flask import render_template, redirect, request, current_app, \
-    url_for, g, send_from_directory, abort, flash
+    url_for, g, send_from_directory, abort, flash, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from . import main
 from app.models import Article, Tag, Category, article_tag, Recommend, User, \
-     InvitationCode, OnlineTool
-from .forms import SearchForm, LoginForm,RegistForm, PasswordForm, InviteRegistForm
+     InvitationCode, OnlineTool, Comment
+from .forms import SearchForm, LoginForm,RegistForm, PasswordForm, InviteRegistForm, \
+    CommentForm
 from app.extensions import db
 from ..import db, sitemap
 from app.util import get_bing_img_url
@@ -106,6 +107,25 @@ def category_hot(c):
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
     return render_template('category.html', articles=articles, category=cty,orderby='hot')
+
+@main.route('/comment/add/', methods=['GET', 'POST'])
+@login_required
+def comment_add():
+    form = CommentForm()
+    ret = {}
+    ret['code'] = 0
+    if form.validate_on_submit():
+        c = Comment()
+        form.populate_obj(c)
+        c.user_id = current_user.id
+        db.session.add(c)
+        a = Article.query.filter(Article.id == c.article_id).first()
+        a.comment_num = a.comments.count()
+        db.session.commit()
+        ret['code'] = 1
+        ret['id'] = c.id
+
+    return jsonify(ret)
 
 @main.route('/archive/',methods=['GET'])
 def archive():

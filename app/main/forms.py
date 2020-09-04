@@ -3,7 +3,7 @@ __author__ = '何三'
 
 from flask_wtf import FlaskForm
 from flask_login import current_user
-from wtforms import StringField,PasswordField, BooleanField, SubmitField
+from wtforms import StringField,PasswordField, BooleanField, SubmitField, IntegerField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
 from app.models import User, InvitationCode
 
@@ -53,3 +53,8 @@ class PasswordForm(FlaskForm):
 class SearchForm(FlaskForm):
 	search = StringField('search', validators=[DataRequired(), Length(1, 64, message='搜索内容不能超过64个字符')])
 
+
+class CommentForm(FlaskForm):
+    article_id = IntegerField('文章', validators=[DataRequired()])
+    reply_id = IntegerField('回复评论', default=0)
+    content = StringField('评论', validators=[DataRequired()])

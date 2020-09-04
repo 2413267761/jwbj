@@ -6,7 +6,7 @@ from flask import Flask, render_template, request
 from flask_sqlalchemy import get_debug_queries
 from flask_wtf.csrf import CSRFError
 from app.util import pretty_date
-from app.extensions import db, sitemap, login_manager, migrate,app_helper
+from app.extensions import db, sitemap, login_manager, csrf, migrate,app_helper
 from app.settings import config
 from app.template_filter import register_template_filter
 from app.models import AccessLog
@@ -61,6 +61,7 @@ def register_logging(app):
 
 def register_extensions(app):
     db.init_app(app)
+    csrf.init_app(app)
     login_manager.init_app(app)
     sitemap.init_app(app)
     migrate.init_app(app,db=db)

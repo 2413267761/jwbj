@@ -12,11 +12,15 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), unique=True, index=True)
     email = db.Column(db.String(64), unique=True, index=True)
+    email_state = db.Column(db.Boolean,default=False)
     password_hash = db.Column(db.String(128))
+    name = db.Column(db.String(64),nullable=False, default='')
+    website = db.Column(db.String(128),nullable=False,default='',comment='网址')
     member_since = db.Column(db.DateTime(), default=datetime.utcnow)
     last_seen = db.Column(db.DateTime(), default=datetime.utcnow)
     status = db.Column(db.Boolean, default=False)
     role = db.Column(db.Boolean, default=False)
+    avatar = db.Column(db.String(120),default='')
     articles = db.relationship('Article', backref='author', lazy='dynamic')
 
     @property
@@ -87,6 +91,7 @@ class Article(db.Model):
     thumbnail = db.Column(db.String(200))
     state = db.Column(db.Integer,default=0)
     vc = db.Column(db.Integer,default=0)
+    comment_num = db.Column(db.Integer,nullable=False, default=0)
     timestamp = db.Column(db.DateTime, index=True, default=datetime.now)
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'))
@@ -142,6 +147,26 @@ class Article(db.Model):
     def __repr__(self):
         return '<Title %r>' % self.title
 
+
+class Comment(db.Model):
+    '''
+    评论
+    '''
+    __tablename__ = 'comment'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
+    user = db.relationship('User',backref=db.backref('comments',lazy='dynamic'), lazy=True)
+    article_id = db.Column(db.Integer, db.ForeignKey('article.id'), nullable=False, default=0, comment='关联的文章id')
+    article = db.relationship('Article',backref=db.backref('comments',lazy='dynamic',order_by=id.desc()), lazy=True)
+    content = db.Column(db.String(1024))
+    reply_id = db.Column(db.Integer, db.ForeignKey('comment.id'), default=0, comment='回复对应的评论id')
+    replies = db.relationship('Comment', back_populates='comment')
+    comment = db.relationship('Comment', back_populates='replies', remote_side=[id])
+    timestamp = db.Column(db.DateTime, default=datetime.now)
+
+    def __repr__(self):
+        return '<user_id: %r, article_id: %r,reply_id: %r, content: %r>' % (self.user_id,self.article_id,self.reply_id,self.content)
 
 class Recommend(db.Model):
     '''

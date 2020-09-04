@@ -1,10 +1,19 @@
 {% extends 'common/base.html' %}
 {% block css %}
 {{ super() }}
+<link href="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.css" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/detail.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/monokai.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/base_comment.css') }}" rel="stylesheet">
 {% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.js"></script>
+<script src="{{url_for('main.static',filename='js/comment/activate-power.js')}}"></script>
+<script src="{{url_for('main.static',filename='js/comment/editor.js')}}"></script>
+{% endblock %}
+
 {% block title %}{{ article.title }}-{{article.category.title}}-何三笔记{% endblock %}
 {% block keywords %} {{article.title}}-何三笔记 {% endblock %}
 {% block description %} {{article.summary|truncate(80,killwords=True,leeway=0) }} {% endblock %}
@@ -28,7 +37,7 @@
             <hr>
             <div class="text-center f-13">
                 <span class="mx-2" data-toggle="tooltip" data-placement="bottom" title=""
-                    data-original-title="最后编辑于{{article.timestamp.strftime("%Y年%m月%d日")}}">{{article.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</span>
+                    data-original-title="最后编辑于{{article.timestamp.strftime('%Y年%m月%d日')}}">{{article.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</span>
                 <span class="mx-2">阅读 {{article.vc}}</span>
                 <!-- <a class="mx-2 to-com" href="#comment-block">评论 1</a> -->
             </div>
@@ -36,7 +45,8 @@
                 {{article.content_html|hidden_content|safe}}
             </div>
             <blockquote class="p-1 f-14 mt-3" style="border-left: 4px solid #dc3545;">
-                <p class="m-1"><strong>版权声明：</strong>如无特殊说明，文章均为<a href='{{url_for('main.index')}}'>何三笔记</a>原创，转载请注明出处</p>
+                <p class="m-1"><strong>版权声明：</strong>如无特殊说明，文章均为<a href="{{url_for('main.index')}}">何三笔记</a>原创，转载请注明出处
+                </p>
                 <p class="m-1"><strong>本文链接：</strong><a href="{{request.url}}">{{request.url}}</a></p>
             </blockquote>
             <div class="tag-cloud my-4">
@@ -101,6 +111,11 @@
             </div>
         </div>
     </div>
+    {% if config.H3BLOG_COMMENT %}
 
+    {% import "macros/_comment.html" as macro %}
+    {{ macro.macro_comment(article,current_user) }}
+
+    {% endif %}
 </div>
 {% endblock %}

@@ -111,8 +111,11 @@
             </div>
         </div>
     </div>
+    {% if config.H3BLOG_COMMENT %}
 
     {% import "macros/_comment.html" as macro %}
     {{ macro.macro_comment(article,current_user) }}
+
+    {% endif %}
 </div>
 {% endblock %}

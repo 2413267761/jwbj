@@ -51,6 +51,7 @@
 
     $("#img-file").change(function () {
         var formdata = new FormData();
+        formdata.append('csrf_token','{{csrf_token()}}');
         formdata.append('file', $("#img-file")[0].files[0]); //获取图片信息
         $.ajax({
             url: "{{url_for('admin.upload')}}",

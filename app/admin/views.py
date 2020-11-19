@@ -81,9 +81,15 @@ def articles():
 @login_required
 @admin_required
 def article_edit(id):
+    '''加载编辑文章'''
     article = Article.query.get(int(id))
     form = ArticleForm(obj=article)
+    #当请求参数editor为空，使用文章原来编辑器
+    editor = request.args.get('editor', article.editor)
+    form.editor.data = editor
     form.tags.data = ','.join([t.name for t in article.tags.all()])
+    if editor == 'tinymce':
+        return render_template('admin/write_tinymce.html',form=form)
     return render_template('admin/write.html', form=form)
 
 
@@ -100,8 +106,9 @@ def write():
             a = Article.query.get(int(form.id.data))
         if a :
             a.title = form.title.data.strip()
+            a.editor = form.editor.data
             a.content = form.content.data
-            a.content_html = a.content_to_html()
+            a.content_html = a.content_to_html() if a.editor == 'markdown' else form.content_html.data
             a.summary = form.summary.data
             a.thumbnail = form.thumbnail.data
             a.category = cty
@@ -113,11 +120,11 @@ def write():
             db.session.commit()
         else:
             # --------以下功能是将文章信息插入数据库
-            a = Article(title=form.title.data.strip(), content=form.content.data,
+            a = Article(title=form.title.data.strip(), content=form.content.data, editor = form.editor.data,
                         thumbnail = form.thumbnail.data,name = form.name.data.strip(),
                         state = form.state.data,summary = form.summary.data,
                         category=cty, author=current_user._get_current_object())
-            a.content_html = a.content_to_html()
+            a.content_html = a.content_to_html() if a.editor == 'markdown' else form.content_html.data
             db.session.add(a)
             db.session.commit()
             if not a.name and len(a.name) == 0 :
@@ -137,7 +144,11 @@ def write():
         if isAjax() :
             msg = '发布成功' if int(form.state.data) == 1 else '保存成功' 
             return jsonify({'code':1,'msg':msg,'id':a.id})
-
+    
+    editor = request.args.get('editor', current_app.config.get('H3BLOG_EDITOR'))
+    form.editor.data = editor
+    if editor == 'tinymce':
+        return render_template('admin/write_tinymce.html',form=form)
     return render_template('admin/write.html', form=form)
 
 @admin.route('/users', methods=['GET', 'POST'])

@@ -85,6 +85,7 @@ class Article(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     title = db.Column(db.String(120), index=True)
     name = db.Column(db.String(64),index=True,unique=True)
+    editor = db.Column(db.String(10),nullable=False, default='')
     content = db.Column(db.Text)
     content_html = db.Column(db.Text)
     summary = db.Column(db.String(300))

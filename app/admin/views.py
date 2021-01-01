@@ -289,9 +289,18 @@ def categroy_add():
     """
     form = CategoryForm()
     if form.validate_on_submit():
-        c = Category(title=form.title.data.strip(),
-                name=form.name.data.strip(),
-                desp = form.desp.data)
+        c = Category()
+        form.populate_obj(c)
+        # c = Category(title=form.title.data.strip(),
+        #         name=form.name.data.strip(),
+        #         desp = form.desp.data,
+        #         tpl_mold = form.tpl_mold.data,
+        #         tpl_list = form.tpl_list.data.strip(),
+        #         tpl_page = form.tpl_page.data.strip(),
+        #         content = form.content.data,
+        #         seo_title = form.seo_title.data,
+        #         seo_description = form.seo_description.data,
+        #         seo_keywords = form.seo_keywords.data)
         db.session.add(c)
         db.session.commit()  
         return redirect(url_for('admin.categorys'))
@@ -308,9 +317,7 @@ def categroy_edit(id):
     c = Category.query.get(id)
     form = CategoryForm()
     if form.validate_on_submit():
-        c.title = form.title.data.strip()
-        c.name = form.name.data.strip()
-        c.desp = form.desp.data
+        form.populate_obj(c)
         db.session.commit()
         return redirect(url_for('admin.categorys'))
 

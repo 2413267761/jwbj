@@ -59,6 +59,13 @@ class Category(db.Model):
     title = db.Column(db.String(64),unique=True,index=True)
     name = db.Column(db.String(64), unique=True, index=True)
     desp = db.Column(db.String(300))
+    tpl_list = db.Column(db.String(300)) #列表模板
+    tpl_page = db.Column(db.String(300)) #单页/详情模板
+    tpl_mold = db.Column(db.String(20)) #模板类型 list,single_page
+    content = db.Column(db.Text) # 如果是单页，可以录入信息内容
+    seo_title = db.Column(db.String(100))
+    seo_description = db.Column(db.String(300))
+    seo_keywords = db.Column(db.String(300))
     articles = db.relationship('Article', backref='category', lazy='dynamic')
 
     def __repr__(self):

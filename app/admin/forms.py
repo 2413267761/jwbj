@@ -5,6 +5,7 @@ from wtforms.validators import DataRequired, Length, Email, Regexp, EqualTo
 from wtforms import ValidationError
 from ..models import User, Category, Article
 from datetime import datetime
+import os
 
 
 class LoginForm(FlaskForm):
@@ -99,11 +100,26 @@ class ArticleForm(FlaskForm):
             raise ValidationError('路径已经存在')
 
 class CategoryForm(FlaskForm):
-    id = HiddenField('id')
+    # id = HiddenField('id')
     title = StringField('名称',validators=[DataRequired()])
     name = StringField('标识',validators=[DataRequired()])
     desp = TextAreaField('描述')
+    tpl_mold = SelectField('类型', choices=[('list', '列表模板'), ('single_page', '单页模板')])
+    tpl_list = SelectField('类型')
+    tpl_page = SelectField('详情模板')
+    content = TextAreaField('内容')
+    seo_title = StringField('SEO标题')
+    seo_keywords = StringField('SEO关键词')
+    seo_description = TextAreaField('SEO描述')
     submit = SubmitField('提交')
+
+    def __init__(self,*args,**kwargs):
+        super(CategoryForm, self).__init__(*args, **kwargs)
+        base_path = os.path.join(os.getcwd(), 'app', 'main', 'themes', 'tend')
+        tpls = [ (t,t) for t in os.listdir(base_path)]
+        self.tpl_list.choices = tpls
+        self.tpl_page.choices = tpls
+        
 
 
 class RecommendForm(FlaskForm):

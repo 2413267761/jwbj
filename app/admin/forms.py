@@ -76,7 +76,7 @@ class ArticleForm(FlaskForm):
     content_html = TextAreaField('文章内容')
     editor = HiddenField('编辑器',default='')
     category_id = SelectField('分类',coerce=int, default=1,validators=[DataRequired('请选择分类')])
-    tags = StringField('标签')
+    tags = StringField('标签', render_kw={'data-role': 'tagsinput'})
     state = HiddenField('状态',default=0)
     thumbnail = HiddenField('缩略图',default='/static/img/thumbnail.jpg')
     summary = TextAreaField('概述',validators=[Length(0, 300, message='长度必须设置在300个字符内')])

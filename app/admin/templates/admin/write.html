@@ -4,12 +4,16 @@
 <link rel="stylesheet" href="{{url_for('.static',filename='editor_md/editormd.min.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='css/write.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='lib/jquery_datepicker/css/foundation-datepicker.css')}}">
+<link rel="stylesheet" href="{{url_for('.static',filename='css/tagsinput.css')}}">
+<link rel="stylesheet" href="{{url_for('.static',filename='css/typeaheadjs.css')}}">
 {% endblock %}
 {% block js %}
 {{ super() }}
 <script src="{{url_for('.static',filename='editor_md/editormd.min.js')}}"></script>
 <script src="{{url_for('.static',filename='lib/jquery_datepicker/js/foundation-datepicker.js')}}"></script>
 <script src="{{url_for('.static',filename='lib/jquery_datepicker/js/foundation-datepicker.zh-CN.js')}}"></script>
+<script src="{{url_for('.static',filename='js/tagsinput.js')}}"></script>
+<script src="{{url_for('.static',filename='lib/typeahead/typeahead.bundle.min.js')}}"></script>
 <script>
 
     var imagehosting_for = "thumbnail-img";
@@ -79,6 +83,7 @@
         });
 
         function save(state) {
+            $('input[name="tags"]').val($('#tags').val());
             $.ajax({
                 url: '{{url_for("admin.write")}}',
                 type: "post",
@@ -135,6 +140,16 @@
 			format: 'yyyy-mm-dd hh:ii:ss',
 			pickTime: true
 		});
+
+        //tags
+        $('#tags').tagsinput({
+            typeahead: {
+                // source: function(query) {
+                //     return $.get('http://someservice.com');
+                // }
+                source: ['Amsterdam', 'Washington', 'Sydney', 'Beijing', 'Cairo']
+            }
+        });
     })
 </script>
 {% endblock %}
@@ -196,7 +211,7 @@
                         </div>
                     </div>
                     <!--category end-->
-                    <div id="tags" class="card mt-3">
+                    <div id="tags_div" class="card mt-3">
                         <h6 class="card-title p-2 border-bottom">标签</h6>
                         <div class="card-body">
                             {{form.tags(class='form-control')}}

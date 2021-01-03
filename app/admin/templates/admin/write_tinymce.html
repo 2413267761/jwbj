@@ -4,6 +4,8 @@
 <link rel="stylesheet" href="{{url_for('.static',filename='editor_md/editormd.min.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='css/write.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='lib/jquery_datepicker/css/foundation-datepicker.css')}}">
+<link rel="stylesheet" href="{{url_for('.static',filename='css/tagsinput.css')}}">
+<link rel="stylesheet" href="{{url_for('.static',filename='css/typeaheadjs.css')}}">
 {% endblock %}
 {% block js %}
 {{ super() }}
@@ -11,6 +13,8 @@
 <script src="{{url_for('.static',filename='lib/jquery_datepicker/js/foundation-datepicker.js')}}"></script>
 <script src="{{url_for('.static',filename='lib/jquery_datepicker/js/foundation-datepicker.zh-CN.js')}}"></script>
 <script src="{{url_for('.static',filename='lib/tinymce/js/tinymce/tinymce.min.js')}}"></script>
+<script src="{{url_for('.static',filename='js/tagsinput.js')}}"></script>
+<script src="{{url_for('.static',filename='lib/typeahead/typeahead.bundle.min.js')}}"></script>
 <script>
 
     var imagehosting_for = "thumbnail-img";
@@ -148,7 +152,17 @@
         $('#timestamp').fdatepicker({
 			format: 'yyyy-mm-dd hh:ii:ss',
 			pickTime: true
-		});
+        });
+        
+        //tags
+        $('#tags').tagsinput({
+            typeahead: {
+                // source: function(query) {
+                //     return $.get('http://someservice.com');
+                // }
+                source: ['Amsterdam', 'Washington', 'Sydney', 'Beijing', 'Cairo']
+            }
+        });
     })
 </script>
 {% endblock %}

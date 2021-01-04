@@ -158,7 +158,7 @@ def search():
 @main.route('/search_results/<query>', methods=['GET', 'POST'])
 def search_results(query):
     page = request.args.get('page', 1, type=int)
-    articles = Article.query.filter(Article.content_html.like('%%%s%%' % query)).order_by(Article.timestamp.desc()). \
+    articles = Article.query.filter(Article.content_html.like('%%%s%%' % query), Article.state == 1).order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template('search_result.html', articles=articles, query=query)
 

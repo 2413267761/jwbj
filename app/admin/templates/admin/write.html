@@ -83,7 +83,7 @@
         });
 
         function save(state) {
-            $('input[name="tags"]').val($('#tags').val());
+            // $('#tags').val($('#tags').val());
             $.ajax({
                 url: '{{url_for("admin.write")}}',
                 type: "post",

@@ -51,7 +51,8 @@
     this.multiple = (this.isSelect && element.hasAttribute('multiple'));
     this.objectItems = options && options.itemValue;
     this.placeholderText = element.hasAttribute('placeholder') ? this.$element.attr('placeholder') : '';
-    this.name = element.hasAttribute('name') ? this.$element.attr('name') : '';
+    //this.name = element.hasAttribute('name') ? this.$element.attr('name') : '';
+    this.name = '';
     this.type = element.hasAttribute('type') ? this.$element.attr('type') : 'text';
     this.inputSize = Math.max(1, this.placeholderText.length);
 

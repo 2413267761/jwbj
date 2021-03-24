@@ -234,3 +234,12 @@ class OnlineTool(db.Model):
     sn = db.Column(db.Integer,default=0)
     state = db.Column(db.Integer, default=1)
     timestamp = db.Column(db.DateTime, default=datetime.now)
+
+class Setting(db.Model):
+    '''
+    数据库配置信息
+    '''
+    __tablename__ = 'setting'
+    id = db.Column(db.Integer, primary_key=True)
+    skey = db.Column(db.String(64),index=True,unique=True)
+    svalue = db.Column(db.String(800), default='')

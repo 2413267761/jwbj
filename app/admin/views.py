@@ -1,11 +1,15 @@
+from sys import prefix
+from typing import Set
 from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory
 from flask_login import login_user, logout_user, login_required, current_user
+from wtforms.fields.core import SelectField
 from . import admin
 from app.extensions import db,app_helper
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
-        ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm
+        ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
+        SettingForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
-    OnlineTool
+    OnlineTool, Setting
 import os
 from datetime import datetime
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
@@ -28,7 +32,7 @@ def login():
     user = User.query.filter_by(status=True).first()
     if not user:
         add_admin_form = AddAdminForm(prefix='add_admin')
-        if add_admin_form.validate_on_submit():
+        if request.method == 'POST' and add_admin_form.validate_on_submit():
             u = User(username=add_admin_form.username.data.strip(),
                      email=add_admin_form.email.data.strip(),
                      password=add_admin_form.password.data.strip(),
@@ -41,7 +45,7 @@ def login():
 
         return render_template('admin/add_admin.html', addAdminForm=add_admin_form)
     else:
-        if login_form.validate_on_submit():
+        if request.method == 'POST' and login_form.validate_on_submit():
             u = User.query.filter_by(username=login_form.username.data.strip()).first()
             if u is None:
                 flash({'error': '帐号未注册！'})
@@ -98,7 +102,7 @@ def article_edit(id):
 @admin_required
 def write():
     form = ArticleForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         # --------以下功能是增加文章的分类
         cty = Category.query.get(int(form.category_id.data))
         a = None
@@ -157,7 +161,7 @@ def write():
 def users():
     add_user_form = AddUserForm(prefix='add_user')
     delete_user_form = DeleteUserForm(prefix='delete_user')
-    if add_user_form.validate_on_submit():
+    if request.method == 'POST' and add_user_form.validate_on_submit():
         if add_user_form.role.data == 'True':
             role = True
         else:
@@ -208,7 +212,7 @@ def user_edit(user_id):
 @admin_required
 def password():
     change_password_form = ChangePasswordForm(prefix='change_password')
-    if change_password_form.validate_on_submit():
+    if request.method == 'POST' and change_password_form.validate_on_submit():
         if current_user.verify_password(change_password_form.old_password.data.strip()):
             current_user.password = change_password_form.password.data.strip()
             # db.session.add(current_user)
@@ -288,7 +292,7 @@ def categroy_add():
     添加分类
     """
     form = CategoryForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         c = Category()
         form.populate_obj(c)
         # c = Category(title=form.title.data.strip(),
@@ -316,7 +320,7 @@ def categroy_edit(id):
     """
     c = Category.query.get(id)
     form = CategoryForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         form.populate_obj(c)
         db.session.commit()
         return redirect(url_for('admin.categorys'))
@@ -370,7 +374,7 @@ def recommends_add():
     添加推荐
     '''
     form = RecommendForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         r = Recommend(title=form.title.data.strip(),
                 url=form.url.data,
                 img = form.img.data,
@@ -391,7 +395,7 @@ def recommends_edit(id):
     """
     r = Recommend.query.get(id)
     form = RecommendForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         r.title = form.title.data.strip()
         r.url = form.url.data
         r.img = form.img.data
@@ -429,7 +433,7 @@ def invit_codes():
     邀请码
     '''
     form = InvitcodeForm()
-    if form.validate_on_submit:
+    if request.method == 'POST' and form.validate_on_submit:
         count = int(form.count.data)
         cs = gen_invit_code(count,15)
         for c in cs:
@@ -449,9 +453,42 @@ def settings():
     '''
     系统设置
     '''
-    Cfg = config[current_app.config['CONFIG_NAME']]
+    form = SettingForm()
+    settings = Setting.query.all()
+    setting_dict = {}
+    for s in settings:
+        setting_dict[s.skey] = s
+    if request.method == 'POST' and form.validate_on_submit:
+        form_dict = form.to_dict()
+        for name in form_dict:
+            s = setting_dict.get(name, None)
+            if s :
+                s.svalue = form_dict.get(name)
+            else:
+                s = Setting()
+                s.skey = name
+                s.svalue = form_dict.get(name)
+                db.session.add(s)
+            if name == 'h3blog_template':
+                tpl_path = form_dict.get(name)
+                from app.main import main as main_blueprint, change_static_folder
+                change_static_folder(main_blueprint, tpl_path)
+        db.session.commit()
+        
+
+    # Cfg = config[current_app.config['CONFIG_NAME']]
     # app_helper.app.config.from_object(Cfg)
-    return render_template('admin/settings.html')
+    app_helper.config_update()
+
+    for name in form._fields:
+        s = setting_dict.get(name, None)
+        if s :
+            if name in ['h3blog_comment','h3blog_register_invitecode']:
+                form._fields[name].data = True if s.svalue == '1' else False
+            else:
+                form._fields[name].data = s.svalue
+    
+    return render_template('admin/settings.html', form = form)
 
 @admin.route('/online_tools')
 @login_required

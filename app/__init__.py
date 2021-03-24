@@ -6,7 +6,7 @@ from flask import Flask, render_template, request
 from flask_sqlalchemy import get_debug_queries
 from flask_wtf.csrf import CSRFError
 from app.util import pretty_date
-from app.extensions import db, sitemap, login_manager, csrf, migrate,app_helper
+from app.extensions import db, sitemap, login_manager, csrf, migrate,app_helper, db_config
 from app.settings import config
 from app.template_filter import register_template_filter
 from app.models import AccessLog
@@ -66,13 +66,15 @@ def register_extensions(app):
     sitemap.init_app(app)
     migrate.init_app(app,db=db)
     app_helper.init_app(app)
+    db_config.init_app(app, db=db)
 
     
 
 
 def register_blueprints(app):
     # 注册蓝本 main
-    from app.main import main as main_blueprint
+    from app.main import main as main_blueprint, change_static_folder
+    change_static_folder(main_blueprint, app.config['H3BLOG_TEMPLATE'])
     app.register_blueprint(main_blueprint)
 
     # 注册蓝本 admin

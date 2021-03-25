@@ -49,7 +49,8 @@ class BaseConfig(object):
     H3BLOG_UPLOAD_PATH = os.path.join(basedir, 'uploads')
     H3BLOG_ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp']
     H3BLOG_TONGJI_SCRIPT = os.getenv('H3BLOG_TONGJI_SCRIPT','') #统计代码
-    H3BLOG_EXTEND_META = os.getenv('H3BLOG_EXTEND_META', '') # 扩展meta
+    H3BLOG_EXTEND_META = os.getenv('H3BLOG_EXTEND_META', '') # 扩展META
+    H3BLOG_ROBOTS = os.getenv('H3BLOG_ROBOTS', 'User-agent: *\nAllow: /') # 网站robots定义
 
     MAX_CONTENT_LENGTH = 32 * 1024 * 1024
 

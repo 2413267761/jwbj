@@ -198,7 +198,7 @@ def sitemap():
 
 @main.route('/robots.txt')
 def robots():
-    return send_from_directory(main.static_folder,'robots.txt')
+    return current_app.config['H3BLOG_ROBOTS']
 
 @main.route('/tool/')
 def tool():

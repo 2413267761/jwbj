@@ -179,6 +179,7 @@ class SettingForm(FlaskForm):
 
     h3blog_tongji_script = TextAreaField('网站统计代码', default='')
     h3blog_extend_meta = TextAreaField('网站META', default= '')
+    h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
 
     submit = SubmitField('提交')
 

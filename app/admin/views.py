@@ -474,6 +474,7 @@ def settings():
                 from app.main import main as main_blueprint, change_static_folder
                 change_static_folder(main_blueprint, tpl_path)
         db.session.commit()
+        flash({'success': '修改成功！'})
         
 
     # Cfg = config[current_app.config['CONFIG_NAME']]

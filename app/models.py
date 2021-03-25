@@ -66,6 +66,8 @@ class Category(db.Model):
     seo_title = db.Column(db.String(100))
     seo_description = db.Column(db.String(300))
     seo_keywords = db.Column(db.String(300))
+    sn = db.Column(db.Integer, default=0) #排序编号
+    visible = db.Column(db.Boolean, default=True) #是否隐藏
     articles = db.relationship('Article', backref='category', lazy='dynamic')
 
     def __repr__(self):
@@ -82,6 +84,7 @@ class Tag(db.Model):
     __tablename__ = 'tag'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(64),nullable=False, unique=True, index=True)
+    visible = db.Column(db.Boolean, default=True) #是否隐藏
 
     def __repr__(self):
         return '<Name %r>' % self.name

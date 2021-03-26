@@ -1,12 +1,19 @@
-from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory
+from sys import prefix
+from typing import Set
+from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory,make_response
+from flask.helpers import send_file
 from flask_login import login_user, logout_user, login_required, current_user
+from wtforms.fields.core import SelectField
+
+from app import util
 from . import admin
 from app.extensions import db,app_helper
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
-        ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm
+        ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
+        SettingForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
-    OnlineTool
-import os
+    OnlineTool, Setting
+import os, io
 from datetime import datetime
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
     baidu_push_urls, strip_tags, gen_invit_code
@@ -28,7 +35,7 @@ def login():
     user = User.query.filter_by(status=True).first()
     if not user:
         add_admin_form = AddAdminForm(prefix='add_admin')
-        if add_admin_form.validate_on_submit():
+        if request.method == 'POST' and add_admin_form.validate_on_submit():
             u = User(username=add_admin_form.username.data.strip(),
                      email=add_admin_form.email.data.strip(),
                      password=add_admin_form.password.data.strip(),
@@ -41,7 +48,7 @@ def login():
 
         return render_template('admin/add_admin.html', addAdminForm=add_admin_form)
     else:
-        if login_form.validate_on_submit():
+        if request.method == 'POST' and login_form.validate_on_submit():
             u = User.query.filter_by(username=login_form.username.data.strip()).first()
             if u is None:
                 flash({'error': '帐号未注册！'})
@@ -98,7 +105,7 @@ def article_edit(id):
 @admin_required
 def write():
     form = ArticleForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         # --------以下功能是增加文章的分类
         cty = Category.query.get(int(form.category_id.data))
         a = None
@@ -157,7 +164,7 @@ def write():
 def users():
     add_user_form = AddUserForm(prefix='add_user')
     delete_user_form = DeleteUserForm(prefix='delete_user')
-    if add_user_form.validate_on_submit():
+    if request.method == 'POST' and add_user_form.validate_on_submit():
         if add_user_form.role.data == 'True':
             role = True
         else:
@@ -208,7 +215,7 @@ def user_edit(user_id):
 @admin_required
 def password():
     change_password_form = ChangePasswordForm(prefix='change_password')
-    if change_password_form.validate_on_submit():
+    if request.method == 'POST' and change_password_form.validate_on_submit():
         if current_user.verify_password(change_password_form.old_password.data.strip()):
             current_user.password = change_password_form.password.data.strip()
             # db.session.add(current_user)
@@ -218,6 +225,47 @@ def password():
             flash({'error': '无效的旧密码！'})
 
     return render_template('admin/password.html', changePasswordForm=change_password_form)
+
+
+@admin.route('/draw_preview', methods=['GET'])
+@login_required
+@admin_required
+def draw_preview():
+    width = request.args.get('width',type=int,default = 800)
+    height = request.args.get('height',type=int, default= 400)
+    background_color = request.args.get('background_color', '#424155')
+    title = request.args.get('title','何三笔记')
+    title_color = request.args.get('title_color','#ff0000')
+    print(title_color)
+    title_size = request.args.get('title_size',type=int, default= 60)
+    font_path = os.path.join(admin.static_folder,'fonts','站酷庆科黄油体.ttf')
+    d_config = {
+        'width': width,
+        'height': height,
+        'background_img': '',
+        'background_color': background_color,
+
+        'layers': [
+            {
+                'layer_type': 'text',
+                'color': title_color,
+                'font': {
+                    'font': font_path,
+                    'size': title_size,
+                },
+                'position': '0,0',
+                'align': 'center',
+                'text': title
+            }
+        ]
+    }
+    d = util.H3blogDrow()
+    d.parse_config(d_config)
+    img = d.draw()
+    bytesIO = io.BytesIO()
+    img.save(bytesIO, 'PNG')
+    bytesIO.seek(0)
+    return send_file(bytesIO, mimetype='image/png')
 
 
 @admin.route('/upload',methods=['POST'])
@@ -288,7 +336,7 @@ def categroy_add():
     添加分类
     """
     form = CategoryForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         c = Category()
         form.populate_obj(c)
         # c = Category(title=form.title.data.strip(),
@@ -316,7 +364,7 @@ def categroy_edit(id):
     """
     c = Category.query.get(id)
     form = CategoryForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         form.populate_obj(c)
         db.session.commit()
         return redirect(url_for('admin.categorys'))
@@ -370,7 +418,7 @@ def recommends_add():
     添加推荐
     '''
     form = RecommendForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         r = Recommend(title=form.title.data.strip(),
                 url=form.url.data,
                 img = form.img.data,
@@ -391,7 +439,7 @@ def recommends_edit(id):
     """
     r = Recommend.query.get(id)
     form = RecommendForm()
-    if form.validate_on_submit():
+    if request.method == 'POST' and form.validate_on_submit():
         r.title = form.title.data.strip()
         r.url = form.url.data
         r.img = form.img.data
@@ -429,7 +477,7 @@ def invit_codes():
     邀请码
     '''
     form = InvitcodeForm()
-    if form.validate_on_submit:
+    if request.method == 'POST' and form.validate_on_submit:
         count = int(form.count.data)
         cs = gen_invit_code(count,15)
         for c in cs:
@@ -449,9 +497,43 @@ def settings():
     '''
     系统设置
     '''
-    Cfg = config[current_app.config['CONFIG_NAME']]
+    form = SettingForm()
+    settings = Setting.query.all()
+    setting_dict = {}
+    for s in settings:
+        setting_dict[s.skey] = s
+    if request.method == 'POST' and form.validate_on_submit:
+        form_dict = form.to_dict()
+        for name in form_dict:
+            s = setting_dict.get(name, None)
+            if s :
+                s.svalue = form_dict.get(name)
+            else:
+                s = Setting()
+                s.skey = name
+                s.svalue = form_dict.get(name)
+                db.session.add(s)
+            if name == 'h3blog_template':
+                tpl_path = form_dict.get(name)
+                from app.main import main as main_blueprint, change_static_folder
+                change_static_folder(main_blueprint, tpl_path)
+        db.session.commit()
+        flash({'success': '修改成功！'})
+        
+
+    # Cfg = config[current_app.config['CONFIG_NAME']]
     # app_helper.app.config.from_object(Cfg)
-    return render_template('admin/settings.html')
+    app_helper.config_update()
+
+    for name in form._fields:
+        s = setting_dict.get(name, None)
+        if s :
+            if name in ['h3blog_comment','h3blog_register_invitecode']:
+                form._fields[name].data = True if s.svalue == '1' else False
+            else:
+                form._fields[name].data = s.svalue
+    
+    return render_template('admin/settings.html', form = form)
 
 @admin.route('/online_tools')
 @login_required

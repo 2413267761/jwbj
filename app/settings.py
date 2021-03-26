@@ -35,7 +35,7 @@ class BaseConfig(object):
     H3BLOG_DOMAIN = os.getenv('H3BLOG_DOMAIN','www.h3blog.com')
     H3BLOG_KEYWORDS = os.getenv('H3BLOG_KEYWORDS','python,flask,个人博客')
     H3BLOG_DESCRIPTION = os.getenv('H3BLOG_DESCRIPTION','一个注重创作的轻博客系统，选用python语言flask框架开发，前端采用bootstrap4轻量模板，注重内容创作与工具开发 ')
-    H3BLOG_EMAIL = os.getenv('H3BLOG_EMAIL')
+    H3BLOG_EMAIL = os.getenv('H3BLOG_EMAIL','')
     H3BLOG_POST_PER_PAGE = 10
     H3BLOG_MANAGE_POST_PER_PAGE = 15
     H3BLOG_COMMENT_PER_PAGE = 15
@@ -43,10 +43,14 @@ class BaseConfig(object):
     H3BLOG_REGISTER_INVITECODE = os.getenv('H3BLOG_REGISTER_INVITECODE',False)   # 是否开启邀请码注册
     H3BLOG_COMMENT = os.getenv("H3BLOG_COMMENT", False) # 是否开发评论，默认不开启
     H3BLOG_EDITOR = os.getenv('H3BLOG_EDITOR', 'markdown') # 默认编辑器
+    H3BLOG_TEMPLATE = os.getenv('H3BLOG_TEMPLATE', 'tend') # 前端模板
 
     H3BLOG_UPLOAD_TYPE = os.getenv('H3BLOG_UPLOAD_TYPE','') # 默认本地上传
     H3BLOG_UPLOAD_PATH = os.path.join(basedir, 'uploads')
     H3BLOG_ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp']
+    H3BLOG_TONGJI_SCRIPT = os.getenv('H3BLOG_TONGJI_SCRIPT','') #统计代码
+    H3BLOG_EXTEND_META = os.getenv('H3BLOG_EXTEND_META', '') # 扩展META
+    H3BLOG_ROBOTS = os.getenv('H3BLOG_ROBOTS', 'User-agent: *\nAllow: /') # 网站robots定义
 
     MAX_CONTENT_LENGTH = 32 * 1024 * 1024
 

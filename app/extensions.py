@@ -1,4 +1,5 @@
 
+from flask.app import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
@@ -6,8 +7,30 @@ from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
 
 class AppHelper(object):
-    def init_app(self, app, db=None, directory=None, **kwargs):
+    def init_app(self, app: Flask, db=None, directory=None, **kwargs):
         self.app = app
+    def config_update(self):
+        with db.get_engine(app=self.app).connect() as conn:
+            objs = conn.execute("select * from setting")
+            for o in objs:
+                if o.skey:
+                    if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
+                        v = True if o.svalue == '1' else False
+                        self.app.config[o.skey.upper()] = v
+                    else:
+                        self.app.config[o.skey.upper()] = o.svalue
+
+class DBConfig(object):
+    def init_app(self, app, db=None):
+        with db.get_engine(app=app).connect() as conn:
+            objs = conn.execute("select * from setting")
+            for o in objs:
+                if o.skey:
+                    if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
+                        v = True if o.svalue == '1' else False
+                        app.config[o.skey.upper()] = v
+                    else:
+                        app.config[o.skey.upper()] = o.svalue
         
 db = SQLAlchemy()
 sitemap = Sitemap()
@@ -15,6 +38,7 @@ login_manager = LoginManager()
 migrate = Migrate()
 app_helper = AppHelper()
 csrf = CSRFProtect()
+db_config = DBConfig()
 
 
 

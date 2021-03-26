@@ -111,6 +111,8 @@ class CategoryForm(FlaskForm):
     seo_title = StringField('SEO标题')
     seo_keywords = StringField('SEO关键词')
     seo_description = TextAreaField('SEO描述')
+    sn = StringField('排序', default=0)
+    visible = BooleanField('显示', default=True)
     submit = SubmitField('提交')
 
     def __init__(self,*args,**kwargs):
@@ -151,6 +153,51 @@ class BaidutongjiForm(FlaskForm):
     token = StringField('健值')
     status = SelectField('状态', choices=[('True', '启用'), ('False', '停用')])
     submit = SubmitField('提交')
+
+
+class SettingForm(FlaskForm):
+    h3blog_domain = StringField('网站域名', default='www.h3blog.com', validators=[DataRequired()])
+    h3blog_title = StringField('网站名称', default='何三笔记', validators=[DataRequired()])
+    h3blog_keywords = StringField('关键字', default='python blog')
+    h3blog_description = TextAreaField('网站描述')
+    
+    h3blog_comment = BooleanField(label='开启评论',default = False)
+    h3blog_register_invitecode = BooleanField(label='开启邀请注册', default = False)
+    h3blog_editor = SelectField('默认编辑器', choices=[('markdown', 'markdown'), ('tinymce', 'tinymce')], default = 'markdown')
+    h3blog_template = SelectField('模板')
+
+    h3blog_upload_type = SelectField('图片存储方式', choices=[('local','本地'),('qiniu', '七牛云')])
+    h3blog_allowed_image_extensions = StringField('运行图片后缀', default='png, jpg, jpeg, gif, webp')
+    qiniu_cdn_url = StringField('七牛cdn网址')
+    qiniu_bucket_name = StringField('七牛bucket')
+    qiniu_access_key = StringField('七牛accessKey')
+    qiniu_secret_key = StringField('七牛secretKey')
+
+    baidu_push_token = StringField('百度推送token')
+
+    sitemap_url_scheme = SelectField('sitemap协议', choices=[('http', 'http'), ('https','https')])
+
+    h3blog_tongji_script = TextAreaField('网站统计代码', default='')
+    h3blog_extend_meta = TextAreaField('网站META', default= '')
+    h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
+
+    submit = SubmitField('提交')
+
+    def __init__(self,*args,**kwargs):
+        super(SettingForm, self).__init__(*args, **kwargs)
+        base_path = os.path.join(os.getcwd(), 'app', 'main', 'themes')
+        tpls = [ (t,t) for t in os.listdir(base_path)]
+        self.h3blog_template.choices = tpls
+
+    def to_dict(self):
+        '''转换成map'''
+        ret = {}
+        for name in self._fields:
+            if name in ['csrf_token', 'submit']:
+                continue
+            ret[name] = self._fields[name].data
+        return ret
+
 
 
 class AddFolderForm(FlaskForm):

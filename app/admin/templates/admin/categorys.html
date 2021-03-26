@@ -12,7 +12,9 @@
                 <th scope="col">#</th>
                 <th scope="col">名称</th>
                 <th scope="col">标识</th>
-                <th scope="col">时间</th>
+                <th scope="col">类型</th>
+                <th scope="col">排序</th>
+                <th scope="col">显示/隐藏</th>
                 <th scope="col">操作</th>
               </tr>
             </thead>
@@ -22,7 +24,9 @@
                 <th scope="row">{{c.id}}</th>
                 <td>{{ c.title }}</td>
                 <td>{{c.name}}</td>
-                <td></td>
+                <td>{{'列表' if c.tpl_mold == 'list' else '单页'}}</td>
+                <td>{{c.sn}}</td>
+                <td>{{'显示' if c.visible else '隐藏'}}</td>
                 <td>
                     <a href="{{url_for('admin.categroy_edit',id=c.id)}}"
                     class="btn btn-outline-primary btn-sm">修改</a>

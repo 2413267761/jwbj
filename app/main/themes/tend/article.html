@@ -1,4 +1,4 @@
-{% extends 'common/base.html' %}
+{% extends 'tend/common/base.html' %}
 {% block css %}
 {{ super() }}
 <link href="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.css" rel="stylesheet">
@@ -120,7 +120,7 @@
     </div>
     {% if config.H3BLOG_COMMENT %}
 
-    {% import "macros/_comment.html" as macro %}
+    {% import "tend/macros/_comment.html" as macro %}
     {{ macro.macro_comment(article,current_user) }}
 
     {% endif %}

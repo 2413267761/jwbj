@@ -10,6 +10,9 @@ from app.extensions import db
 from ..import db, sitemap
 from app.util import get_bing_img_url
 
+def build_template_path(tpl: str) -> str:
+    """ 获取模板路径 """
+    return '{}/{}'.format(current_app.config['H3BLOG_TEMPLATE'], tpl)
 
 @main.before_request
 def before_request():
@@ -29,7 +32,7 @@ def index():
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
     recommends = Recommend.query.filter(Recommend.state == 1).order_by(Recommend.sn.desc()).all()
-    return render_template('index.html', articles=articles, recommends = recommends)
+    return render_template(build_template_path('index.html'), articles=articles, recommends = recommends)
 
 @main.route('/favicon.ico')
 def favicon():
@@ -42,7 +45,7 @@ def hot():
         order_by(Article.vc.desc()). \
         paginate(page,per_page=current_app.config['H3BLOG_POST_PER_PAGE'],error_out=False)
     recommends = Recommend.query.filter(Recommend.state == 1).order_by(Recommend.sn.desc()).all()
-    return render_template('index.html',articles=articles, recommends = recommends)
+    return render_template(build_template_path('index.html'),articles=articles, recommends = recommends)
 
 @main.route('/about/', methods=['GET', 'POST'])
 def about():
@@ -50,7 +53,7 @@ def about():
     if article :
         article.vc = article.vc + 1
         return render_template('article.html', article=article)
-    return render_template('about.html')
+    return render_template(build_template_path('about.html'))
 
 
 @main.route('/article/<name>/', methods=['GET', 'POST'])
@@ -60,12 +63,12 @@ def article(name):
         abort(404)
     article.vc = article.vc + 1
     db.session.commit()
-    return render_template('article.html', article=article)
+    return render_template(build_template_path('article.html'), article=article)
 
 @main.route('/tags/')
 def tags():
     tags = Tag.query.all()
-    return render_template('tags.html',tags = tags)
+    return render_template(build_template_path('tags.html'),tags = tags)
 
 
 @main.route('/tag/<t>/', methods=['GET'])
@@ -75,7 +78,7 @@ def tag(t):
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-    return render_template('tag.html', articles=articles, tag=tag,orderby='time')
+    return render_template(build_template_path('tag.html'), articles=articles, tag=tag,orderby='time')
 
 @main.route('/tag/<t>/hot/', methods=['GET'])
 def tag_hot(t):
@@ -84,7 +87,7 @@ def tag_hot(t):
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.vc.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-    return render_template('tag.html', articles=articles, tag=tag,orderby='hot')
+    return render_template(build_template_path('tag.html'), articles=articles, tag=tag,orderby='hot')
 
 
 @main.route('/category/<c>/', methods=['GET', 'POST'])
@@ -97,7 +100,7 @@ def category(c):
     articles = Article.query.filter_by(category=cty,state=1).order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
-    return render_template('category.html', articles=articles, category=cty,orderby='time')
+    return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='time')
 
 @main.route('/category/<c>/hot/', methods=['GET', 'POST'])
 def category_hot(c):
@@ -106,7 +109,7 @@ def category_hot(c):
     articles = Article.query.filter_by(category=cty,state=1).order_by(Article.vc.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
-    return render_template('category.html', articles=articles, category=cty,orderby='hot')
+    return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='hot')
 
 @main.route('/comment/add/', methods=['GET', 'POST'])
 @login_required
@@ -145,7 +148,7 @@ def archive():
             current_tag = a_t
         tag = time_tag[-1]
         tag['articles'].append(a)
-    return render_template('archives.html',time_tag = time_tag)
+    return render_template(build_template_path('archives.html'),time_tag = time_tag)
 
 @main.route('/search/', methods=['POST'])
 def search():
@@ -160,7 +163,7 @@ def search_results(query):
     page = request.args.get('page', 1, type=int)
     articles = Article.query.filter(Article.content_html.like('%%%s%%' % query), Article.state == 1).order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-    return render_template('search_result.html', articles=articles, query=query)
+    return render_template(build_template_path('search_result.html'), articles=articles, query=query)
 
 @sitemap.register_generator
 def sitemap():
@@ -195,13 +198,13 @@ def sitemap():
 
 @main.route('/robots.txt')
 def robots():
-    return send_from_directory(main.static_folder,'robots.txt')
+    return current_app.config['H3BLOG_ROBOTS']
 
 @main.route('/tool/')
 def tool():
     tools = OnlineTool.query.order_by(OnlineTool.sn.desc()). \
         filter(OnlineTool.state == True).all()
-    return render_template('tool.html',tools = tools)
+    return render_template(build_template_path('tool.html'),tools = tools)
 
 
 @main.route('/login', methods=['GET', 'POST'])
@@ -220,7 +223,7 @@ def login():
         elif not u.verify_password(login_form.password.data.strip()):
             flash({'error': '密码不正确！'})
 
-    return render_template('login.html', form=login_form)
+    return render_template(build_template_path('login.html'), form=login_form)
 
 @main.route('/regist', methods=['GET', 'POST'])
 def regist():
@@ -248,7 +251,7 @@ def regist():
         login_user(user=u)
         flash({'success':'欢迎{}注册成功'.format(u.username)})
         return redirect(request.args.get('next',url_for('main.index')))
-    return render_template('regist.html',form=form)
+    return render_template(build_template_path('regist.html'),form=form)
 
 @main.route('/logout')
 @login_required
@@ -260,7 +263,7 @@ def logout():
 @main.route('/profile/',methods=['GET'])
 def profile():
     '''个人信息'''
-    return render_template('profile.html')
+    return render_template(build_template_path('profile.html'))
 
 @main.route('/password',methods=['GET','POST'])
 def password():
@@ -272,7 +275,7 @@ def password():
             db.session.commit()
         flash({'success':'修改密码成功'})
         return redirect(url_for('.profile'))
-    return render_template('password.html',form=form)
+    return render_template(build_template_path('password.html'),form=form)
 
 
 @main.route('/bing_bg')

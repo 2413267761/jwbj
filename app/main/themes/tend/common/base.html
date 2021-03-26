@@ -7,16 +7,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
         <meta name="referrer" content="origin">
         <!-- TDK and ICO -->
-        <title>{% block title %}何三笔记{% endblock %}</title>
+        <title>{% block title %}{{config.H3BLOG_TITLE}}{% endblock %}</title>
         
-        <meta name="description" content="{% block description %}一个专注以技术为中心拓展的python赚钱门道{% endblock %}">
-        <meta name="keywords" content="{% block keywords %}flask博客,flask,python爬虫,python基础,博客优化{% endblock %}">
-        <!--站长验证-->
-        <meta name="baidu-site-verification" content="9chaCtERqG" />
-        <meta name="sogou_site_verification" content="uQmFx36O7K"/>
-        <meta name="shenma-site-verification" content="1e0fe812667879da041d2ccfb043e487_1582938606"> 
-        <meta name="360-site-verification" content="388e8868752fa8bc281794c9c3306453" />
-        <meta name="msvalidate.01" content="93B618C424BF8AF3B38E662846EBF1E8" />
+        <meta name="description" content="{% block description %}{{config.H3BLOG_DESCRIPTION}}{% endblock %}">
+        <meta name="keywords" content="{% block keywords %}{{config.H3BLOG_KEYWORDS}}{% endblock %}">
+
+        {{config.H3BLOG_EXTEND_META | safe}}
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -36,7 +32,7 @@
     </head>
 
     <body>
-        {% include 'common/header.html' %}
+        {% include 'tend/common/header.html' %}
         <main>
         {% block main %}
             <div class="container">
@@ -45,13 +41,13 @@
                     {% block content %}{% endblock %}
                     </div>
                     <div class="col-lg-4">
-                    {% include 'common/sidebar.html' %}
+                    {% include 'tend/common/sidebar.html' %}
                     </div>
                 </div>
             </div>
         {% endblock %}
         </main>
-        {% include 'common/footer.html' %}
+        {% include 'tend/common/footer.html' %}
         {% block js %}
             <!-- Optional JavaScript -->
             <!-- jQuery first, then Popper.js, then Bootstrap JS -->
@@ -65,28 +61,8 @@
             <script src="{{url_for('main.static',filename='js/js.cookie.min.js')}}"></script>
             <!-- Custom scripts for this template -->
             <script src="{{url_for('main.static',filename='js/blog.js')}}"></script>
-            <script type="text/javascript">
-                var _hmt = _hmt || [];
-                (function() {
-                  var hm = document.createElement("script");
-                  hm.src = "https://hm.baidu.com/hm.js?1f02ec4e9d769ae54b147d0b288eea96";
-                  var s = document.getElementsByTagName("script")[0]; 
-                  s.parentNode.insertBefore(hm, s);
-                })();
-
-                (function(){
-                    var bp = document.createElement('script');
-                    var curProtocol = window.location.protocol.split(':')[0];
-                    if (curProtocol === 'https') {
-                        bp.src = 'https://zz.bdstatic.com/linksubmit/push.js';
-                    }
-                    else {
-                        bp.src = 'http://push.zhanzhang.baidu.com/push.js';
-                    }
-                    var s = document.getElementsByTagName("script")[0];
-                    s.parentNode.insertBefore(bp, s);
-                })();
-            </script>                
+            <!--网站统计代码-->
+            {{config.H3BLOG_TONGJI_SCRIPT | safe}}
         {% endblock %}
     </body>
 </html>

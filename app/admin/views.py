@@ -1,8 +1,11 @@
 from sys import prefix
 from typing import Set
-from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory
+from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory,make_response
+from flask.helpers import send_file
 from flask_login import login_user, logout_user, login_required, current_user
 from wtforms.fields.core import SelectField
+
+from app import util
 from . import admin
 from app.extensions import db,app_helper
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
@@ -10,7 +13,7 @@ from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUse
         SettingForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
     OnlineTool, Setting
-import os
+import os, io
 from datetime import datetime
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
     baidu_push_urls, strip_tags, gen_invit_code
@@ -222,6 +225,47 @@ def password():
             flash({'error': '无效的旧密码！'})
 
     return render_template('admin/password.html', changePasswordForm=change_password_form)
+
+
+@admin.route('/draw_preview', methods=['GET'])
+@login_required
+@admin_required
+def draw_preview():
+    width = request.args.get('width',type=int,default = 800)
+    height = request.args.get('height',type=int, default= 400)
+    background_color = request.args.get('background_color', '#424155')
+    title = request.args.get('title','何三笔记')
+    title_color = request.args.get('title_color','#ff0000')
+    print(title_color)
+    title_size = request.args.get('title_size',type=int, default= 60)
+    font_path = os.path.join(admin.static_folder,'fonts','站酷庆科黄油体.ttf')
+    d_config = {
+        'width': width,
+        'height': height,
+        'background_img': '',
+        'background_color': background_color,
+
+        'layers': [
+            {
+                'layer_type': 'text',
+                'color': title_color,
+                'font': {
+                    'font': font_path,
+                    'size': title_size,
+                },
+                'position': '0,0',
+                'align': 'center',
+                'text': title
+            }
+        ]
+    }
+    d = util.H3blogDrow()
+    d.parse_config(d_config)
+    img = d.draw()
+    bytesIO = io.BytesIO()
+    img.save(bytesIO, 'PNG')
+    bytesIO.seek(0)
+    return send_file(bytesIO, mimetype='image/png')
 
 
 @admin.route('/upload',methods=['POST'])

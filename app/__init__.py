@@ -50,9 +50,6 @@ def check_setup(app: Flask) -> None:
             app.start = True
         except:
             pass
-        print('存在')
-    else:
-        print('不存在')
     
     @app.before_request
     def request_check_start():

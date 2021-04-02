@@ -35,31 +35,44 @@ def setup():
     elif step == 3: # 保存管理员账号
         form = AddAdminForm()
         if request.method == 'POST' and form.validate_on_submit():
-            u = User(username=form.username.data.strip(),
-                     email=form.email.data.strip(),
-                     password=form.password.data.strip(),
+            session['username'] = form.username.data.strip()
+            session['email'] = form.email.data.strip()
+            session['password'] = form.password.data.strip()
+        return render_template("admin/setup/setup-step3.html")
+    elif step == 4: #安装数据
+        #1、检查并连接数据库
+        uri = session['dburi']
+        if check_db_uri(uri):
+            create_config(uri)
+            try:
+                from app.config import Config
+                current_app.config.from_object(Config)
+                db.create_all()
+                #创建管理员账号
+                u = User(username=session['username'],
+                     email=session['email'],
+                     password= session['password'],
                      status=True, role=True
                      )
-            db.session.add(u)
-            db.session.commit()
-        return render_template("admin/setup/setup-step3.html")
+                db.session.add(u)
+                db.session.commit()
+                return render_template("admin/setup/setup-step4.html")
+            except Exception as e:
+                print(e)
+                return render_template("admin/setup/setup-step3.html")
     form = ConfigForm()
     return render_template("admin/setup/setup.html", form = form)
 
 def setup_step2():
     form = ConfigForm()
-    if form.validate_on_submit:
+    if form.validate_on_submit and request.method == 'POST':
         uri = form.uri.data.strip()
         if not check_db_uri(uri):
-            # create_config(uri)
-            # try:
-            #     from app.config import Config
-            #     current_app.config.from_object(Config)
-            #     db.create_all()
-            # except:
             return render_template('admin/setup/setup-step1.html', form = form)
-    form = AddAdminForm()
-    return render_template("admin/setup/setup-step2.html", addAdminForm = form)
+        session['dburi'] = uri
+        form = AddAdminForm()
+        return render_template("admin/setup/setup-step2.html", addAdminForm = form)
+    return render_template("admin/setup/setup-step1.html", form = form)
 
 @admin.route('/', methods=['GET', 'POST'])
 @login_required

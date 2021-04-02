@@ -74,7 +74,7 @@ def tags():
 @main.route('/tag/<t>/', methods=['GET'])
 def tag(t):
     page = request.args.get('page', 1, type=int)
-    tag = Tag.query.filter_by(name=t).first()
+    tag = Tag.query.filter(Tag.code == t).first()
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.timestamp.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
@@ -83,7 +83,7 @@ def tag(t):
 @main.route('/tag/<t>/hot/', methods=['GET'])
 def tag_hot(t):
     page = request.args.get('page', 1, type=int)
-    tag = Tag.query.filter_by(name=t).first()
+    tag = Tag.query.filter(Tag.code == t).first()
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.vc.desc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
@@ -187,7 +187,7 @@ def sitemap():
     #标签
     yield 'main.tags',{},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     for t in tags:
-        yield 'main.tag',{'t':t.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
+        yield 'main.tag',{'t':t.code},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     for t in tags:
         yield 'main.tag_hot',{'t':t.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
 

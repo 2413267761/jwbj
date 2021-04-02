@@ -142,10 +142,7 @@ def write():
         for tg in form.tags.data.split(','):
             if tg.strip() == '':
                 continue
-            t = Tag.query.filter_by(name=tg.strip()).first()
-            if not t:
-                t = Tag(name=tg.strip())
-                db.session.add(t)
+            t = Tag.add(tg)
             if t not in a.tags :
                 a.tags.append(t)
         if isAjax() :

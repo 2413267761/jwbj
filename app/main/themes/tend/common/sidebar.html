@@ -37,7 +37,7 @@
     <div class="card-body px-0 py-3">
         <div class="tag-cloud"> 
          {% for t in g.tags %}
-         <a href="/tag/{{t.name}}/" class="tags f-16" id="tag-{{t.id}}"
+         <a href="/tag/{{t.code}}/" class="tags f-16" id="tag-{{t.id}}"
             title="{{t.name}}">{{t.name}}</a>
          {% endfor %}
         </div>

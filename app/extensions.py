@@ -22,15 +22,18 @@ class AppHelper(object):
 
 class DBConfig(object):
     def init_app(self, app, db=None):
-        with db.get_engine(app=app).connect() as conn:
-            objs = conn.execute("select * from setting")
-            for o in objs:
-                if o.skey:
-                    if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
-                        v = True if o.svalue == '1' else False
-                        app.config[o.skey.upper()] = v
-                    else:
-                        app.config[o.skey.upper()] = o.svalue
+        try:
+            with db.get_engine(app=app).connect() as conn:
+                objs = conn.execute("select * from setting")
+                for o in objs:
+                    if o.skey:
+                        if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
+                            v = True if o.svalue == '1' else False
+                            app.config[o.skey.upper()] = v
+                        else:
+                            app.config[o.skey.upper()] = o.svalue
+        except:
+            print('连接数据库失败或setting表不存在')
         
 db = SQLAlchemy()
 sitemap = Sitemap()

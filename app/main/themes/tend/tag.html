@@ -14,16 +14,16 @@
             <a href="{{url_for('main.tags')}}">标签云</a>
         </li>
         <li class="breadcrumb-item">
-            <a href="{{url_for('main.tag',t=tag.name)}}">{{tag.name}}</a>
+            <a href="{{url_for('main.tag',t=tag.code)}}">{{tag.name}}</a>
         </li>
     </ol>
 </nav>
 <!--end-->
 <!--排序方式-->
 <div class="text-secondary font-weight-bold py-2 f-15 choice">
-    <a class="pb-2 {{ 'active' if orderby == 'time' else '' }}" href="{{url_for('.tag',t=tag.name)}}">
+    <a class="pb-2 {{ 'active' if orderby == 'time' else '' }}" href="{{url_for('.tag',t=tag.code)}}">
         <i class="fa fa-bars mr-1"></i>时间排序</a>
-    <a class="pb-2 ml-4 {{ 'active' if orderby == 'hot' else ''}}" href="{{url_for('.tag_hot',t=tag.name)}}">
+    <a class="pb-2 ml-4 {{ 'active' if orderby == 'hot' else ''}}" href="{{url_for('.tag_hot',t=tag.code)}}">
         <i class="fa fa-fire mr-1"></i>热度排序</a>
 </div>
 <!--排序方式结束-->
@@ -64,9 +64,9 @@
 <!--文章列表结束-->
 <div>
     {% if orderby == 'hot' %}
-    {{ page_macros.pagination_widget(articles, '.tag_hot',t=tag.name) }}
+    {{ page_macros.pagination_widget(articles, '.tag_hot',t=tag.code) }}
     {% else %}
-    {{ page_macros.pagination_widget(articles, '.tag',t=tag.name) }}
+    {{ page_macros.pagination_widget(articles, '.tag',t=tag.code) }}
     {% endif %}
 </div>
 

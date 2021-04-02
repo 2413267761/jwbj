@@ -16,7 +16,8 @@ def build_template_path(tpl: str) -> str:
 
 @main.before_request
 def before_request():
-    if '/css/' in request.path or '/js/' in request.path or '/img/' in request.path:
+    if request.endpoint == 'main.static':
+    # if '/css/' in request.path or '/js/' in request.path or '/img/' in request.path:
         return
     g.tags = Tag.query.all()
     g.categorys = Category.query.all()

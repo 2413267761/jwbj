@@ -2,6 +2,8 @@
 import os
 import sys
 import hashlib
+from flask import current_app, render_template
+from flask.app import Flask
 
 basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
@@ -84,6 +86,28 @@ config = {
     'testing': TestingConfig,
     'production': ProductionConfig
 }
+
+def exist_config() -> bool:
+    return _exist_config(current_app)
+
+
+def _exist_config(app: Flask) -> bool:
+    filename = "{}/config.py".format(app.root_path)
+    print(filename)
+    return os.path.exists(filename)
+
+
+def create_config(db_uri:str) -> None:
+    config_name = current_app.config['CONFIG_NAME']
+    import_config = 'ProductionConfig'
+    if config_name == 'development':
+        import_config = 'DevelopmentConfig'
+    elif config_name == 'testing':
+        import_config = 'TestingConfig'
+    data = render_template("config.tpl", db_uri = db_uri, import_config = import_config)
+    filename = '{}/config.py'.format(current_app.root_path)
+    with open(filename, 'w') as f:
+        f.write(data)
 
 if __name__ == "__main__":
     pass

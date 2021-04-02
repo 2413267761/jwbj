@@ -98,7 +98,6 @@ class Tag(db.Model):
             return tag
         code = util.get_short_id()
         while db.session.query(Tag.query.filter(Tag.code == code).exists()).scalar():
-            print('从新生成code:', code)
             code = util.get_short_id()
         tag = Tag(name = name,code = code, visible = True)
         db.session.add(tag)

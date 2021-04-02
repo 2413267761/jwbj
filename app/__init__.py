@@ -2,7 +2,7 @@ import os
 import logging
 import click
 from logging.handlers import RotatingFileHandler
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import get_debug_queries
 from flask_wtf.csrf import CSRFError
 from app.util import pretty_date
@@ -33,7 +33,37 @@ def create_app(config_name=None):
     register_template_filter(app)
     register_template_global(app)
 
+    check_setup(app)
+
     return app
+
+def check_setup(app: Flask) -> None:
+    """
+    启动检测自定义配置文件是否存在
+    """
+    app.start = False
+    from app.settings import _exist_config
+    if _exist_config(app):
+        try:
+            from app.config import Config
+            app.config.from_object(Config)
+            app.start = True
+        except:
+            pass
+        print('存在')
+    else:
+        print('不存在')
+    
+    @app.before_request
+    def request_check_start():
+        if app.start:
+            return
+        ends = frozenset(["admin.setup", "admin.static"])
+        if request.endpoint in ends:
+            return
+        if not _exist_config(app):
+            return redirect(url_for("admin.setup"))
+        return 
 
 
 def register_logging(app):

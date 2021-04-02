@@ -5,6 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
+from sqlalchemy.sql.expression import false, true
 
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
@@ -42,6 +43,21 @@ migrate = Migrate()
 app_helper = AppHelper()
 csrf = CSRFProtect()
 db_config = DBConfig()
+
+
+def check_db_uri(uri: str) ->bool:
+    """
+    检查数据库连接是否可用
+    """
+    from sqlalchemy import create_engine
+    try:
+        engine = create_engine(uri)
+        conn = engine.connect()
+        return true
+    except Exception as e:
+        return False
+    return False
+    
 
 
 

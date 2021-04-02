@@ -114,5 +114,6 @@ uploads/*
 .vscode
 .env*
 migrations/
+app/config.py
 
 

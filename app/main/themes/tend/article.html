@@ -51,7 +51,7 @@
             </blockquote>
             <div class="tag-cloud my-4">
                 {% for tag in article.tags %}
-                <a class="tags f-16" href="{{url_for('main.tag',t=tag.name)}}">{{tag.name}}</a>
+                <a class="tags f-16" href="{{url_for('main.tag',t=tag.code)}}">{{tag.name}}</a>
                 {% endfor %}
             </div>
             <nav class="more-page f-16">

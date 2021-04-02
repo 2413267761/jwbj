@@ -1,3 +1,6 @@
+from typing import Any
+from app import util
+from enum import unique
 from . import db
 from flask import current_app
 from flask_login import UserMixin, AnonymousUserMixin
@@ -84,7 +87,23 @@ class Tag(db.Model):
     __tablename__ = 'tag'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     name = db.Column(db.String(64),nullable=False, unique=True, index=True)
+    code = db.Column(db.String(64), nullable=False, unique=True, index = True)
     visible = db.Column(db.Boolean, default=True) #是否隐藏
+
+    @classmethod
+    def add(self,name :str) -> Any:
+        """添加标签"""
+        tag = Tag.query.filter(Tag.name == name).first()
+        if tag is not None:
+            return tag
+        code = util.get_short_id()
+        while db.session.query(Tag.query.filter(Tag.code == code).exists()).scalar():
+            print('从新生成code:', code)
+            code = util.get_short_id()
+        tag = Tag(name = name,code = code, visible = True)
+        db.session.add(tag)
+        db.session.commit()
+        return tag
 
     def __repr__(self):
         return '<Name %r>' % self.name

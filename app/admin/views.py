@@ -1,24 +1,78 @@
 from sys import prefix
 from typing import Set
-from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, send_from_directory,make_response
+from flask import render_template, request, redirect, url_for, flash, current_app, jsonify, \
+    send_from_directory,make_response, session
 from flask.helpers import send_file
 from flask_login import login_user, logout_user, login_required, current_user
 from wtforms.fields.core import SelectField
 
 from app import util
 from . import admin
-from app.extensions import db,app_helper
+from app.extensions import db,app_helper, check_db_uri
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
-        SettingForm
+        SettingForm, ConfigForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
     OnlineTool, Setting
 import os, io
 from datetime import datetime
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
     baidu_push_urls, strip_tags, gen_invit_code
-from app.settings import config
+from app.settings import config, exist_config, create_config
 
+
+@admin.route("/setup", methods=['GET', 'POST'])
+def setup():
+    if exist_config():
+        # 已经存在配置文件
+        return redirect('/')
+    step = request.args.get("step", type=int)
+    if step == 1: #要求录入数据库配置
+        form = ConfigForm()
+        return render_template("admin/setup/setup-step1.html", form=form)
+    elif step == 2: # 验证数据库配置是否可用，如果可用下一步录入管理员账号
+        return setup_step2()
+    elif step == 3: # 保存管理员账号
+        form = AddAdminForm()
+        if request.method == 'POST' and form.validate_on_submit():
+            session['username'] = form.username.data.strip()
+            session['email'] = form.email.data.strip()
+            session['password'] = form.password.data.strip()
+        return render_template("admin/setup/setup-step3.html")
+    elif step == 4: #安装数据
+        #1、检查并连接数据库
+        uri = session['dburi']
+        if check_db_uri(uri):
+            create_config(uri)
+            try:
+                from app.config import Config
+                current_app.config.from_object(Config)
+                db.create_all()
+                #创建管理员账号
+                u = User(username=session['username'],
+                     email=session['email'],
+                     password= session['password'],
+                     status=True, role=True
+                     )
+                db.session.add(u)
+                db.session.commit()
+                return render_template("admin/setup/setup-step4.html")
+            except Exception as e:
+                print(e)
+                return render_template("admin/setup/setup-step3.html")
+    form = ConfigForm()
+    return render_template("admin/setup/setup.html", form = form)
+
+def setup_step2():
+    form = ConfigForm()
+    if form.validate_on_submit and request.method == 'POST':
+        uri = form.uri.data.strip()
+        if not check_db_uri(uri):
+            return render_template('admin/setup/setup-step1.html', form = form)
+        session['dburi'] = uri
+        form = AddAdminForm()
+        return render_template("admin/setup/setup-step2.html", addAdminForm = form)
+    return render_template("admin/setup/setup-step1.html", form = form)
 
 @admin.route('/', methods=['GET', 'POST'])
 @login_required

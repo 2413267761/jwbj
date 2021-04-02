@@ -7,6 +7,9 @@ from ..models import User, Category, Article
 from datetime import datetime
 import os
 
+class ConfigForm(FlaskForm):
+    uri = StringField('数据库地址', validators=[DataRequired])
+    submit = SubmitField('下一步')
 
 class LoginForm(FlaskForm):
     username = StringField('帐号', validators=[DataRequired()])

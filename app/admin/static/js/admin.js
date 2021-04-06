@@ -24,19 +24,21 @@ $(document).ready(function () {
             if (log) $('#images_upload').submit();
         }
     });
-    toastr.options = {
-        "closeButton": false,
-        "debug": true,
-        "positionClass": "toast-top-right",
-        "showDuration": "300",
-        "hideDuration": "1000",
-        "timeOut": "5000",
-        "extendedTimeOut": "1000",
-        "showEasing": "swing",
-        "hideEasing": "linear",
-        "showMethod": "fadeIn",
-        "hideMethod": "fadeOut"
-    };
+    if("undefined" != typeof toastr) { //如果toastr已经引入或定义则初始化
+        toastr.options = {
+            "closeButton": false,
+            "debug": true,
+            "positionClass": "toast-top-right",
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "5000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+        };
+    }
 
 });
 

@@ -52,7 +52,7 @@ function addDarkTheme() {
    link.type = 'text/css';
    link.id = "theme-css-dark";  // 加上id方便后面好查找到进行删除
    link.rel = 'stylesheet';
-   link.href = '/css/night.css';
+   link.href = $("#theme-img").data('darkcss');
    $("head").append(link);
 }
 // 删除暗色主题
@@ -65,11 +65,11 @@ $("#theme-img").click(function(){
     var theme_key = "toggleTheme";
     var theme_value = Cookies.get(theme_key);
     if (theme_value == "dark"){
-        $("#theme-img").attr("src", "/img/toggle-light.png");
+        $("#theme-img").attr("src", $("#theme-img").data('lightico'));
         Cookies.set(theme_key, "light", { expires: 180, path: '/' });
         removeDarkTheme();
     } else {
-        $("#theme-img").attr("src", "/img/toggle-dark.png");
+        $("#theme-img").attr("src", $('#theme-img').data('darkico'));
         Cookies.set(theme_key, "dark", { expires: 180, path: '/' });
         addDarkTheme();
     }

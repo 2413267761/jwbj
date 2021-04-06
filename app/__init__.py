@@ -22,6 +22,8 @@ def create_app(config_name=None):
     app.config['CONFIG_NAME'] = config_name
     app.config.from_object(config[config_name])
 
+    check_setup(app)
+
     register_logging(app)
     register_extensions(app)
     register_blueprints(app)
@@ -32,8 +34,6 @@ def create_app(config_name=None):
     register_jiaja2_filters(app)
     register_template_filter(app)
     register_template_global(app)
-
-    check_setup(app)
 
     return app
 

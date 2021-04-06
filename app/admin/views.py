@@ -34,7 +34,7 @@ def setup():
         return setup_step2()
     elif step == 3: # 保存管理员账号
         form = AddAdminForm()
-        if request.method == 'POST' and form.validate_on_submit():
+        if request.method == 'POST':
             session['username'] = form.username.data.strip()
             session['email'] = form.email.data.strip()
             session['password'] = form.password.data.strip()

@@ -22,7 +22,7 @@ class User(UserMixin, db.Model):
     member_since = db.Column(db.DateTime(), default=datetime.utcnow)
     last_seen = db.Column(db.DateTime(), default=datetime.utcnow)
     status = db.Column(db.Boolean, default=False)
-    role = db.Column(db.Boolean, default=False)
+    role = db.Column(db.Integer, default=2, comment='1=管理员,2=普通账号,3=vip')
     avatar = db.Column(db.String(120),default='')
     articles = db.relationship('Article', backref='author', lazy='dynamic')
 
@@ -38,7 +38,23 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password=password)
 
     def is_admin(self):
-        return self.role
+        return self.role == 1
+    
+    def is_vip(self):
+        return self.role == 3
+        
+    @property
+    def role_name(self):
+        name = ''
+        if self.role == 1:
+            name = '管理员'
+        elif self.role == 3:
+            name = 'VIP会员'
+        elif self.role == 2:
+            name = '普通会员'
+        else:
+            name = '未知'
+        return name
 
     def ping(self):
         self.last_seen = datetime.utcnow()

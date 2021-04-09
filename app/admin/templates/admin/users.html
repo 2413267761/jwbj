@@ -24,8 +24,10 @@
                     <td>{{ user.email}}</td>
                     <td>{{ user.member_since.strftime("%Y-%m-%d %H:%M:%S") }}</td>
                     <td>{{ user.last_seen.strftime("%Y-%m-%d %H:%M:%S") }}</td>
-                    {% if user.role %}
+                    {% if user.is_admin() %}
                         <td>管理员</td>
+                    {% elif user.is_vip() %}
+                        <td>vip用户</td>
                     {% else %}
                         <td>一般用户</td>
                     {% endif %}

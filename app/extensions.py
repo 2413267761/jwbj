@@ -5,7 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
-from sqlalchemy.sql.expression import false, true
+from app.util.ali_face_pay import AliFacePay
 
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
@@ -53,7 +53,7 @@ def check_db_uri(uri: str) ->bool:
     try:
         engine = create_engine(uri)
         conn = engine.connect()
-        return true
+        return True
     except Exception as e:
         return False
     return False

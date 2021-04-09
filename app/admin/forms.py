@@ -46,7 +46,7 @@ class AddUserForm(FlaskForm):
     username = StringField('用户名', validators=[DataRequired(), Length(1, 64, message='姓名长度要在1和64之间')])
     email = StringField('邮箱', validators=[DataRequired(), Length(6, 64, message='邮件长度要在6和64之间'),
                         Email(message='邮件格式不正确！')])
-    role = SelectField('权限', choices=[('True', '管理员'), ('False', '一般用户') ])
+    role = SelectField('权限', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip') ])
     status = SelectField('状态', choices=[('True', '正常'), ('False', '注销') ])
     submit = SubmitField('添加用户')
 
@@ -60,14 +60,14 @@ class AddUserForm(FlaskForm):
 
 
 class DeleteUserForm(FlaskForm):
-    user_id = StringField()
+    user_id = StringField(validators=[DataRequired()])
 
 
 class EditUserForm(FlaskForm):
     username = StringField('用户名', validators=[DataRequired(), Length(1, 64, message='姓名长度要在1和64之间')])
     email = StringField('邮箱', validators=[DataRequired(), Length(6, 64, message='邮件长度要在6和64之间'),
                         Email(message='邮件格式不正确！')])
-    role = SelectField('权限', choices=[('True', '管理员'), ('False', '一般用户') ])
+    role = SelectField('权限', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
     status = SelectField('状态', choices=[('True', '正常'), ('False', '注销')])
     submit = SubmitField('修改用户')
 

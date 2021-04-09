@@ -1,6 +1,7 @@
 from flask import render_template, redirect, request, current_app, \
     url_for, g, send_from_directory, abort, flash, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
+from flask_wtf import form
 from . import main
 from app.models import Article, Tag, Category, article_tag, Recommend, User, \
      InvitationCode, OnlineTool, Comment
@@ -8,7 +9,7 @@ from .forms import SearchForm, LoginForm,RegistForm, PasswordForm, InviteRegistF
     CommentForm
 from app.extensions import db
 from ..import db, sitemap
-from app.util import get_bing_img_url
+from app.util import get_bing_img_url, ali_face_pay
 
 def build_template_path(tpl: str) -> str:
     """ 获取模板路径 """
@@ -277,6 +278,20 @@ def password():
         flash({'success':'修改密码成功'})
         return redirect(url_for('.profile'))
     return render_template(build_template_path('password.html'),form=form)
+
+@main.route('/pay', methods=['GET', 'POST'])
+@login_required
+def pay():
+    """
+    支付
+    """
+    form = None
+    pay = ali_face_pay.AliFacePay(current_app.config['ALIPAY_APPID'], 
+        current_app.config['ALIPAY_PRIVATE_KEY'], current_app.config['ALIPAY_PUBLIC_KEY'],
+                 'http://cfnxpg.natappfree.cc/alipay_nofity', False)
+    out_trade_no = pay.gen_trade_no('yqhs')
+    qr_code = pay.precreate(out_trade_no, 1, "测试")
+    return render_template(build_template_path('pay.html'), qrcode_url=qr_code, out_trade_no=out_trade_no)
 
 
 @main.route('/bing_bg')

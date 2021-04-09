@@ -66,6 +66,11 @@ class BaseConfig(object):
     SITEMAP_URL_SCHEME = os.getenv('SITEMAP_URL_SCHEME','http')
     SITEMAP_MAX_URL_COUNT = os.getenv('SITEMAP_MAX_URL_COUNT',100000)
 
+    ALIPAY_APPID= os.getenv('ALIPAY_APPID', '')
+    ALIPAY_PUBLIC_KEY = os.getenv('ALIPAY_PUBLIC_KEY', '')
+    ALIPAY_PRIVATE_KEY =os.getenv('ALIPAY_PRIVATE_KEY', '')
+    
+
     
 
 class DevelopmentConfig(BaseConfig):
@@ -94,7 +99,6 @@ def exist_config() -> bool:
 
 def _exist_config(app: Flask) -> bool:
     filename = "{}/config.py".format(app.root_path)
-    print(filename)
     return os.path.exists(filename)
 
 

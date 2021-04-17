@@ -141,6 +141,9 @@ class Article(db.Model):
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'))
     tags = db.relationship('Tag',secondary=article_tag,backref=db.backref('articles',lazy='dynamic'),lazy='dynamic')
+    hidden_content = db.Column(db.String(800), nullable=False, default = '') #隐藏内容
+    hidden_role = db.Column(db.Integer, default=0, comment='1=管理员,2=普通账号,3=vip') #那个角色可以看见隐藏的内容
+    
 
     def content_to_html(self):
         return markdown.markdown(self.content, extensions=[
@@ -280,3 +283,22 @@ class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     skey = db.Column(db.String(64),index=True,unique=True)
     svalue = db.Column(db.String(800), default='')
+
+class OrderLog(db.Model):
+    '''
+    支付订单日志
+    '''
+    __tablename__ = 'order_log'
+    id = db.Column(db.Integer, primary_key=True)
+    notify_time = db.Column(db.DateTime)          # 通知发出的时间
+    notify_type = db.Column(db.String(200))          # 通知类型
+    trade_status =  db.Column(db.String(200))        # 订单状态
+    out_trade_no = db.Column(db.String(200))       # 订单号
+    buyer_logon_id = db.Column(db.String(200))    # 买家支付宝账号
+    total_amount = db.Column(db.String(30))        # 订单金额
+    subject = db.Column(db.String(200))                 # 订单标题
+    paystate = db.Column(db.Boolean, default=False) #支付状态
+    user_id = db.Column(db.Integer) #用户id
+    pay_amount = db.Column(db.DECIMAL(10,2)) #预支付金额
+    createtime = db.Column(db.DateTime, default=datetime.now)
+    callbacktime = db.Column(db.DateTime)

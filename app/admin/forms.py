@@ -184,6 +184,11 @@ class SettingForm(FlaskForm):
     h3blog_extend_meta = TextAreaField('网站META', default= '')
     h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
 
+    alipay_appid = StringField('支付宝签约商户ID')
+    alipay_public_key = TextAreaField("支付宝公钥",default='')
+    alipay_private_key = TextAreaField("（支付宝）应用私钥", default= '')
+    alipay_notify_url = StringField('支付成功回调接口', default='')
+
     submit = SubmitField('提交')
 
     def __init__(self,*args,**kwargs):

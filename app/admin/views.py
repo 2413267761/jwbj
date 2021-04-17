@@ -8,7 +8,7 @@ from wtforms.fields.core import SelectField
 
 from app import util
 from . import admin
-from app.extensions import db,app_helper, check_db_uri
+from app.ext import db,app_helper, check_db_uri
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
         SettingForm, ConfigForm

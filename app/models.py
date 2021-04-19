@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 import hashlib, os
 import markdown
+from flask_login import current_user
+from flask import url_for, request
 
 
 class User(UserMixin, db.Model):
@@ -141,8 +143,8 @@ class Article(db.Model):
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'))
     tags = db.relationship('Tag',secondary=article_tag,backref=db.backref('articles',lazy='dynamic'),lazy='dynamic')
-    hidden_content = db.Column(db.String(800), nullable=False, default = '') #隐藏内容
-    hidden_role = db.Column(db.Integer, default=0, comment='1=管理员,2=普通账号,3=vip') #那个角色可以看见隐藏的内容
+    h_content = db.Column(db.String(800), nullable=False, default = '') #隐藏内容
+    h_role = db.Column(db.Integer, default=0, comment='1=管理员,2=普通账号,3=vip') #那个角色可以看见隐藏的内容
     
 
     def content_to_html(self):
@@ -191,6 +193,20 @@ class Article(db.Model):
     @property
     def thread_key(self): # 用于评论插件
         return hashlib.new(name='md5', string=str(self.id)).hexdigest()
+
+    @property
+    def show_h_content(self) -> str:
+        if current_user.is_authenticated and current_user.role == self.h_role:
+            return self.h_content
+        else:
+            # url = url_for('main.profile')
+            url = url_for('main.login') + '?next=' + request.path
+            repl = '''
+            <p class="border border-warning p-2 text-center">
+                本文隐藏内容 <a href="{}">登陆</a> 后才可以浏览
+            </p>
+            '''.format(url)
+            return repl
 
     def __repr__(self):
         return '<Title %r>' % self.title

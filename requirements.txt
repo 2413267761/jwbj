@@ -1,6 +1,5 @@
 Click==7.0
 Flask_Migrate==2.5.3
-~lask==1.1.1
 Flask_Sitemap==0.3.0
 Flask_WTF==0.14.3
 requests==2.24.0

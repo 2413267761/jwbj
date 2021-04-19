@@ -46,7 +46,7 @@ class AddUserForm(FlaskForm):
     username = StringField('用户名', validators=[DataRequired(), Length(1, 64, message='姓名长度要在1和64之间')])
     email = StringField('邮箱', validators=[DataRequired(), Length(6, 64, message='邮件长度要在6和64之间'),
                         Email(message='邮件格式不正确！')])
-    role = SelectField('权限', choices=[('True', '管理员'), ('False', '一般用户') ])
+    role = SelectField('权限', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip') ])
     status = SelectField('状态', choices=[('True', '正常'), ('False', '注销') ])
     submit = SubmitField('添加用户')
 
@@ -60,14 +60,14 @@ class AddUserForm(FlaskForm):
 
 
 class DeleteUserForm(FlaskForm):
-    user_id = StringField()
+    user_id = StringField(validators=[DataRequired()])
 
 
 class EditUserForm(FlaskForm):
     username = StringField('用户名', validators=[DataRequired(), Length(1, 64, message='姓名长度要在1和64之间')])
     email = StringField('邮箱', validators=[DataRequired(), Length(6, 64, message='邮件长度要在6和64之间'),
                         Email(message='邮件格式不正确！')])
-    role = SelectField('权限', choices=[('True', '管理员'), ('False', '一般用户') ])
+    role = SelectField('权限', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
     status = SelectField('状态', choices=[('True', '正常'), ('False', '注销')])
     submit = SubmitField('修改用户')
 
@@ -84,6 +84,8 @@ class ArticleForm(FlaskForm):
     thumbnail = HiddenField('缩略图',default='/static/img/thumbnail.jpg')
     summary = TextAreaField('概述',validators=[Length(0, 300, message='长度必须设置在300个字符内')])
     timestamp = DateTimeField('发布时间',default=datetime.now)
+    h_content = TextAreaField('隐藏内容', default='')
+    h_role = SelectField('角色可见', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
     save = SubmitField('保存')
     
     def __init__(self,*args,**kwargs):
@@ -183,6 +185,11 @@ class SettingForm(FlaskForm):
     h3blog_tongji_script = TextAreaField('网站统计代码', default='')
     h3blog_extend_meta = TextAreaField('网站META', default= '')
     h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
+
+    alipay_appid = StringField('支付宝签约商户ID')
+    alipay_public_key = TextAreaField("支付宝公钥",default='')
+    alipay_private_key = TextAreaField("（支付宝）应用私钥", default= '')
+    alipay_notify_url = StringField('支付成功回调接口', default='')
 
     submit = SubmitField('提交')
 

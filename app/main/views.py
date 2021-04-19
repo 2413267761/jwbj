@@ -1,14 +1,17 @@
+import datetime
+from urllib.parse import parse_qs
 from flask import render_template, redirect, request, current_app, \
     url_for, g, send_from_directory, abort, flash, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
+from flask_wtf import form
 from . import main
 from app.models import Article, Tag, Category, article_tag, Recommend, User, \
-     InvitationCode, OnlineTool, Comment
+     InvitationCode, OnlineTool, Comment, OrderLog
 from .forms import SearchForm, LoginForm,RegistForm, PasswordForm, InviteRegistForm, \
     CommentForm
-from app.extensions import db
+from app.ext import db, csrf, alipay
 from ..import db, sitemap
-from app.util import get_bing_img_url
+from app.util import get_bing_img_url, request_form_auto_fill
 
 def build_template_path(tpl: str) -> str:
     """ 获取模板路径 """
@@ -278,6 +281,51 @@ def password():
         return redirect(url_for('.profile'))
     return render_template(build_template_path('password.html'),form=form)
 
+@main.route('/pay', methods=['GET', 'POST'])
+@login_required
+def pay():
+    """
+    支付
+    """
+    pay_amount = 100
+    from datetime import datetime
+    out_trade_no = datetime.now().strftime("%Y%m%d%H%M%S")
+    orderLog = OrderLog()
+    orderLog.out_trade_no = out_trade_no
+    orderLog.user_id = current_user.id
+    orderLog.paystate = False
+    orderLog.pay_amount = pay_amount
+    db.session.add(orderLog)
+    db.session.commit()
+    qrcode_url = alipay.trade_precreate_qrcode_str(subject='测试',out_trade_no = out_trade_no, total_amount= pay_amount)
+    return render_template(build_template_path('pay.html'), qrcode_url=qrcode_url, out_trade_no=out_trade_no)
+
+
+@main.route('/alipay_nofity', methods=['POST'])
+@csrf.exempt
+def alipay_nofity():
+    data = request.form.to_dict()
+    sign = data.pop('sign', None)
+    if alipay.verify(data, sign):
+        # 通知参数说明 https://docs.open.alipay.com/194/103296#s5
+        notify_time = data['notify_time']           # 通知发出的时间
+        notify_type = data['notify_type']           # 通知类型
+        trade_status = data['trade_status']         # 订单状态
+        out_trade_no = data['out_trade_no']         # 订单号
+        buyer_logon_id = data['buyer_logon_id']     # 买家支付宝账号
+        total_amount = data['total_amount']         # 订单金额
+        subject = data['subject']                   # 订单标题
+        orderLog = OrderLog.query.filter(OrderLog.out_trade_no == out_trade_no).first()
+        if orderLog is not None:
+            request_form_auto_fill(orderLog)
+            orderLog.paystate = True
+            orderLog.notify_time = datetime.datetime.strptime(notify_time, "%Y-%m-%d %H:%M:%S")
+            orderLog.callbacktime = datetime.datetime.now()
+            db.session.commit()
+        return 'success'
+
+    print('验证签名失败')
+    return '404'
 
 @main.route('/bing_bg')
 def bing_bg():

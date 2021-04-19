@@ -19,27 +19,28 @@
                         <img class="avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="hcq">
 
                         </li>
-                        <li class="list-group-item ml-5 border-0">
+                        <li class="list-group-item ml-6 border-0">
                             <span class="font-weight-bold">用户名：</span>
                             <span>{{current_user.username}}</span>
                         </li>
                         
                         
-                        <li class="list-group-item ml-5 border-0" title="提示：已验证邮箱的用户有更多特权！">
+                        <li class="list-group-item ml-6 border-0" title="提示：已验证邮箱的用户有更多特权！">
                             <span class="font-weight-bold">邮 箱：</span>
                             <span>{{current_user.email}}</span>
                             {% if not current_user.email_state %}
-                            <a class="btn btn-info btn-sm mx-lg-3 mx-sm-2">验证</a>
+                            <span><a class="btn btn-info btn-sm mx-lg-3 mx-sm-2">验证</a></span>
+                            {% else %}
+                            <span>已验证</span>
                             {% endif %}
                         </li>
 
-                        <li class="list-group-item ml-5 border-0" title="">
-                            <span class="font-weight-bold">网 址：</span>
-                            <span>{{current_user.email}}</span>
-                            {% if not current_user.email_state %}
-                            <a class="btn btn-info btn-sm mx-lg-3 mx-sm-2">验证</a>
-                            {% endif %}
+                        <li class="list-group-item ml-6 border-0" title="提示：会员状态">
+                            <span class="font-weight-bold">会员：</span>
+                            <span>{{current_user.role_name}}</span>
                         </li>
+
+                        
                         
                     </ul>
                 </div>
@@ -48,7 +49,10 @@
                     <div class="more-link mt-3">
                         <!-- <a class="btn btn-info btn-sm rounded-0 mx-lg-3 mx-sm-2" href="/accounts/profile/change/">修改资料</a> -->
                         <a class="btn btn-info btn-sm rounded-0 mx-lg-3 mx-sm-2" href="/password">修改密码</a>
-                        <!-- <a class="btn btn-info btn-sm rounded-0 mx-lg-3 mx-sm-2" href="/accounts/email/">邮箱验证</a> -->
+                        {% if current_user.role == 2 %}
+                        <a class="btn btn-info btn-sm rounded-0 mx-lg-3 mx-sm-2" href="{{url_for('.pay')}}">升级VIP会员</a>
+                        {% endif %}
+                        
                     </div>
                 </div>
             </div>

@@ -6,7 +6,7 @@ from flask import Flask, render_template, request, redirect, url_for
 from flask_sqlalchemy import get_debug_queries
 from flask_wtf.csrf import CSRFError
 from app.util import pretty_date
-from app.extensions import db, sitemap, login_manager, csrf, migrate,app_helper, db_config
+from app.ext import db, sitemap, login_manager, csrf, migrate,app_helper, db_config, alipay
 from app.settings import config
 from app.template_global import register_template_filter, register_template_global
 from app.models import AccessLog
@@ -95,6 +95,7 @@ def register_extensions(app):
     migrate.init_app(app,db=db)
     app_helper.init_app(app)
     db_config.init_app(app, db=db)
+    alipay.init_app(app)
 
     
 

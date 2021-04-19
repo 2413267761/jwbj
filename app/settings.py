@@ -66,6 +66,13 @@ class BaseConfig(object):
     SITEMAP_URL_SCHEME = os.getenv('SITEMAP_URL_SCHEME','http')
     SITEMAP_MAX_URL_COUNT = os.getenv('SITEMAP_MAX_URL_COUNT',100000)
 
+    ALIPAY_APPID= os.getenv('ALIPAY_APPID', '') # 设置签约的appid
+    ALIPAY_PUBLIC_KEY = os.getenv('ALIPAY_PUBLIC_KEY', '') # 支付宝公钥
+    ALIPAY_PRIVATE_KEY =os.getenv('ALIPAY_PRIVATE_KEY', '') # 支付宝的公钥，验证支付宝回传消息使用，不是你自己的公钥
+    ALIPAY_DEBUG = os.getenv('ALIPAY_DEBUG', True)
+    ALIPAY_NOTIFY_URL = os.getenv('ALIPAY_NOTIFY_URL', '')
+    
+
     
 
 class DevelopmentConfig(BaseConfig):
@@ -94,7 +101,6 @@ def exist_config() -> bool:
 
 def _exist_config(app: Flask) -> bool:
     filename = "{}/config.py".format(app.root_path)
-    print(filename)
     return os.path.exists(filename)
 
 

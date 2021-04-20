@@ -634,3 +634,9 @@ def online_tools_edit(id):
 
     form = OnlineToolForm(obj=r)
     return render_template('admin/online_tool.html',form=form)
+
+@admin.route('/awesome_icon')
+@login_required
+@admin_required
+def awesome_icon():
+    return render_template('admin/icon.html')

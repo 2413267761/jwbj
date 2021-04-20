@@ -64,7 +64,10 @@ def check_db_uri(uri: str) ->bool:
 @login_manager.user_loader
 def load_user(user_id):
     from app.models import User
-    return User.query.get(int(user_id))
+    try:
+        return User.query.get(int(user_id))
+    except:
+        return None
 
 login_manager.session_protection = 'strong'
 login_manager.login_view = 'admin.login'

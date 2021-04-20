@@ -90,6 +90,7 @@ class Category(db.Model):
     sn = db.Column(db.Integer, default=0) #排序编号
     visible = db.Column(db.Boolean, default=True) #是否隐藏
     articles = db.relationship('Article', backref='category', lazy='dynamic')
+    icon = db.Column(db.String(128), default='')
 
     def __repr__(self):
         return '<Name %r>' % self.name

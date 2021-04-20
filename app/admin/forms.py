@@ -118,6 +118,7 @@ class CategoryForm(FlaskForm):
     seo_description = TextAreaField('SEO描述')
     sn = StringField('排序', default=0)
     visible = BooleanField('显示', default=True)
+    icon = StringField('图标')
     submit = SubmitField('提交')
 
     def __init__(self,*args,**kwargs):

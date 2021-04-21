@@ -70,6 +70,10 @@ def load_user(user_id):
         return None
 
 login_manager.session_protection = 'strong'
-login_manager.login_view = 'admin.login'
+# login_manager.login_view = 'admin.login'
+# login_manager.blueprint_login_views = {
+#         'admin': 'admin.login',
+#         'main' : 'main.login'
+#     }
 # login_manager.login_message = 'Your custom message'
 login_manager.login_message_category = 'warning'

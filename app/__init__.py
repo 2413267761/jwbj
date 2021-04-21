@@ -110,6 +110,11 @@ def register_blueprints(app):
     from app.admin import admin as admin_blueprint
     app.register_blueprint(admin_blueprint, url_prefix='/admin')
 
+    login_manager.blueprint_login_views = {
+        'admin': 'admin.login',
+        'main' : 'main.login'
+    }
+
 def register_shell_context(app):
     @app.shell_context_processor
     def make_shell_context():

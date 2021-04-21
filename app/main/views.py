@@ -265,6 +265,7 @@ def logout():
     return redirect(url_for('main.index'))
 
 @main.route('/profile/',methods=['GET'])
+@login_required
 def profile():
     '''个人信息'''
     return render_template(build_template_path('profile.html'))

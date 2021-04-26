@@ -6,6 +6,11 @@
 <link rel="stylesheet" href="{{url_for('.static',filename='lib/jquery_datepicker/css/foundation-datepicker.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='css/tagsinput.css')}}">
 <link rel="stylesheet" href="{{url_for('.static',filename='css/typeaheadjs.css')}}">
+<style>
+    .editormd-fullscreen{
+        z-index: 99;
+    }
+</style>
 {% endblock %}
 {% block js %}
 {{ super() }}

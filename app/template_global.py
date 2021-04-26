@@ -64,7 +64,7 @@ def register_template_global(app: Flask):
             results = query.all()
         return results
 
-    @app.template_global
+    @app.template_global()
     def get_categorys(names:str = None) -> List[Category] :
         """
         获取文章分类
@@ -75,7 +75,7 @@ def register_template_global(app: Flask):
         query.order_by(Category.sn.asc())
         return query.all()
     
-    @app.template_global
+    @app.template_global()
     def get_tags(tags:str = None) -> List[Tag] :
         """
         获取系统标签

@@ -8,6 +8,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 import hashlib, os
 import markdown
+from flask_login import current_user
+from flask import url_for, request
 
 
 class User(UserMixin, db.Model):
@@ -22,7 +24,7 @@ class User(UserMixin, db.Model):
     member_since = db.Column(db.DateTime(), default=datetime.utcnow)
     last_seen = db.Column(db.DateTime(), default=datetime.utcnow)
     status = db.Column(db.Boolean, default=False)
-    role = db.Column(db.Boolean, default=False)
+    role = db.Column(db.Integer, default=2, comment='1=管理员,2=普通账号,3=vip')
     avatar = db.Column(db.String(120),default='')
     articles = db.relationship('Article', backref='author', lazy='dynamic')
 
@@ -38,7 +40,23 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password=password)
 
     def is_admin(self):
-        return self.role
+        return self.role == 1
+    
+    def is_vip(self):
+        return self.role == 3
+        
+    @property
+    def role_name(self):
+        name = ''
+        if self.role == 1:
+            name = '管理员'
+        elif self.role == 3:
+            name = 'VIP会员'
+        elif self.role == 2:
+            name = '普通会员'
+        else:
+            name = '未知'
+        return name
 
     def ping(self):
         self.last_seen = datetime.utcnow()
@@ -72,6 +90,7 @@ class Category(db.Model):
     sn = db.Column(db.Integer, default=0) #排序编号
     visible = db.Column(db.Boolean, default=True) #是否隐藏
     articles = db.relationship('Article', backref='category', lazy='dynamic')
+    icon = db.Column(db.String(128), default='')
 
     def __repr__(self):
         return '<Name %r>' % self.name
@@ -125,6 +144,9 @@ class Article(db.Model):
     author_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     category_id = db.Column(db.Integer, db.ForeignKey('category.id'))
     tags = db.relationship('Tag',secondary=article_tag,backref=db.backref('articles',lazy='dynamic'),lazy='dynamic')
+    h_content = db.Column(db.String(800), nullable=False, default = '') #隐藏内容
+    h_role = db.Column(db.Integer, default=0, comment='1=管理员,2=普通账号,3=vip') #那个角色可以看见隐藏的内容
+    
 
     def content_to_html(self):
         return markdown.markdown(self.content, extensions=[
@@ -172,6 +194,20 @@ class Article(db.Model):
     @property
     def thread_key(self): # 用于评论插件
         return hashlib.new(name='md5', string=str(self.id)).hexdigest()
+
+    @property
+    def show_h_content(self) -> str:
+        if current_user.is_authenticated and current_user.role == self.h_role:
+            return self.h_content
+        else:
+            # url = url_for('main.profile')
+            url = url_for('main.login') + '?next=' + request.path
+            repl = '''
+            <p class="border border-warning p-2 text-center">
+                本文隐藏内容 <a href="{}">登陆</a> 后才可以浏览
+            </p>
+            '''.format(url)
+            return repl
 
     def __repr__(self):
         return '<Title %r>' % self.title
@@ -264,3 +300,22 @@ class Setting(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     skey = db.Column(db.String(64),index=True,unique=True)
     svalue = db.Column(db.String(800), default='')
+
+class OrderLog(db.Model):
+    '''
+    支付订单日志
+    '''
+    __tablename__ = 'order_log'
+    id = db.Column(db.Integer, primary_key=True)
+    notify_time = db.Column(db.DateTime)          # 通知发出的时间
+    notify_type = db.Column(db.String(200))          # 通知类型
+    trade_status =  db.Column(db.String(200))        # 订单状态
+    out_trade_no = db.Column(db.String(200))       # 订单号
+    buyer_logon_id = db.Column(db.String(200))    # 买家支付宝账号
+    total_amount = db.Column(db.String(30))        # 订单金额
+    subject = db.Column(db.String(200))                 # 订单标题
+    paystate = db.Column(db.Boolean, default=False) #支付状态
+    user_id = db.Column(db.Integer) #用户id
+    pay_amount = db.Column(db.DECIMAL(10,2)) #预支付金额
+    createtime = db.Column(db.DateTime, default=datetime.now)
+    callbacktime = db.Column(db.DateTime)

@@ -8,7 +8,7 @@ from wtforms.fields.core import SelectField
 
 from app import util
 from . import admin
-from app.extensions import db,app_helper, check_db_uri
+from app.ext import db,app_helper, check_db_uri
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
         SettingForm, ConfigForm
@@ -52,7 +52,7 @@ def setup():
                 u = User(username=session['username'],
                      email=session['email'],
                      password= session['password'],
-                     status=True, role=True
+                     status=True, role=1
                      )
                 db.session.add(u)
                 db.session.commit()
@@ -93,7 +93,7 @@ def login():
             u = User(username=add_admin_form.username.data.strip(),
                      email=add_admin_form.email.data.strip(),
                      password=add_admin_form.password.data.strip(),
-                     status=True, role=True
+                     status=True, role=1
                      )
             db.session.add(u)
             db.session.commit()
@@ -216,16 +216,12 @@ def users():
     add_user_form = AddUserForm(prefix='add_user')
     delete_user_form = DeleteUserForm(prefix='delete_user')
     if request.method == 'POST' and add_user_form.validate_on_submit():
-        if add_user_form.role.data == 'True':
-            role = True
-        else:
-            role = False
         if add_user_form.status.data == 'True':
             status = True
         else:
             status = False
         u = User(username=add_user_form.username.data.strip(), email=add_user_form.email.data.strip(),
-                 role=role, status=status, password='123456')
+                 role=add_user_form.role.data, status=status, password='123456')
         db.session.add(u)
         flash({'success': '添加用户<%s>成功！' % add_user_form.username.data.strip()})
     if delete_user_form.validate_on_submit():
@@ -248,10 +244,7 @@ def user_edit(user_id):
     if edit_user_form.validate_on_submit():
         user.username = edit_user_form.username.data.strip()
         user.email = edit_user_form.email.data.strip()
-        if edit_user_form.role.data == 'True':
-            user.role = True
-        else:
-            user.role = False
+        user.role = edit_user_form.role.data
         if edit_user_form.status.data == 'True':
             user.status = True
         else:
@@ -641,3 +634,9 @@ def online_tools_edit(id):
 
     form = OnlineToolForm(obj=r)
     return render_template('admin/online_tool.html',form=form)
+
+@admin.route('/awesome_icon')
+@login_required
+@admin_required
+def awesome_icon():
+    return render_template('admin/icon.html')

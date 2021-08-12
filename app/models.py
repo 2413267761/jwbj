@@ -154,10 +154,10 @@ class Article(db.Model):
             'markdown.extensions.codehilite',
             ])
 
-    @property
-    def author(self):
-        """返回作者对象"""
-        return User.query.get(self.author_id)
+    # @property
+    # def author(self):
+    #     """返回作者对象"""
+    #     return User.query.get(self.author_id)
 
     @property
     def category(self):

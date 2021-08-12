@@ -29,7 +29,8 @@
 <!--排序方式结束-->
 <!--文章列表-->
 <div class="summary-list">
-    {% for a in articles.items %}
+    {% set list = articles.items if articles.items | length > 0 else get_articles(is_hot=True,is_page=True).items %}
+    {% for a in list %}
     <div class="media mb-1 mb-sm-2 p-2 p-lg-3">
         <div class="align-self-center mr-2 mr-lg-3 w-25 modal-open">
             <a href="{{url_for('main.article',name=a.name)}}" target="_blank">

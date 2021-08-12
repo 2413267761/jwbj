@@ -22,9 +22,6 @@ def before_request():
     if request.endpoint == 'main.static':
     # if '/css/' in request.path or '/js/' in request.path or '/img/' in request.path:
         return
-    g.tags = Tag.query.all()
-    g.categorys = Category.query.all()
-    g.recent_articles = Article.query.filter(Article.state ==1).order_by(Article.timestamp.desc()).limit(10).all()
     g.search_form = SearchForm(prefix='search')
 
 
@@ -67,7 +64,9 @@ def article(name):
         abort(404)
     article.vc = article.vc + 1
     db.session.commit()
-    return render_template(build_template_path('article.html'), article=article)
+    category = article.category
+    tpl_name = category.tpl_page
+    return render_template(build_template_path(tpl_name), article=article)
 
 @main.route('/tags/')
 def tags():
@@ -99,21 +98,19 @@ def category(c):
     """
     文章分类列表
     """
-    page = request.args.get('page', 1, type=int)
     cty = Category.query.filter_by(name=c).first()
-    articles = Article.query.filter_by(category=cty,state=1).order_by(Article.timestamp.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-
-    return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='time')
+    tpl_name = cty.tpl_list
+    if cty.tpl_mold == 'single_page':
+        tpl_name = cty.tpl_page
+    return render_template(build_template_path(tpl_name), category=cty,orderby='time')
 
 @main.route('/category/<c>/hot/', methods=['GET', 'POST'])
 def category_hot(c):
-    page = request.args.get('page', 1, type=int)
     cty = Category.query.filter_by(name=c).first()
-    articles = Article.query.filter_by(category=cty,state=1).order_by(Article.vc.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-
-    return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='hot')
+    tpl_name = cty.tpl_list
+    if cty.tpl_mold == 'single_page':
+        tpl_name = cty.tpl_mold
+    return render_template(build_template_path(tpl_name), category=cty,orderby='hot')
 
 @main.route('/comment/add/', methods=['GET', 'POST'])
 @login_required
@@ -193,7 +190,7 @@ def sitemap():
     for t in tags:
         yield 'main.tag',{'t':t.code},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     for t in tags:
-        yield 'main.tag_hot',{'t':t.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
+        yield 'main.tag_hot',{'t':t.code},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
 
     #文章
     for a in articles:

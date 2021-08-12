@@ -1,6 +1,6 @@
 from threading import active_count
 from typing import Any, List
-from flask.app import Flask
+from flask import Flask
 from flask_login import current_user
 from flask import url_for, request 
 from app.models import Article, Tag, Category, article_tag, Recommend, User, \
@@ -56,23 +56,32 @@ def register_template_global(app: Flask):
             query = query.order_by(Article.vc.desc())
         if orderby.lower() == 'asc':
             query = query.order_by(Article.timestamp.asc())
-        if orderby.lower() == 'desc':
+        elif orderby.lower() == 'desc':
+            query = query.order_by(Article.timestamp.desc())
+        else:
             query = query.order_by(Article.timestamp.desc())
         if is_page:
+            if type(page) != int:
+                try:
+                    page = int(page)
+                except:
+                    page = 1
             results = query.paginate(page, per_page = per_page, error_out = False)
         else:
             results = query.all()
         return results
 
     @app.template_global()
-    def get_categorys(names:str = None) -> List[Category] :
+    def get_categorys(names:str = None, visible = None) -> List[Category] :
         """
         获取文章分类
         """
-        query = Category.query.filter(Category.visible == True)
+        query = Category.query
         if names and len(names) > 0:
             query = query.filter(Category.name.in_(names.split(',')))
-        query.order_by(Category.sn.asc())
+        if visible:
+            query = query.filter(Category.visible == visible)
+        query = query.order_by(Category.sn.asc())
         return query.all()
     
     @app.template_global()

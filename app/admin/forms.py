@@ -129,7 +129,13 @@ class CategoryForm(FlaskForm):
         self.tpl_page.choices = tpls
         
 
+class TagForm(FlaskForm):
+    id = HiddenField('id')
+    name = StringField('标识',validators=[DataRequired()])
+    visible = BooleanField('显示', default=True)
+    submit = SubmitField('提交')
 
+    
 class RecommendForm(FlaskForm):
     id = HiddenField('id')
     title = StringField('标题',validators=[DataRequired()])

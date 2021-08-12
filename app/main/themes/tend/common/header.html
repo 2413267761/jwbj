@@ -14,9 +14,9 @@
                     href="{{url_for('main.index')}}"><i class="fa fa-home mr-1"></i>首页<span
                         class="sr-only">(current)</span></a>
             </li>
-            {% for c in get_categorys() %}
+            {% for c in get_categorys(visible=True) %}
             <li class="nav-item mr-2">
-                <a class="nav-link py-md-3 {{'active' if request.path == url_for('main.category', c=c.name) else ''}}"
+                <a class="nav-link py-md-3 {{'active' if url_for('main.category', c=c.name) in request.path else ''}}"
                     href="{{url_for('main.category', c=c.name)}}"><i class="{{c.icon}} mr-1"></i>{{c.title}}</a>
             </li>
             {% endfor %}

@@ -26,6 +26,7 @@
 </div>
 <!--排序方式结束-->
 <!--文章列表-->
+{% set articles = get_articles(categorys=category.name,is_hot = (orderby == 'hot'), is_page = True, page = request.args.get('page',1))%}
 <div class="summary-list">
     {% for a in articles.items %}
     <div class="media mb-1 mb-sm-2 p-2 p-lg-3">
@@ -37,8 +38,8 @@
         <div class="media-body">
             <div class="text-muted mb-2 f-12">
                 <img class="avatar" src="{{url_for('.static',filename='img/avatar.png')}}"
-                    alt="何三">
-                <span>何三</span>
+                    alt="{{a.author.name}}">
+                <span>{{a.author.name}}</span>
                 <span><i class="fa fa-calendar-times-o ml-2 mr-1"></i>{{a.timestamp|pretty_date}}</span>
             </div>
             <h2 class="mt-0 font-weight-bold text-info f-17">

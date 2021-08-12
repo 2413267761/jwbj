@@ -17,7 +17,7 @@ else:
 
 
 class BaseConfig(object):
-    SECRET_KEY = os.getenv('SECRET_KEY') or hashlib.new(name='md5', string='h3blog python@#').hexdigest()
+    SECRET_KEY = os.getenv('SECRET_KEY') or hashlib.new(name='md5', data=b'h3blog python@#').hexdigest()
 
     DEBUG_TB_INTERCEPT_REDIRECTS = False
 

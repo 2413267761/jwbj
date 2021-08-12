@@ -11,7 +11,7 @@ from . import admin
 from app.ext import db,app_helper, check_db_uri
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
-        SettingForm, ConfigForm
+        SettingForm, ConfigForm, TagForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
     OnlineTool, Setting
 import os, io
@@ -360,6 +360,41 @@ def tags():
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return   render_template('admin/tags.html',tags=tags)
 
+@admin.route('/tags/add',methods=['GET','POST'])
+@login_required
+@admin_required
+def tag_add():
+    """
+    添加标签
+    """
+    form = CategoryForm()
+    if request.method == 'POST' and form.validate_on_submit():
+        Tag.add(form.name.data.strip())
+        return redirect(url_for('admin.tags'))
+
+    return render_template('admin/tag.html',form=form)
+
+
+
+@admin.route('/tags/edit',methods=['GET','POST'])
+@login_required
+@admin_required
+def tag_edit():
+    """
+    修改标签
+    """
+    id = request.values.get('id', 0, type=int)
+    c = Tag.query.get(id)
+    form = TagForm()
+    if request.method == 'POST' and form.validate_on_submit():
+        form.populate_obj(c)
+        db.session.commit()
+        return redirect(url_for('admin.tags'))
+
+    form = TagForm(obj=c)
+    return render_template('admin/tag.html',form=form)
+
+
 @admin.route('/categorys',methods=['GET'])
 @login_required
 @admin_required
@@ -368,7 +403,7 @@ def categorys():
     分类
     """
     page = request.args.get('page', 1, type=int)
-    categorys = Category.query.order_by(Category.id.asc()).paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+    categorys = Category.query.order_by(Category.visible.desc(),Category.sn.asc()).paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
     return render_template('admin/categorys.html',categorys=categorys)
 

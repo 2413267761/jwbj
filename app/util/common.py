@@ -51,7 +51,7 @@ def upload_file_qiniu(inputdata,filename=None):
     # 构建鉴权对象
     q = Auth(access_key, secret_key)
     #要上传的空间
-    bucket_name = 'h3blog'
+    bucket_name = current_app.config.get('QINIU_BUCKET_NAME')
 
     #生成上传 Token，可以指定过期时间等
     token = q.upload_token(bucket_name)

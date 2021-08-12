@@ -316,6 +316,7 @@ def draw_preview():
 @login_required
 @admin_required
 def upload():
+    import traceback
     """图片上传处理"""
     file=request.files.get('file')
     if not allowed_file(file.filename):
@@ -336,6 +337,7 @@ def upload():
                 qiniu_cdn_url = current_app.config.get('QINIU_CDN_URL')
                 url_path = qiniu_cdn_url + upload_file_qiniu(file.read(),filename)
             except Exception as e:
+                traceback.print_exc()
                 return jsonify({'success':0,'message':'上传图片异常'})
         #返回
         pic = Picture(name = file.filename if len(file.filename)< 32 else filename,url = url_path)

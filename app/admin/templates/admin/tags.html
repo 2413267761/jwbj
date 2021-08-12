@@ -4,7 +4,21 @@
 <div class="container">
     <div class="row">
         <div>
-        <h3>标签列表</h3> <a href="{{url_for('admin.tag_add')}}">添加</a>
+        <h3>标签列表</h3>
+        <form class="ml-3">
+          <div class="form-row align-items-center">
+            <div class="col-auto">
+              <a href="{{url_for('admin.tag_add')}}" class="title">添加</a>
+            </div>
+            <div class="col-auto">
+              <label class="sr-only" for="title">标签</label>
+              <input type="text" name="name" value="{{name}}" class="form-control mb-2" id="title" placeholder="标签">
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-primary mb-2">搜索</button>
+            </div>
+          </div>
+        </form>
         </div>
         <table class="table table-bordered">
             <thead>

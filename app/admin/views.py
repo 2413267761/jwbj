@@ -355,10 +355,13 @@ def tags():
     '''
     标签管理
     '''
+    name = request.values.get('name', '')
     page = request.args.get('page',1,type=int)
-    tags = Tag.query.order_by(Tag.id.asc()). \
+    tags = Tag.query.filter(
+        Tag.name.like("%" + name + "%") if name is not None else ''
+        ).order_by(Tag.id.asc()). \
         paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-    return   render_template('admin/tags.html',tags=tags)
+    return   render_template('admin/tags.html',tags=tags, name = name)
 
 @admin.route('/tags/add',methods=['GET','POST'])
 @login_required

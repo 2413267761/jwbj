@@ -190,7 +190,7 @@ def sitemap():
     for t in tags:
         yield 'main.tag',{'t':t.code},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     for t in tags:
-        yield 'main.tag_hot',{'t':t.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
+        yield 'main.tag_hot',{'t':t.code},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
 
     #文章
     for a in articles:

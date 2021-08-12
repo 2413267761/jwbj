@@ -42,13 +42,9 @@ def register_template_global(app: Flask):
         根据条件获取已发布的文章
         """
         results = []
-        cty_ids = None
-        if categorys and len(categorys) > 0 :
-            ctys = Category.query.filter(Category.name.in_(categorys.split(','))).all()
-            cty_ids = [c.id for c in ctys]
         query = Article.query.filter(Article.state == 1)
-        if cty_ids :
-            query = query.filter(Article.category_id.in_(cty_ids))
+        if categorys and len(categorys) > 0:
+            query = query.filter(Article.category.has(Category.name.in_(categorys.split(','))))
         if tags and len(tags) > 0:
             query = query.filter(Article.tags.any(Tag.name.in_(tags.split(','))))
         if is_hot:

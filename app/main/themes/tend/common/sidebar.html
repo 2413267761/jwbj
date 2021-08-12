@@ -51,6 +51,30 @@
         </div>
     </div>
 </div>
+
+<!--最热文章-->
+<div class="card border-0 rounded-0 px-3 mb-2 mb-md-3" id="hot_articles-card">
+    <div class="card-header bg-white px-0">
+        <strong><i class="fa fa-book mr-2 f-17"></i>
+            <a  data-toggle="collapse" href="#hot_articles" role="button" aria-expanded="true" aria-controls="hot_articles">
+            最热文章
+            </a>
+        </strong>
+    </div>
+    <div class="collapse show" id="hot_articles">
+        <ul class="list-group list-group-flush f-16">
+            {% for a in get_articles(is_hot=True, is_page=True).items %}
+            <li class="list-group-item d-flex justify-content-between align-items-center pr-2 py-2">
+                <a class="category-item" href="{{url_for('main.article',name=a.name)}}"
+                title="{{a.title}}">{{a.title | truncate(28,killwords=True,leeway=0) }}</a>
+                <span class="badge text-center"></span>
+            </li>
+            {% endfor %}
+            
+        </ul>
+    </div>
+</div>
+
 <!--最新文章-->
 <div class="card border-0 rounded-0 px-3 mb-2 mb-md-3" id="new_articles-card">
     <div class="card-header bg-white px-0">
@@ -73,3 +97,20 @@
         </ul>
     </div>
 </div>
+
+<!--归档 在线工具-->
+<div class="card border-0 rounded-0 px-3 mb-2 mb-md-3" id="new_articles-card">
+    <div class="card-header bg-white px-0">
+        <strong>
+            <a href="{{url_for('main.archive')}}" role="button" >
+            归档
+            </a>
+        </strong>
+        <strong class="pl-5">
+            <a href="{{url_for('.tool')}}" role="button" >
+            在线工具
+            </a>
+        </strong>
+    </div>
+</div>
+

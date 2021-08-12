@@ -32,7 +32,7 @@
                 <th scope="col">状态</th>
                 <th scope="col">时间</th>
                 <th scope="col">作者</th>
-                <th scope="col">操作</th>
+                <th scope="col" width="180px">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -47,7 +47,7 @@
                 <td>
                     <a href="{{url_for('admin.article_edit',id=article.id)}}"
                     class="btn btn-outline-primary btn-sm">修改</a>
-                    <a href="" class="btn btn-outline-danger btn-sm">删除</a>
+                    <!-- <a href="" class="btn btn-outline-danger btn-sm">删除</a> -->
                     <a href="{{url_for('main.article',name=article.name)}}" target="_blank" class="btn btn-outline-info btn-sm">预览</a>
                     <a href="javascript:baidu_push_article('{{url_for('.baidu_push_article')}}','{{url_for('main.article',name=article.name)}}')" class="btn btn-outline-info btn-sm">推送</a>
                 </td>

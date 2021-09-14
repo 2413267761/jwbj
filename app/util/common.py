@@ -1,4 +1,4 @@
-from flask import request,current_app
+from flask import request,current_app, url_for
 from flask import abort
 from flask_login import current_user
 from functools import wraps
@@ -7,6 +7,11 @@ import json
 import logging
 import re
 import uuid
+import os
+from html2text import HTML2Text
+from bs4 import BeautifulSoup
+from urllib import parse
+from datetime import datetime
 
 def admin_required(func):
     """ 检查管理员权限 """
@@ -221,6 +226,93 @@ def get_short_id() -> str:
         val = int(id[start:end], 16)
         buffer.append(array[val % 62]) 
     return "".join(buffer)
+
+def strdecode(text):
+    if not isinstance(text, str):
+        try:
+            text = text.decode('utf-8')
+        except UnicodeDecodeError:
+            text = text.decode('gbk', 'ignore')
+        return text
+    return text
+
+
+def open_url(url):
+    header = {
+        'User-Agent':'Mozilla/5.0 (Windows NT 6.2; rv:16.0) Gecko/20100101 Firefox/16.0',
+        'Accept':'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Connection':'keep-alive'
+    }
+    
+    # request = urllib.request(url, headers=header)
+    # request.add_header('Accept-encoding', 'gzip')
+    # response = urllib.urlopen(request)
+    # html = response.read()
+    # html = check_gzip(response, html)
+    html = requests.get(url, headers = header).text
+    return html
+
+
+def full_url(url, src):
+    src_parse = parse.urlparse(src)
+    if not src_parse.netloc and not src_parse.scheme:
+        if not src.startswith("/"):
+            end_index = url.rfind("/")
+            url = url[:end_index]
+            src = u"{0}/{1}".format(url, src)
+        else:
+            url = parse.urlparse(url)
+            src = u"{0}://{1}{2}".format(url.scheme, url.netloc, src)
+    elif not src_parse.scheme:
+        url = parse.urlparse(url)
+        src = u"{0}:{1}".format(url.scheme, src)
+    return src
+
+def download_file(url, filename):
+    url_path = ''
+    try:
+        req = requests.get(url, stream = True, timeout = 3)
+    except:
+        return False
+    if req.status_code == 200:
+        upload_type = current_app.config.get('H3BLOG_UPLOAD_TYPE')
+        if upload_type is None or upload_type == '' or upload_type == 'local':
+            with open(os.path.join(current_app.config['H3BLOG_UPLOAD_PATH'],filename)) as f:
+                f.write(req.content)
+            url_path = url_for('admin.get_image',filename=filename)
+        elif upload_type == 'qiniu':
+            try:
+                qiniu_cdn_url = current_app.config.get('QINIU_CDN_URL')
+                req.raw.decode_content = True
+                url_path = qiniu_cdn_url + upload_file_qiniu(req.raw,filename)
+            except Exception as e:
+                print(e)
+                return ''
+    return url_path
+
+def download_html_image(url, html, path):
+    """ 下载html中的图片 """
+    soup = BeautifulSoup(html, "html.parser")
+    imgs = soup.select("img")
+    for img in imgs:
+        if not img.has_attr("src"):
+            continue
+        src = img['src'] if not url else full_url(url, img["src"])
+        _, ext = os.path.splitext(src)
+        filename=datetime.now().strftime('%Y%m%d%H%M%S')+ext
+        img_new_url = download_file(src, filename)
+        if img_new_url != '':
+            img['src'] = img_new_url
+    return str(soup)
+
+def html2markdown(html, url, download, path):
+    if not download:
+        h = HTML2Text(baseurl = url, bodywidth = 0)
+    else:
+        html = download_html_image(url, html, path)
+        h = HTML2Text(bodywidth = 0)
+    md = h.handle(html)
+    return md
 
 if __name__ == "__main__":
     codes = gen_invit_code(1000,15)

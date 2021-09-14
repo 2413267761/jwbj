@@ -480,6 +480,21 @@ def baidu_push_article():
     ret = baidu_push_urls(domain,urls)
     return jsonify(ret)
 
+@admin.route('/import_article',methods=['POST'])
+def import_article():
+    from readability import Document
+    url = request.form.get('url')
+    download_img = request.form.get('download_img', 0, type=int)
+    is_download_img = True if download_img == 1 else False
+    html = util.open_url(url)
+    html = util.strdecode(html)
+    
+    doc = Document(html)
+    html = doc.summary()
+    markdown = util.html2markdown(html, url, is_download_img, '')
+    return jsonify(markdown)
+
+
 @admin.route('/recommends',methods=['GET'])
 @login_required
 @admin_required

@@ -77,7 +77,110 @@
                 //     "fullscreen", "watch", "preview", "info", "|", "publish"]
                 return ["bold", "del", "italic", "quote", "|", "h2", "h3", "h4",
                     "|", "list-ul", "list-ol", "hr", "|", "link", "reference-link", "image",
-                    "code", "code-block", "table", "|", "watch", "fullscreen"]
+                    "code", "code-block", "table", "|", "import_url","watch", "fullscreen"]
+            },
+            toolbarIconTexts: {
+                import_url: '导入'
+            },
+            toolbarHandlers:{
+                 /**
+                 * @param {Object}      cm         CodeMirror对象
+                 * @param {Object}      icon       图标按钮jQuery元素对象
+                 * @param {Object}      cursor     CodeMirror的光标对象，可获取光标所在行和位置
+                 * @param {String}      selection  编辑器选中的文本
+                 */
+                import_url: function(cm, icon, cursor, selection) {
+                    //var cursor    = cm.getCursor();     //获取当前光标对象，同cursor参数
+                    //var selection = cm.getSelection();  //获取当前选中的文本，同selection参数
+
+                    // 替换选中文本，如果没有选中文本，则直接插入
+                    // cm.replaceSelection(selection);
+
+                    // 如果当前没有选中的文本，将光标移到要输入的位置
+                    if(selection === "") {
+                        cm.setCursor(cursor.line, cursor.ch + 1);
+                    }
+
+                    // this == 当前editormd实例
+                    // console.log("testIcon =>", this, cm, icon, cursor, selection);
+                    console.log(this)
+
+                    let dialogName = 'import_url_name', dialog;
+                    let editor = $('#write-editor')
+                    if (editor.find("." + dialogName).length < 1){
+                        var dialogContent ='<div class="editormd-form">';
+                            dialogContent += '<label>文章地址</label>'
+                            dialogContent += '<input type="text" name="url">'
+                            dialogContent += '<br/>'
+                            dialogContent += '<label>导入图片</label>'
+                            dialogContent += '<a href="javascript:;"><label for="editormd-import-dialog-radio" title="是">'
+                            dialogContent += '<input type="radio" name="download" id="yes" value="1">是&nbsp;'
+                            dialogContent += '</label></a>'
+                            dialogContent += '<a href="javascript:;"><label for="editormd-import-dialog-radio" title="否">'
+                            dialogContent += '<input type="radio" name="download" id="no" value="0" checked="checked">否&nbsp;'
+                            dialogContent += '</label></a>'
+                            dialogContent += '</div>';
+
+                        dialog = this.createDialog({
+                            title      : '导入文章',
+                            width      : (this.settings.imageUpload) ? 465 : 380,
+                            height     : 254,
+                            name       : dialogName,
+                            content    : dialogContent,
+                            mask       : this.settings.dialogShowMask,
+                            drag       : this.settings.dialogDraggable,
+                            lockScreen : this.settings.dialogLockScreen,
+                            maskStyle  : {
+                                opacity         : this.settings.dialogMaskOpacity,
+                                backgroundColor : this.settings.dialogMaskBgColor
+                            },
+                            buttons : {
+                                enter : [this.lang.buttons.enter, function() {
+                                    var url  = this.find("[name='url']").val();
+                                    var download = this.find("[name=\"download\"]:checked").val();
+                                    console.log(url,download)
+
+                                    if (url === "")
+                                    {
+                                        alert('文章地址不能为空');
+                                        return false;
+                                    }
+                                    let that = this;
+                                    $.post('{{url_for("admin.import_article")}}', {url: url, 'csrf_token':'{{ csrf_token() }}', download_img: download}, (resp)=>{
+                                        //console.log(resp)
+                                        //cm.replaceSelection(resp);
+                                        cm.setValue(resp)
+                                        that.find("[name='url']").val('');
+                                        this.hide().lockScreen(false).hideMask();
+                                    })
+                                    
+                                    // this.hide().lockScreen(false).hideMask();
+
+                                    return false;
+                                }],
+
+                                cancel : [this.lang.buttons.cancel, function() {
+                                    this.hide().lockScreen(false).hideMask();
+
+                                    return false;
+                                }]
+                            }
+                        });
+                    }
+                    
+                    dialog = editor.find("." + dialogName);
+                    dialog.find("[type=\"text\"]").val("");
+
+                    this.dialogShowMask(dialog);
+                    this.dialogLockScreen();
+                    dialog.show();
+                },
+            },
+
+            lang : {
+                toolbar : {
+                    import_url:'导入',
+                }
             },
             imagehosting: function () {
                 imagehosting('editor-img');

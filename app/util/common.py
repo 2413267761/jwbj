@@ -305,7 +305,16 @@ def download_html_image(url, html, path):
             img['src'] = img_new_url
     return str(soup)
 
+
+def html_remove_all_a(html)-> str:
+    """去掉html中所有的a连接"""
+    soup = BeautifulSoup(html, "html.parser")
+    for a in soup.find_all('a'):
+        a.replace_with(a.string)
+    return str(soup)
+
 def html2markdown(html, url, download, path):
+    html = html_remove_all_a(html)
     if not download:
         h = HTML2Text(baseurl = url, bodywidth = 0)
     else:

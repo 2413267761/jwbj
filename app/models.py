@@ -24,7 +24,7 @@ class User(UserMixin, db.Model):
     member_since = db.Column(db.DateTime(), default=datetime.utcnow)
     last_seen = db.Column(db.DateTime(), default=datetime.utcnow)
     status = db.Column(db.Boolean, default=False)
-    role = db.Column(db.Integer, default=2, comment='1=管理员,2=普通账号,3=vip')
+    role = db.Column(db.Integer, default=2, comment='1=管理员,0=普通账号,3=vip')
     avatar = db.Column(db.String(120),default='')
     articles = db.relationship('Article', backref='author', lazy='dynamic')
 

@@ -176,6 +176,8 @@ def write():
             a.name = form.name.data.strip()
             a.state = form.state.data
             a.timestamp = form.timestamp.data
+            a.h_role = form.h_role.data
+            a.h_content = form.h_content.data
             if not a.name and len(a.name) == 0 :
                 a.name = a.id
             db.session.commit()
@@ -184,7 +186,8 @@ def write():
             a = Article(title=form.title.data.strip(), content=form.content.data, editor = form.editor.data,
                         thumbnail = form.thumbnail.data,name = form.name.data.strip(),
                         state = form.state.data,summary = form.summary.data,
-                        category=cty, author=current_user._get_current_object())
+                        category=cty, author=current_user._get_current_object(),
+                        h_role = form.h_role.data, h_content = form.h_content)
             a.content_html = a.content_to_html() if a.editor == 'markdown' else form.content_html.data
             db.session.add(a)
             db.session.commit()

@@ -45,6 +45,11 @@
             <div class="article-body mt-4 f-17" style="line-height:1.8">
                 {{article.content_html|hidden_content|safe}}
             </div>
+            {% if article.h_role == current_user.role %}
+            <div class="border border-info rounded-top">
+                {{article.h_content | safe}}
+            </div>
+            {% endif %}
             <blockquote class="p-1 f-14 mt-3" style="border-left: 4px solid #dc3545;">
                 <p class="m-1"><strong>版权声明：</strong>如无特殊说明，文章均为<a href="{{url_for('main.index')}}">何三笔记</a>原创，转载请注明出处
                 </p>

@@ -146,6 +146,9 @@ class Article(db.Model):
     tags = db.relationship('Tag',secondary=article_tag,backref=db.backref('articles',lazy='dynamic'),lazy='dynamic')
     h_content = db.Column(db.String(800), nullable=False, default = '') #隐藏内容
     h_role = db.Column(db.Integer, default=0, comment='1=管理员,2=普通账号,3=vip') #那个角色可以看见隐藏的内容
+    is_crawl = db.Column(db.Integer, default = 0, comment = '0=作者字写，1=抓取内容')
+    origin_url = db.Column(db.String(200), default = '', comment = '抓取内容的原始url')
+    origin_author = db.Column(db.String(100), default = '', comment = '原作者')
     
 
     def content_to_html(self):

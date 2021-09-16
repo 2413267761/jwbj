@@ -85,7 +85,7 @@ class ArticleForm(FlaskForm):
     summary = TextAreaField('概述',validators=[Length(0, 300, message='长度必须设置在300个字符内')])
     timestamp = DateTimeField('发布时间',default=datetime.now)
     h_content = TextAreaField('隐藏内容', default='')
-    h_role = SelectField('角色可见', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
+    h_role = SelectField('角色可见', choices=[('1', '管理员'), ('0', '一般用户'), ('3', 'vip用户') ])
     save = SubmitField('保存')
     
     def __init__(self,*args,**kwargs):

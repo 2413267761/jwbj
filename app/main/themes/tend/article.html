@@ -49,6 +49,10 @@
             <div class="border border-info rounded-top">
                 {{article.h_content | safe}}
             </div>
+            {% elif article.h_content | length > 0 %}
+            <p class="border border-warning p-2 text-center">
+                本文隐藏内容仅限 <a href="{{url_for('main.login', next= request.path)}}">VIP会员</a> 可以浏览
+            </p>
             {% endif %}
             <blockquote class="p-1 f-14 mt-3" style="border-left: 4px solid #dc3545;">
                 <p class="m-1"><strong>版权声明：</strong>如无特殊说明，文章均为<a href="{{url_for('main.index')}}">何三笔记</a>原创，转载请注明出处

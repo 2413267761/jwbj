@@ -133,6 +133,27 @@
     </div>
 
     <div class="form-group row">
+        <label for="h3blog_start_time" class="col-sm-3 col-form-label">网站开始时间:</label>
+        <div class="col-sm-9">
+            {{form.h3blog_start_time(class="form-control")}}
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label for="h3blog_record_no" class="col-sm-3 col-form-label">备案号:</label>
+        <div class="col-sm-9">
+            {{form.h3blog_record_no(class="form-control")}}
+        </div>
+    </div>
+
+    <div class="form-group row">
+        <label for="h3blog_cnzz_id" class="col-sm-3 col-form-label">网站统计cnzz ID:</label>
+        <div class="col-sm-9">
+            {{form.h3blog_cnzz_id(class="form-control")}}
+        </div>
+    </div>
+
+    <div class="form-group row">
         <label for="alipay_appid" class="col-sm-3 col-form-label">{{form.alipay_appid.label}}:</label>
         <div class="col-sm-9">
             {{form.alipay_appid(class="form-control")}}

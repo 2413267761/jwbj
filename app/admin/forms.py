@@ -192,6 +192,9 @@ class SettingForm(FlaskForm):
     h3blog_tongji_script = TextAreaField('网站统计代码', default='')
     h3blog_extend_meta = TextAreaField('网站META', default= '')
     h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
+    h3blog_start_time = StringField('网站开始时间', default = '2020-02-20')
+    h3blog_record_no = StringField('备案号', default = '冀ICP备16000781号-3')
+    h3blog_cnzz_id = StringField('网站统计cnzz ID', default='1278628227')
 
     alipay_appid = StringField('支付宝签约商户ID')
     alipay_public_key = TextAreaField("支付宝公钥",default='')

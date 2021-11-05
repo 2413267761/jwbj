@@ -13,9 +13,9 @@ from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUse
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
         SettingForm, ConfigForm, TagForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
-    OnlineTool, Setting
+    OnlineTool, Setting, SpiderInclude
 import os, io
-from datetime import datetime
+from datetime import datetime, timedelta
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
     baidu_push_urls, strip_tags, gen_invit_code
 from app.settings import config, exist_config, create_config
@@ -79,8 +79,11 @@ def setup_step2():
 @admin_required
 def index():
     current_user.ping()
-
-    return render_template('admin/index.html')
+    NOW = datetime.now()
+    includes = SpiderInclude.query.filter(SpiderInclude.ctime > NOW - timedelta(days=30)).\
+        order_by(SpiderInclude.ctime.asc()).all()
+    list = [i.to_dict() for i in includes]
+    return render_template('admin/index.html', spinderIncludes = list)
 
 
 @admin.route('/login', methods=['GET', 'POST'])

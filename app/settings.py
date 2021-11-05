@@ -74,6 +74,19 @@ class BaseConfig(object):
     ALIPAY_PRIVATE_KEY =os.getenv('ALIPAY_PRIVATE_KEY', '') # 支付宝的公钥，验证支付宝回传消息使用，不是你自己的公钥
     ALIPAY_DEBUG = os.getenv('ALIPAY_DEBUG', True)
     ALIPAY_NOTIFY_URL = os.getenv('ALIPAY_NOTIFY_URL', '')
+
+
+    JOBS = [  #APScheduler 定时任务
+        {  # 第二个任务，每隔5S执行一次
+            'id': 'job1',
+            'func': 'app.admin.task:task_include',  # 方法名
+            'args': '',  # 入参
+            'trigger': 'cron',  # interval表示循环任务
+            'hour': '9',
+            'minute': '0',
+            'second': '0',
+        }
+    ]
     
 
     

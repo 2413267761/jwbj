@@ -1,8 +1,7 @@
 from typing import Any
 from app import util
-from enum import unique
+
 from . import db
-from flask import current_app
 from flask_login import UserMixin, AnonymousUserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
@@ -322,3 +321,17 @@ class OrderLog(db.Model):
     pay_amount = db.Column(db.DECIMAL(10,2)) #预支付金额
     createtime = db.Column(db.DateTime, default=datetime.now)
     callbacktime = db.Column(db.DateTime)
+
+
+class SpiderInclude(db.Model):
+    """收录"""
+    __tablename__ = 'spider_include'
+    id = db.Column(db.Integer, primary_key=True)
+    search_engine = db.Column(db.String(64), nullable=False, default='', comment='搜索引擎')
+    num = db.Column(db.Integer, nullable=False, default=0, comment='收录数量')
+    time_label = db.Column(db.String(20), nullable=False, default='', comment='时间标签')
+    ctime = db.Column(db.DateTime, default=datetime.now, comment='时间')
+
+    def to_dict(self):
+        d = {i.name: getattr(self, i.name) for i in self.__table__.columns}
+        return d

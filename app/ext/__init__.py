@@ -5,6 +5,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
+from flask_apscheduler import APScheduler
 
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
@@ -43,6 +44,7 @@ app_helper = AppHelper()
 csrf = CSRFProtect()
 db_config = DBConfig()
 alipay = AliPay()
+scheduler = APScheduler()
 
 
 def check_db_uri(uri: str) ->bool:

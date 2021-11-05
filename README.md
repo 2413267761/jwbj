@@ -32,6 +32,8 @@
 
 ## 运行
 
+h3blog一旦环境配置好 就是傻瓜式安装，根据提示操作就可以了
+
 Linux 下运行环境配置
 ```bash
 $ git clone https://gitee.com/pojoin/h3blog.git
@@ -68,7 +70,13 @@ windows 下运行环境配置
 
 **项目配置文件推荐是.env进行私密配置，这也可以减少配置文件的修改**
 
-## 博客截图
+## 博客部分截图
+
+![初始化](https://images.gitee.com/uploads/images/2021/1105/151955_58428f31_120583.png "a1.png")
+![设置数据库](https://images.gitee.com/uploads/images/2021/1105/152017_b6bfebfa_120583.png "sjk.png")
+![设置账户](https://images.gitee.com/uploads/images/2021/1105/152032_022ce020_120583.png "zh.png")
+![开始初始化](https://images.gitee.com/uploads/images/2021/1105/152100_0f2184dd_120583.png "安装.png")
+![安装成功](https://images.gitee.com/uploads/images/2021/1105/152114_f45fc070_120583.png "安装成功.png")
 
 ![博客](https://images.gitee.com/uploads/images/2021/1105/151033_aa8a0b15_120583.png "wzsy.png")
 

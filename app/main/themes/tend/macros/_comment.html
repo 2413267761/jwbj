@@ -27,7 +27,7 @@
             <div class="mb-3">
                 <strong>共&nbsp;{{article.comment_num}}&nbsp;条评论</strong>
             </div>
-            {{ _comment_list(article.comments.filter_by(reply_id = 0)) }}
+            {{ _comment_list(article.comments.filter_by(reply_id = None)) }}
 
         </ul>
     </div>

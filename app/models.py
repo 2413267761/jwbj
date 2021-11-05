@@ -228,7 +228,7 @@ class Comment(db.Model):
     article_id = db.Column(db.Integer, db.ForeignKey('article.id'), nullable=False, default=0, comment='关联的文章id')
     article = db.relationship('Article',backref=db.backref('comments',lazy='dynamic',order_by=id.desc()), lazy=True)
     content = db.Column(db.String(1024))
-    reply_id = db.Column(db.Integer, db.ForeignKey('comment.id'), default=0, comment='回复对应的评论id')
+    reply_id = db.Column(db.Integer, db.ForeignKey('comment.id'), default=None, comment='回复对应的评论id')
     replies = db.relationship('Comment', back_populates='comment')
     comment = db.relationship('Comment', back_populates='replies', remote_side=[id])
     timestamp = db.Column(db.DateTime, default=datetime.now)

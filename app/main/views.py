@@ -122,9 +122,11 @@ def comment_add():
         c = Comment()
         form.populate_obj(c)
         c.user_id = current_user.id
-        db.session.add(c)
         a = Article.query.filter(Article.id == c.article_id).first()
         a.comment_num = a.comments.count()
+        if c.reply_id == 0:
+            c.reply_id = None
+        db.session.add(c)
         db.session.commit()
         ret['code'] = 1
         ret['id'] = c.id

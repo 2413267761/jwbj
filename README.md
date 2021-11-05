@@ -38,7 +38,6 @@ $ python -m venv venv  #创建python虚拟环境
 $ source venv/bin/activate
 $ 
 $ pip install -r requirements.txt # 安装项目依赖，可能不全，根据提示自行安装即可
-$ flask initdb #创建数据库
 $ export FLASK_ENV=development
 $ flask run # 启动
 ```
@@ -52,7 +51,6 @@ windows 下运行环境配置
 > .\venv\Scripts\activate.bat #激活虚拟环境
 > 
 > pip install -r requirements.txt # 安装项目依赖，可能不全，根据提示自行安装即可
-> flask initdb #创建数据库
 > set FLASK_ENV=development
 > flask run # 启动
 ```

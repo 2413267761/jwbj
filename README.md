@@ -68,10 +68,14 @@ windows 下运行环境配置
 
 ## 博客截图
 
-![登陆](https://images.gitee.com/uploads/images/2020/0306/141924_e000ec0d_120583.png "Screenshot_2020-03-06 博客登陆.png")
+![博客](https://images.gitee.com/uploads/images/2021/1105/151033_aa8a0b15_120583.png "wzsy.png")
 
-![后台](https://images.gitee.com/uploads/images/2020/0324/220021_2b898c10_120583.png "Screenshot_2020-03-24 何三笔记.png")
+![登录](https://images.gitee.com/uploads/images/2021/1105/151006_403e9961_120583.png "login.png")
 
-![博客前端](https://images.gitee.com/uploads/images/2020/0306/141709_72e17390_120583.png "Screenshot_2020-03-06 何三笔记-一个通过python实现赚钱的技术博客.png")
+![编辑](https://images.gitee.com/uploads/images/2021/1105/151100_eb3439d4_120583.png "write.png")
+![图库](https://images.gitee.com/uploads/images/2021/1105/151119_8888e8f3_120583.png "tuchuang.png")
+![Diy图片](https://images.gitee.com/uploads/images/2021/1105/151131_d769fb95_120583.png "diy_img.png")
+![文章列表](https://images.gitee.com/uploads/images/2021/1105/151154_383a17bc_120583.png "wzlb.png")
+![抓取日志](https://images.gitee.com/uploads/images/2021/1105/151213_e5454c67_120583.png "zqrz.png")
 
 我的博客 [何三笔记](http://www.h3blog.com)

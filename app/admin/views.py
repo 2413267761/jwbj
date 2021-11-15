@@ -492,11 +492,15 @@ def import_article():
     url = request.form.get('url')
     download_img = request.form.get('download_img', 0, type=int)
     is_download_img = True if download_img == 1 else False
-    html = util.open_url(url)
-    html = util.strdecode(html)
-    
-    doc = Document(html)
-    html = doc.summary()
+    req_html = request.form.get('html')
+    if req_html and len(req_html) > 0:
+        html = req_html
+    else:
+        html = util.open_url(url)
+        html = util.strdecode(html)
+        
+        doc = Document(html)
+        html = doc.summary()
     markdown = util.html2markdown(html, url, is_download_img, '')
     return jsonify(markdown)
 

@@ -46,8 +46,8 @@ app_helper = AppHelper()
 csrf = CSRFProtect()
 db_config = DBConfig()
 alipay = AliPay()
-timez = pytz.timezone('Asia/Shanghai')
-scheduler = APScheduler(scheduler=BackgroundScheduler(timezone=timez))
+# timez = pytz.timezone('Asia/Shanghai')
+scheduler = APScheduler(scheduler=BackgroundScheduler())
 
 
 def check_db_uri(uri: str) ->bool:

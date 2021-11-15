@@ -87,6 +87,7 @@ class BaseConfig(object):
             'second': '0',
         }
     ]
+    SCHEDULER_TIMEZONE = 'Asia/Shanghai'
     
 
     

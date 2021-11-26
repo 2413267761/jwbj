@@ -3,7 +3,7 @@ from typing import Any, List
 from flask import Flask
 from flask_login import current_user
 from flask import url_for, request 
-from app.models import Article, Tag, Category, article_tag, Recommend, User, \
+from app.models import Article, FriendlyLink, Tag, Category, article_tag, Recommend, User, \
      InvitationCode, OnlineTool, Comment
 import re
 
@@ -90,7 +90,11 @@ def register_template_global(app: Flask):
             query = query.filter(Tag.name.in_(tags.split(',')))
         return query.all()
     
-        
+    
+    @app.template_global()
+    def get_friendlylinks() -> List[FriendlyLink]:
+        """获取友情链接"""
+        return FriendlyLink.query.filter(FriendlyLink.state == True).all()
 
 
 

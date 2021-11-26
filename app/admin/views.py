@@ -11,9 +11,9 @@ from . import admin
 from app.ext import db,app_helper, check_db_uri
 from .forms import AddAdminForm, LoginForm, AddUserForm, DeleteUserForm, EditUserForm, ArticleForm, \
         ChangePasswordForm, AddFolderForm, CategoryForm, RecommendForm, InvitcodeForm, OnlineToolForm, \
-        SettingForm, ConfigForm, TagForm
+        SettingForm, ConfigForm, TagForm, FriendlyLinkForm
 from app.models import User, Category, Tag, Article, Recommend, AccessLog, Picture, InvitationCode, \
-    OnlineTool, Setting, SpiderInclude
+    OnlineTool, Setting, SpiderInclude, FriendlyLink
 import os, io
 from datetime import datetime, timedelta
 from app.util import admin_required, author_required, isAjax, upload_file_qiniu, allowed_file, \
@@ -703,3 +703,51 @@ def online_tools_edit(id):
 @admin_required
 def awesome_icon():
     return render_template('admin/icon.html')
+
+
+
+@admin.route('/friendlylinks',methods=['GET'])
+@login_required
+@admin_required
+def friendlylinks():
+    """
+    友情连接
+    """
+    page = request.args.get('page', 1, type=int)
+    friendlylinks = FriendlyLink.query.order_by(FriendlyLink.id.asc()).paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+
+    return render_template('admin/friendlylinks.html',friendlylinks=friendlylinks)
+
+@admin.route('/friendlylinks/add',methods=['GET','POST'])
+@login_required
+@admin_required
+def friendlylink_add():
+    """
+    添加友情连接
+    """
+    form = FriendlyLinkForm()
+    if request.method == 'POST' and form.validate_on_submit():
+        c = FriendlyLink()
+        form.populate_obj(c)
+        db.session.add(c)
+        db.session.commit()  
+        return redirect(url_for('admin.friendlylinks'))
+
+    return render_template('admin/friendlylink.html',form=form)
+
+@admin.route('/friendlylinks/edit/<id>',methods=['GET','POST'])
+@login_required
+@admin_required
+def friendlylink_edit(id):
+    """
+    修改分类
+    """
+    c = FriendlyLink.query.get(id)
+    form = FriendlyLinkForm()
+    if request.method == 'POST' and form.validate_on_submit():
+        form.populate_obj(c)
+        db.session.commit()
+        return redirect(url_for('admin.friendlylinks'))
+
+    form = FriendlyLinkForm(obj=c)
+    return render_template('admin/friendlylink.html',form=form)

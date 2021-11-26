@@ -127,7 +127,6 @@ class CategoryForm(FlaskForm):
         tpls = [ (t,t) for t in os.listdir(base_path)]
         self.tpl_list.choices = tpls
         self.tpl_page.choices = tpls
-        
 
 class TagForm(FlaskForm):
     id = HiddenField('id')
@@ -223,3 +222,11 @@ class SettingForm(FlaskForm):
 class AddFolderForm(FlaskForm):
     directory = StringField('文件夹')
     submit = SubmitField('确定')
+
+
+class FriendlyLinkForm(FlaskForm):
+    #  id = HiddenField('id')
+     name = StringField('名称',validators=[DataRequired()])
+     link = StringField('链接',validators=[DataRequired()])
+     state = BooleanField('状态', default=True)
+     submit = SubmitField('提交')

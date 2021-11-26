@@ -335,3 +335,12 @@ class SpiderInclude(db.Model):
     def to_dict(self):
         d = {i.name: getattr(self, i.name) for i in self.__table__.columns}
         return d
+    
+class FriendlyLink(db.Model):
+    """友情连接"""
+    __tablename__ = 'friendly_link'
+    id = db.Column(db.Integer, primary_key=True)
+    link = db.Column(db.String(200), nullable=False, default = '', comment='连接')
+    name = db.Column(db.String(200), nullable=False, default='', comment='名称')
+    state = db.Column(db.Boolean, default=True, comment='状态')
+    ctime = db.Column(db.DateTime, default=datetime.now, comment='时间')

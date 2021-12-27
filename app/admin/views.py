@@ -376,7 +376,7 @@ def tag_add():
     """
     添加标签
     """
-    form = CategoryForm()
+    form = TagForm()
     if request.method == 'POST' and form.validate_on_submit():
         Tag.add(form.name.data.strip())
         return redirect(url_for('admin.tags'))

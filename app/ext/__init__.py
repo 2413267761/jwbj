@@ -1,3 +1,4 @@
+import fcntl, atexit
 from .ali_pay import AliPay
 from flask.app import Flask
 from flask_login import LoginManager
@@ -48,6 +49,26 @@ db_config = DBConfig()
 alipay = AliPay()
 timez = pytz.timezone('Asia/Shanghai')
 scheduler = APScheduler(scheduler=BackgroundScheduler(timezone = timez))
+
+def register_scheduler(app):
+    """
+    注册定时任务
+    """
+    f = open("scheduler.lock", "wb")
+    # noinspection PyBroadException
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        scheduler.init_app(app) #定时任务
+        scheduler.start()
+    except Exception as e:
+        print(e)
+        pass
+
+    def unlock():
+        fcntl.flock(f, fcntl.LOCK_UN)
+        f.close()
+
+    atexit.register(unlock)
 
 
 def check_db_uri(uri: str) ->bool:

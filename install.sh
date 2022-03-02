@@ -6,4 +6,3 @@ pip install -r requirements.txt
 export FLASK_ENV=development
 echo 您已经成功安装了h3blog，即将自动启动。
 flask run
-reboot

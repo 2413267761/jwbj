@@ -143,17 +143,34 @@ def register_request_handlers(app):
         user_agent = request.headers.get("User-Agent")
         if user_agent is None:
             return
+        user_agent = user_agent.lower()
         remark = None
-        if 'Baiduspider' in user_agent :
+        if 'Baiduspider'.lower() in user_agent :
             remark = '百度'
-        if 'Bytespider' in user_agent :
+        if 'Bytespider'.lower() in user_agent :
             remark = '头条搜索'
-        if 'YisouSpider' in user_agent:
+        if 'YisouSpider'.lower() in user_agent:
             remark = '神马搜索'
-        if 'Sogou' in user_agent:
+        if 'Sogou'.lower() in user_agent:
             remark = '搜狗'
-        if 'Sosospider' in user_agent:
+        if 'Sosospider'.lower() in user_agent:
             remark = '搜搜'
+        if 'Googlebot'.lower() in user_agent:
+            remark = '谷歌'
+        if 'bingbot'.lower() in user_agent:
+            remark = '必应'
+        if 'Yahoo'.lower() in user_agent:
+            remark = '雅虎'
+        if 'Trident'.lower() in user_agent:
+            remark = '360'
+        if 'msnbot'.lower() in user_agent:
+            remark = 'msn'
+        if 'YoudaoBot'.lower() in user_agent:
+            remark = '有道'
+        if 'EasouSpider'.lower() in user_agent:
+            remark = '宜搜'
+        if 'qiniu'.lower() in user_agent:
+            remark = '七牛'
 
         if remark :    
             accessLog = AccessLog(ip = request.remote_addr,

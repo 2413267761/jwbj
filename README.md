@@ -89,3 +89,7 @@ windows 下运行环境配置
 ![抓取日志](https://images.gitee.com/uploads/images/2021/1105/151213_e5454c67_120583.png "zqrz.png")
 
 我的博客 [何三笔记](http://www.h3blog.com)
+
+## 何三笔记公众号
+
+![输入图片说明](http://cdn.h3blog.com/20211117181817.jpg)

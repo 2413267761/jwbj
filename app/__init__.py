@@ -173,7 +173,10 @@ def register_request_handlers(app):
             remark = '七牛'
 
         if remark :    
-            accessLog = AccessLog(ip = request.remote_addr,
+            ip = request.remote_addr
+            if ip is None or ip.strip() == '':
+                ip = request.headers['X-Real-Ip']
+            accessLog = AccessLog(ip = ip,
                 url = request.path,
                 remark = remark)
             db.session.add(accessLog)

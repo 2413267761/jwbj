@@ -190,7 +190,7 @@ def write():
                         thumbnail = form.thumbnail.data,name = form.name.data.strip(),
                         state = form.state.data,summary = form.summary.data,
                         category=cty, author=current_user._get_current_object(),
-                        h_role = form.h_role.data, h_content = form.h_content)
+                        h_role = form.h_role.data, h_content = form.h_content.data)
             a.content_html = a.content_to_html() if a.editor == 'markdown' else form.content_html.data
             db.session.add(a)
             db.session.commit()

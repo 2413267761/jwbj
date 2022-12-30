@@ -185,8 +185,6 @@ def sitemap():
     #分类
     for category in categories:
         yield 'main.category',{'c':category.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
-    for categories in categories:
-        yield 'main.category_hot',{'c':category.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     #标签
     yield 'main.tags',{},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
     for t in tags:

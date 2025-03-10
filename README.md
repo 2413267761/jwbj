@@ -190,6 +190,6 @@ flask run
 
 ##  `h3blog.sql` 文件下载
 
-关注公众号“何三笔记”,回复`h3blog`即可获取h3bllog.sql文件
+关注公众号“何三笔记”,回复`h3blog`即可获取h3blog.sql文件
 
 ![何三笔记公众号](app/main/themes/tend/static/img/qrcode_for_hesanbiji.jpg)

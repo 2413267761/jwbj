@@ -1,17 +1,34 @@
-from flask import request,current_app, url_for
-from flask import abort
+import pathlib
+import unicodedata
+from flask import request,current_app, abort, Response, url_for
 from flask_login import current_user
 from functools import wraps
+import geoip2
 import requests
 import json
 import logging
 import re
 import uuid
+import random
 import os
-from html2text import HTML2Text
-from bs4 import BeautifulSoup
-from urllib import parse
+import time
 from datetime import datetime
+import oss2
+from typing import Any
+from pygments.formatters.html import HtmlFormatter
+from bs4 import BeautifulSoup
+from html2text import HTML2Text
+from urllib import parse
+
+class Row(dict):
+    """通用字典，并且可以使用点号.访问"""
+    def __getattr__(self,name:str, default: Any = ''):
+        try:
+            return self[name]
+        except KeyError:
+            return default
+    def __setattr__(self, name: str, value: Any) -> None:
+        self[name] = value
 
 def admin_required(func):
     """ 检查管理员权限 """
@@ -19,18 +36,6 @@ def admin_required(func):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if not current_user.is_admin():
-                abort(403)
-            return f(*args, **kwargs)
-        return decorated_function
-    return decorator(func)
-
-
-def author_required(func):
-    """ 检查作者权限 """
-    def decorator(f):
-        @wraps(f)
-        def decorated_function(*args, **kwargs):
-            if not current_user.is_author():
                 abort(403)
             return f(*args, **kwargs)
         return decorated_function
@@ -45,6 +50,18 @@ def isAjax() -> bool :
         return True
     return False
 
+def build_mcode(n) -> str:
+    """产生验证码"""
+    code = ''
+    for i in range(n):
+        add = random.randint(0, 9)
+        code += str(add)
+    return code.lower()
+
+def build_template_path(tpl: str) -> str:
+    """ 获取模板路径 """
+    return '{}/{}'.format(current_app.config['H3BLOG_TEMPLATE'], tpl)
+
 def upload_file_qiniu(inputdata,filename=None):
     from qiniu import Auth, put_data, etag
     access_key = current_app.config.get('QINIU_ACCESS_KEY')
@@ -56,7 +73,7 @@ def upload_file_qiniu(inputdata,filename=None):
     # 构建鉴权对象
     q = Auth(access_key, secret_key)
     #要上传的空间
-    bucket_name = current_app.config.get('QINIU_BUCKET_NAME')
+    bucket_name = 'h3blog'
 
     #生成上传 Token，可以指定过期时间等
     token = q.upload_token(bucket_name)
@@ -140,6 +157,55 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in current_app.config['H3BLOG_ALLOWED_IMAGE_EXTENSIONS']
 
+
+def get_download_file_path(filename:str, folder:str = 'export')->str:
+    """获取导出文件地址"""
+    file_folder = current_app.config['H3BLOG_UPLOAD_PATH']
+    file_folder = os.path.join(file_folder, folder)
+    if not os.path.exists(file_folder):
+        os.makedirs(file_folder)
+    return (os.path.join(file_folder, filename), os.path.join(folder, filename))
+
+def time_now_name():
+    """当前时间名称"""
+    return datetime.now().strftime('%Y%m%d%H%M%S')
+
+def upload(form_name:str, folder:str = '', rename=True, upload_type='') -> str:
+    file = request.files.get(form_name)
+    print(file.filename)
+    if not allowed_file(file.filename):
+        from .ajax_result import R
+        abort(R.error(msg='不支持的格式'))
+    else:
+        url_path = ''
+        upload_type = upload_type if upload_type else current_app.config.get('H3BLOG_UPLOAD_TYPE')
+        filename = file.filename
+        if rename:
+            ex=os.path.splitext(file.filename)[1]
+            # filename=datetime.now().strftime('%Y%m%d%H%M%S')+ex
+            filename= str(uuid.uuid1())+ex
+        url_fileanme = filename
+        # filename= secure_filename(file.filename)
+        if upload_type is None or upload_type == '' or upload_type == 'local':
+            file_folder = current_app.config['H3BLOG_UPLOAD_PATH']
+            if folder != '':
+                file_folder = os.path.join(file_folder, folder)
+                if not os.path.exists(file_folder):
+                    os.makedirs(file_folder)
+                url_fileanme = folder + '/' + filename
+            file.save(os.path.join(file_folder,filename))
+            url_path = url_for('admin.uploaded_file',filename= url_fileanme)
+        elif upload_type == 'aliyun-oss':
+            auth = oss2.Auth(current_app.config['ALIYUN_ACCESSKEY_ID'], current_app.config['ALIYUN_ACCESSKEY_SECRET'])
+            bucket = oss2.Bucket(auth, current_app.config['ALIYUN_STATIC_ENDPOINT'], current_app.config['ALIYUN_STATIC_BUCKET_NAME'])
+            f_path = 'static/{}{}'.format(folder + '/' if folder != '' else '',filename)
+            bucket.put_object(f_path, file)
+            url_path = current_app.config['ALIYUN_BUCKET_DOMAIN'] + f_path
+            pass
+        elif upload_type == 'qiniu':
+            qiniu_cdn_url = current_app.config.get('QINIU_CDN_URL')
+            url_path = qiniu_cdn_url + upload_file_qiniu(file.read(),filename)
+        return url_path
 
 def baidu_push_urls(domain,urls):
     """
@@ -227,6 +293,44 @@ def get_short_id() -> str:
         buffer.append(array[val % 62]) 
     return "".join(buffer)
 
+
+def gen_order_sn()-> str:
+    """
+    订单号，随机生成
+    规则：当前时间+userid+随机数
+    """
+    random_ins = random.Random()
+    userid = current_user.id if current_user and current_user.id else ''
+    return f"{time.strftime('%Y%m%d%H%M%S')}{userid}{random_ins.randint(10,99)}"
+
+class CustomHtmlFormatter(HtmlFormatter):
+    def __init__(self, lang_str='', **options):
+        super().__init__(**options)
+        # lang_str has the value {lang_prefix}{lang}
+        # specified by the CodeHilite's options
+        self.lang_str = lang_str
+
+    def _wrap_code(self, source):
+        yield 0, f'<code class="{self.lang_str}">'
+        yield from source
+        yield 0, '</code>'
+
+def slugify(value, allow_unicode=False):
+    """
+    Convert to ASCII if 'allow_unicode' is False. Convert spaces to hyphens.
+    Remove characters that aren't alphanumerics, underscores, or hyphens.
+    Convert to lowercase. Also strip leading and trailing whitespace.
+    """
+    value = str(value)
+    if allow_unicode:
+        value = unicodedata.normalize('NFKC', value)
+    else:
+        value = unicodedata.normalize('NFKD', value).encode('ascii', 'ignore').decode('ascii')
+    value = re.sub(r'[^\w\s-]', '', value).strip().lower()
+    return re.sub(r'[-\s]+', '-', value)
+
+
+
 def strdecode(text):
     if not isinstance(text, str):
         try:
@@ -252,7 +356,6 @@ def open_url(url):
     html = requests.get(url, headers = header).text
     return html
 
-
 def full_url(url, src):
     src_parse = parse.urlparse(src)
     if not src_parse.netloc and not src_parse.scheme:
@@ -271,15 +374,21 @@ def full_url(url, src):
 def download_file(url, filename):
     url_path = ''
     try:
-        req = requests.get(url, stream = True, timeout = 3)
+        headers = {
+            'User-Agent':'Mozilla/5.0 (Windows NT 6.2; rv:16.0) Gecko/20100101 Firefox/16.0',
+            'Connection':'keep-alive'
+        }
+        req = requests.get(url, headers=headers ,stream = True, timeout = 3)
     except:
         return False
     if req.status_code == 200:
         upload_type = current_app.config.get('H3BLOG_UPLOAD_TYPE')
         if upload_type is None or upload_type == '' or upload_type == 'local':
-            with open(os.path.join(current_app.config['H3BLOG_UPLOAD_PATH'],filename)) as f:
+            upload_path = pathlib.Path(current_app.config['H3BLOG_UPLOAD_PATH'])
+            upload_file_path = upload_path.joinpath(filename)
+            with open(upload_file_path,mode='wb') as f:
                 f.write(req.content)
-            url_path = url_for('admin.get_image',filename=filename)
+            url_path = url_for('admin.uploaded_file',filename=filename)
         elif upload_type == 'qiniu':
             try:
                 qiniu_cdn_url = current_app.config.get('QINIU_CDN_URL')
@@ -303,9 +412,20 @@ def download_html_image(url, html, path):
         img_new_url = download_file(src, filename)
         if img_new_url != '':
             img['src'] = img_new_url
+        time.sleep(1.5)
+    return str(soup)
+
+
+def html_remove_all_a(html)-> str:
+    """去掉html中所有的a连接"""
+    soup = BeautifulSoup(html, "html.parser")
+    for a in soup.find_all('a'):
+        if a.string:
+            a.replace_with(a.string)
     return str(soup)
 
 def html2markdown(html, url, download, path):
+    html = html_remove_all_a(html)
     if not download:
         h = HTML2Text(baseurl = url, bodywidth = 0)
     else:
@@ -314,6 +434,17 @@ def html2markdown(html, url, download, path):
     md = h.handle(html)
     return md
 
+
 if __name__ == "__main__":
-    codes = gen_invit_code(1000,15)
-    print(codes)
+    # codes = gen_invit_code(1000,15)
+    # print(codes)
+    ip_city = '未知'
+    geoip2_path = 'D:\tools\GeoLite2-City_20211019\GeoLite2-City.mmdb'
+    with geoip2.database.Reader('D:\\tools\\GeoLite2-City_20211019\\GeoLite2-City.mmdb') as reader:
+        response = reader.city('110.249.252.222')
+        country = response.country.names.get('zh-CN',response.country.names.get('en'))
+        province = response.subdivisions.most_specific.names['zh-CN']
+        province = response.subdivisions.most_specific.names.get('zh-CN', response.subdivisions.most_specific.names.get('en'))
+        city = response.city.names.get('zh-CN', response.city.names.get('en'))
+        ip_city = '{} {} {}'.format(country,province,city)
+    print(ip_city)

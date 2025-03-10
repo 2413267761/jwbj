@@ -3,17 +3,18 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField,IntegerField,HiddenField, BooleanField, SubmitField, SelectField, TextAreaField, DateTimeField
 from wtforms.validators import DataRequired, Length, Email, Regexp, EqualTo
 from wtforms import ValidationError
-from ..models import User, Category, Article
+from app.model import User
 from datetime import datetime
 import os
 
 class ConfigForm(FlaskForm):
-    uri = StringField('数据库地址', validators=[DataRequired])
+    uri = StringField('数据库地址', validators=[DataRequired()])
     submit = SubmitField('下一步')
 
 class LoginForm(FlaskForm):
     username = StringField('帐号', validators=[DataRequired()])
     password = PasswordField('密码', validators=[DataRequired()])
+    captcha = StringField('验证码', validators=[DataRequired()])
     remember_me = BooleanField(label='记住我', default=False)
     submit = SubmitField('登 录')
 
@@ -129,13 +130,7 @@ class CategoryForm(FlaskForm):
         self.tpl_page.choices = tpls
         
 
-class TagForm(FlaskForm):
-    id = HiddenField('id')
-    name = StringField('标识',validators=[DataRequired()])
-    visible = BooleanField('显示', default=True)
-    submit = SubmitField('提交')
 
-    
 class RecommendForm(FlaskForm):
     id = HiddenField('id')
     title = StringField('标题',validators=[DataRequired()])

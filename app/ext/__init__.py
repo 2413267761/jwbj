@@ -1,10 +1,13 @@
-from .ali_pay import AliPay
+from flask import current_app
 from flask.app import Flask
 from flask_login import LoginManager
-from flask_sqlalchemy import SQLAlchemy
 from flask_sitemap import Sitemap
+from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_wtf.csrf import CSRFProtect
+from flask_caching import Cache
+
+from app.util.auth import auth_decode
 
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
@@ -33,47 +36,59 @@ class DBConfig(object):
                         else:
                             app.config[o.skey.upper()] = o.svalue
         except:
-            print('连接数据库失败或setting表不存在')
+            # print('连接数据库失败或setting表不存在')
+            pass
         
 db = SQLAlchemy()
-sitemap = Sitemap()
 login_manager = LoginManager()
 migrate = Migrate()
 app_helper = AppHelper()
 csrf = CSRFProtect()
 db_config = DBConfig()
-alipay = AliPay()
-
-
-def check_db_uri(uri: str) ->bool:
-    """
-    检查数据库连接是否可用
-    """
-    from sqlalchemy import create_engine
-    try:
-        engine = create_engine(uri)
-        conn = engine.connect()
-        return True
-    except Exception as e:
-        return False
-    return False
-    
-
+cache = Cache()
+sitemap = Sitemap()
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    from app.models import User
+    from flask import request
+    from app.model import User, Member
+    temp = user_id.split('.')
     try:
-        return User.query.get(int(user_id))
+        uid = temp[1]
+        # return User.query.get(int(uid))
+        if temp[0] == 'admin' and request.blueprint.startswith('admin'):
+            return User.query.filter(User.id==int(uid),User.user_type=='admin').first()
+        elif temp[0] == 'member' and request.blueprint.startswith('mobile'):
+            return User.query.filter(User.id==int(uid),User.user_type !='admin').first()
+        elif request.blueprint.startswith('main'):
+            return User.query.get(int(uid))
+        else:
+            return None
     except:
         return None
+    
+
+@login_manager.request_loader
+def request_loader(request):
+    from app.model import User # type: ignore
+    token = request.headers.get(current_app.config.get('H3BLOG_AUTHORIZATION_HEADER'))
+    if token:
+        user_info = auth_decode(token)
+        if len(user_info) == 2:
+            return User.query.filter(User.username == user_info[0], User.password_hash == user_info[1]).first()
+    return None
 
 login_manager.session_protection = 'strong'
-# login_manager.login_view = 'admin.login'
+login_manager.login_view = 'admin.login'
+if 1 == 1:
+    from app.model import AnonymousUser
+    login_manager.anonymous_user = AnonymousUser
+#在主__init__.py -》 register_blueprints() 方法中已经设置
 # login_manager.blueprint_login_views = {
-#         'admin': 'admin.login',
-#         'main' : 'main.login'
+#         'main' : 'main.login',
+#         'main.profile' : 'main.login',
+#         'main.study' : 'main.login',
 #     }
-# login_manager.login_message = 'Your custom message'
+login_manager.login_message = ''
 login_manager.login_message_category = 'warning'

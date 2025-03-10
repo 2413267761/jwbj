@@ -1,15 +1,18 @@
+import code
 import os
 import logging
+from unicodedata import name
 import click
 from logging.handlers import RotatingFileHandler
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, g, abort
 from flask_sqlalchemy import get_debug_queries
 from flask_wtf.csrf import CSRFError
-from app.util import pretty_date
-from app.ext import db, sitemap, login_manager, csrf, migrate,app_helper, db_config, alipay
+from app.ext import db, login_manager, csrf, migrate,app_helper, db_config, cache, sitemap
+from app.ext.json_encoder import APIEncoder
+import flask_excel as excel
 from app.settings import config
 from app.template_global import register_template_filter, register_template_global
-from app.models import AccessLog
+from app.model import Org
 
 basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
@@ -21,8 +24,14 @@ def create_app(config_name=None):
     app = Flask(__name__)
     app.config['CONFIG_NAME'] = config_name
     app.config.from_object(config[config_name])
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['JSON_AS_ASCII'] = False
 
-    check_setup(app)
+    # 判断数据库是否是sqlite，如果是需要将连接池去掉
+    if app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite'):
+        app.config['SQLALCHEMY_POOL_SIZE'] = None
+        app.config['SQLALCHEMY_POOL_TIMEOUT'] = None
+        app.config['SQLALCHEMY_MAX_OVERFLOW'] = None
 
     register_logging(app)
     register_extensions(app)
@@ -31,36 +40,10 @@ def create_app(config_name=None):
     register_errors(app)
     register_shell_context(app)
     register_request_handlers(app)
-    register_jiaja2_filters(app)
     register_template_filter(app)
     register_template_global(app)
 
     return app
-
-def check_setup(app: Flask) -> None:
-    """
-    启动检测自定义配置文件是否存在
-    """
-    app.start = False
-    from app.settings import _exist_config
-    if _exist_config(app):
-        try:
-            from app.config import Config
-            app.config.from_object(Config)
-            app.start = True
-        except:
-            pass
-    
-    @app.before_request
-    def request_check_start():
-        if app.start:
-            return
-        ends = frozenset(["admin.setup", "admin.static"])
-        if request.endpoint in ends:
-            return
-        if not _exist_config(app):
-            return redirect(url_for("admin.setup"))
-        return 
 
 
 def register_logging(app):
@@ -87,20 +70,23 @@ def register_logging(app):
         app.logger.addHandler(file_handler)
 
 
-def register_extensions(app):
+def register_extensions(app: Flask):
+    app.json_encoder = APIEncoder
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
-    sitemap.init_app(app)
     migrate.init_app(app,db=db)
     app_helper.init_app(app)
     db_config.init_app(app, db=db)
-    alipay.init_app(app)
+    excel.init_excel(app)
+    cache.init_app(app)
+    sitemap.init_app(app)
+
 
     
 
 
-def register_blueprints(app):
+def register_blueprints(app: Flask):
     # 注册蓝本 main
     from app.main import main as main_blueprint, change_static_folder
     change_static_folder(main_blueprint, app.config['H3BLOG_TEMPLATE'])
@@ -110,19 +96,23 @@ def register_blueprints(app):
     from app.admin import admin as admin_blueprint
     app.register_blueprint(admin_blueprint, url_prefix='/admin')
 
-    login_manager.blueprint_login_views = {
-        'admin': 'admin.login',
-        'main' : 'main.login'
-    }
+    from app.api import api as api_blueprint
+    app.register_blueprint(api_blueprint, url_prefix='/api')
+    
+    #设置main 蓝图下所有蓝图登陆入口地址
+    blueprint_login_views = {}
+    main_login_view = 'main.login'
+    for name in app.blueprints:
+        if name.startswith('main'):
+            blueprint_login_views[name] = main_login_view
+
+    login_manager.blueprint_login_views = blueprint_login_views
 
 def register_shell_context(app):
     @app.shell_context_processor
     def make_shell_context():
-        from app.models import User, Article, Category, \
-            Tag, article_tag, Recommend, Picture, Setting
-        return dict(db=db, User=User, Article=Article, \
-            Category=Category, Tag=Tag, Recommend = Recommend, \
-                AccessLog = AccessLog, Picture = Picture, Setting = Setting)
+        from app.model import User, Setting
+        return dict(db=db, User=User,Setting = Setting)
 
 
 def register_errors(app):
@@ -137,28 +127,23 @@ def register_request_handlers(app):
         '''
         return {'current_user': current_user}
 
-    @app.before_request
+    # @app.before_request
     def before_app_request():
-        user_agent = request.headers.get("User-Agent")
-        if user_agent is None:
-            return
-        remark = None
-        if 'Baiduspider' in user_agent :
-            remark = '百度'
-        if 'Bytespider' in user_agent :
-            remark = '头条搜索'
-        if 'YisouSpider' in user_agent:
-            remark = '神马搜索'
-        if 'Sogou' in user_agent:
-            remark = '搜狗'
-        if 'Sosospider' in user_agent:
-            remark = '搜搜'
-
-        if remark :    
-            accessLog = AccessLog(ip = request.remote_addr,
-                url = request.path,
-                remark = remark)
-            db.session.add(accessLog)
+        h3blog_domain = app.config['H3BLOG_DOMAIN']
+        host = request.host
+        if host.endswith(h3blog_domain) and len(host) > len(h3blog_domain):
+            codes = host.split('.')
+            if len(codes) > 4:
+                abort(404)
+            code = codes[0]
+            org = Org.query.filter(Org.code == code).first()
+            if org :
+                g.org = org
+            else:
+                abort(404)
+        else:
+            org = Org.query.filter(Org.id == 0).first()
+            g.org = org
 
     @app.after_request
     def query_profiler(response):
@@ -169,10 +154,11 @@ def register_request_handlers(app):
                     % (q.duration, q.context, q.statement)
                 )
         return response
+    
+    # @app.teardown_appcontext
+    # def shutdown_session(exception=None):
+    #     db.session.remove()q
 
-def register_jiaja2_filters(app):
-    env = app.jinja_env
-    env.filters['pretty_date'] = pretty_date #注册自定义过滤器
 
 
 def register_commands(app):
@@ -181,8 +167,8 @@ def register_commands(app):
     def initdb(drop):
         """Initialize the database."""
         if drop:
-            click.confirm('This operation will delete the database, do you want to continue?', abort=True)
+            click.confirm('确认要删除所有表及记录吗？', abort=True)
             db.drop_all()
-            click.echo('Drop tables.')
+            click.echo('已删除')
         db.create_all()
-        click.echo('Initialized database.')
+        print('创建表完毕')

@@ -11,33 +11,34 @@
                 </div>
                 <div class="card-body card-login">
                     <form class="login" method="POST">
-                        {{ form.hidden_tag() }}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         {{flash_macros.flash_msg()}}
-                        <div id="div_id_login" class="form-group"> 
+                        <div id="div_id_login" class="form-group">
                             <label for="username" class="col-form-label requiredField">
                                 账号<span class="asteriskField">*</span> </label>
-                            <div class=""> 
-                                {{form.username(class='form-control',autofocus='autofocus')}}
+                            <div class="">
+                                <input type="text" class="form-control" autofocus name="username" placeholder="账号或邮箱"
+                                    required>
                             </div>
                         </div>
-                        <div id="div_id_password" class="form-group"> 
-                            <label for="password"
-                                class="col-form-label  requiredField">
+                        <div id="div_id_password" class="form-group">
+                            <label for="password" class="col-form-label  requiredField">
                                 密码<span class="asteriskField">*</span> </label>
-                            <div class=""> 
-                                {{form.password(class='form-control')}}
-                                </div>
+                            <div class="">
+                                <input type="password" class="form-control" name="password" required placeholder="密码">
+                            </div>
                         </div>
                         <div class="form-group">
-                            <div id="div_id_remember" class="form-check"> 
-                                <label for="remember_me"class="form-check-label">
-                                    {{form.remember_me(class="checkboxinput form-check-input")}}
+                            <div id="div_id_remember" class="form-check">
+                                <label for="remember_me" class="form-check-label">
+                                    <input type="checkbox" class="checkboxinput form-check-input" name="remember_me">
                                     记住我
-                                </label> </div>
+                                </label>
+                            </div>
                         </div>
                         <a class="secondaryAction" href="{{url_for('.regist')}}">注册</a>
-                        <a class="secondaryAction" href="/accounts/password/reset/">忘记密码了？</a>
-                        {{form.submit(class="pull-right btn btn-info btn-sm rounded-2")}}
+                        <a class="secondaryAction" href="{{url_for('main.account.password_reset')}}">忘记密码了？</a>
+                        <button type="submit" class="pull-right btn btn-info btn-sm rounded-2">登录</button>
                     </form>
 
                 </div>

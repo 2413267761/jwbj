@@ -22,6 +22,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+initdb.py
 MANIFEST
 
 # PyInstaller
@@ -109,13 +110,13 @@ venv.bak/
 logs/*
 !logs/.gitkeep
 uploads/*
+!uploads/demo
 !uploads/.gitkeep
 
 .vscode
 .env*
 migrations/
 app/config.py
-
-app/plugin
+.venv
 
 

@@ -69,26 +69,29 @@ class H3blogDrow:
         pass
 
     def _draw_text(self, layer: dict) -> None:
-        draw = ImageDraw.Draw(self.convas)
-        _font = layer.get('font')
-        font = ImageFont.truetype(_font.get('font'), _font.get('size', 36))
-        align = layer.get('align')
-        p = tuple()
-        if align and align == 'center':
-            f_w, f_h = font.getsize(layer.get('text')) #获取字体大小
-            p = ((self.convas.width - f_w)/2, (self.convas.height - f_h)/2)
-        elif align and align == 'top-left':
-            p = (0,0)
-        elif align and align == 'top-right':
-            f_w, f_h = font.getsize(layer.get('text')) #获取字体大小
-            p = (self.convas.width - f_w, 0)
-        elif align and align == 'bottom-left':
-            f_w, f_h = font.getsize(layer.get('text')) #获取字体大小
-            p = (0, self.convas.height - f_h)
-        elif align and align == 'bottom-right':
-            f_w, f_h = font.getsize(layer.get('text')) #获取字体大小
-            p = (self.convas.width - f_w, self.convas.height - f_w)
+        draw = ImageDraw.Draw(self.convas) 
+        _font = layer.get('font',  {})
+        font = ImageFont.truetype(_font.get('font'),  _font.get('size',  36))
+        text = layer.get('text',  '')
+        
+        # 获取文本的边界框 
+        bbox = font.getbbox(text) 
+        f_w = bbox[2] - bbox[0]  # 宽度 
+        f_h = bbox[3] - bbox[1]  # 高度 
+        
+        align = layer.get('align') 
+        if align == 'center':
+            p = ((self.convas.width  - f_w) / 2, (self.convas.height  - f_h) / 2)
+        elif align == 'top-left':
+            p = (0, 0)
+        elif align == 'top-right':
+            p = (self.convas.width  - f_w, 0)
+        elif align == 'bottom-left':
+            p = (0, self.convas.height  - f_h)
+        elif align == 'bottom-right':
+            p = (self.convas.width  - f_w, self.convas.height  - f_h)
         else:
-            p = tuple([int(i) for i in layer.get('position','0,0').split(',')])
-        color = layer.get('color','0,0,0')
-        draw.text(p, layer.get('text',''), fill = color, font = font)
+            p = tuple(map(int, layer.get('position',  '0,0').split(',')))
+        
+        color = layer.get('color',  '0,0,0')
+        draw.text(p,  text, fill=color, font=font)

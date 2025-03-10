@@ -1,7 +1,9 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+import logging
 import traceback
 from random import randint
 import time
-import logging
 
 # api文档 https://docs.open.alipay.com/194/105203
 from alipay.aop.api.AlipayClientConfig import AlipayClientConfig
@@ -33,6 +35,12 @@ from alipay.aop.api.request.AlipayTradeRefundRequest import AlipayTradeRefundReq
 from alipay.aop.api.response.AlipayTradeRefundResponse import AlipayTradeRefundResponse
 
 from alipay.aop.api.util.SignatureUtils import verify_with_rsa
+
+logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s %(levelname)s %(message)s',
+        filemode='a', )
+
 '''
 1. 默认通过预下单接口生成的二维码有效时间为2小时，这里设置为5分钟 qr_code_timeout_express
 2. 默认用户扫码后支付超时时间为15天，这里设置为5分钟 timeout_express
@@ -130,8 +138,10 @@ class AliFacePay:
 
     '''
     功能：主动查询订单状态(只有用户扫描了二维码以后才会创建订单，用户扫描之前得到的结果会是 40004 交易不存在)
+
     参数：
     out_trade_no：订单号，不可重复，用来区分每一笔订单        
+
     返回值：dict
     out_trade_no：订单号
     buyer_logon_id：买家支付宝账号
@@ -177,6 +187,7 @@ class AliFacePay:
     功能：支付交易返回失败或支付系统超时，调用该接口撤销交易。
     cancel和close的区别是，交易完成后不可以close，但是可以cancel，cancel会退款给用户
     生成二维码之后，扫描之前也可以cancel，但是不可以close
+
     参数：
     out_trade_no：订单号，不可重复，用来区分每一笔订单
         
@@ -217,8 +228,10 @@ class AliFacePay:
     功能：用于交易创建后，用户在一定时间内未进行支付，可调用该接口直接将未付款的交易进行关闭。
     也就是用户扫码创建了订单，用户支付之前我们可以close订单
     也就是说当且仅当订单状态为WAIT_BUYER_PAY时可以close
+
     参数：
     out_trade_no：订单号，不可重复，用来区分每一笔订单
+
     返回值：bool 是否执行成功
     '''
     def close(self, out_trade_no):
@@ -254,8 +267,10 @@ class AliFacePay:
 
     '''
     功能：退款
+
     参数：
     out_trade_no：订单号，不可重复，用来区分每一笔订单
+
     返回值：bool 是否执行成功
     '''
     def refund(self, out_trade_no, refund_amount):
@@ -294,8 +309,10 @@ class AliFacePay:
 
     '''
     功能：验证异步回调签名
+
     参数：
     params：回调通知参数字典，例如flask通知中使用request.form.to_dict()来构造参数（params = request.form.to_dict()）
+
     返回值：bool 是否验证成功
     '''
 
@@ -327,3 +344,133 @@ class AliFacePay:
         if pre_string:
             trade_no = pre_string + '_' + trade_no
         return trade_no
+
+
+'''
+同步方式使用当面付接口
+'''
+
+if __name__ == "__main__":
+    # 基础信息配置
+    # 只需要三个关键信息 app_id，alipay_public_key，app_private_key
+    sandbox = False
+    app_id = '2021001137636218'
+    alipay_public_key_string = open(r"C:\Users\hcq\Desktop\key\alipay_public_key.txt").read()
+
+    app_private_key_string = open(r"C:\Users\hcq\Desktop\key\app_private_key.pem").read()
+
+    pay = AliFacePay(app_id, app_private_key_string, alipay_public_key_string, None, sandbox)
+
+    #out_trade_no = 'out_trade_no20190616_13'
+    out_trade_no = AliFacePay.gen_trade_no('yqhs')
+
+    # print(pay.cancel(out_trade_no))
+    # print(pay.close(out_trade_no))
+    # print(pay.refund(out_trade_no, 1))
+    # print(pay.query(out_trade_no))
+    # exit()
+
+    start = time.time()
+
+    # 生成付款二维码，可以去这里生成qr_code的二维码图片 http://www.liantu.com/
+    qr_code = pay.precreate(out_trade_no, 1, "测试")
+
+    end = time.time()
+    print(end - start)
+
+    if qr_code:
+        print(qr_code)
+        # 查询订单状态
+        paid = False
+        for i in range(20):
+            # 最佳实践：每隔3s轮询，总轮询60s，未付款则取消订单
+            time.sleep(3)
+            query_result = pay.query(out_trade_no)
+            print(query_result.get("trade_status", ""))
+            if query_result.get("trade_status", "") == "TRADE_SUCCESS":
+                paid = True
+                print("支付成功")
+                break
+            elif query_result.get("trade_status", "") == "WAIT_BUYER_PAY":
+                print("等待用户支付")
+            else:
+                print("等待用户扫描付款二维码")
+
+        if paid:
+            print("退款")
+            print(pay.refund(out_trade_no, 1))
+        else:
+            print("取消订单")
+            pay.cancel(out_trade_no)
+
+    else:
+        print('付款二维码生成失败')
+
+
+'''
+异步方式使用当面付接口（以flask为例）
+'''
+
+'''
+from flask import Flask
+from flask import render_template, request, Response
+from alifacepay import AliFacePay
+
+app = Flask(__name__)
+
+# 基础信息配置
+# 只需要三个关键信息 app_id，alipay_public_key，app_private_key
+sandbox = True
+if sandbox:
+    app_id = '2016092900626816'
+    alipay_public_key_string = open("G:/python/alipay_key/alipay_public_key_sandbox.txt").read()
+else:
+    app_id = '2019061665605123'
+    alipay_public_key_string = open("G:/python/alipay_key/alipay_public_key.txt").read()
+
+app_private_key_string = open("G:/python/alipay_key/app_private_key.pem").read()
+
+ali_face_pay = AliFacePay(app_id, app_private_key_string, alipay_public_key_string,
+                 'http://pzcuni.natappfree.cc/alipay_nofity', sandbox)
+
+
+@app.route('/')
+def hello_world():
+    out_trade_no = AliFacePay.gen_trade_no('yqhs')
+    # 生成付款二维码，可以去这里生成qr_code的二维码图片 http://www.liantu.com/
+    qr_code = ali_face_pay.precreate(out_trade_no, 1, "测试")
+    return Response(qr_code)
+
+
+@app.route('/alipay_nofity', methods=['POST'])
+def alipay_nofity():
+    data = request.form.to_dict()
+    print(data)
+    if ali_face_pay.verify_params_sign(data):
+        # 通知参数说明 https://docs.open.alipay.com/194/103296#s5
+        notify_time = data['notify_time']           # 通知发出的时间
+        notify_type = data['notify_type']           # 通知类型
+        trade_status = data['trade_status']         # 订单状态
+        out_trade_no = data['out_trade_no']         # 订单号
+        buyer_logon_id = data['buyer_logon_id']     # 买家支付宝账号
+        total_amount = data['total_amount']         # 订单金额
+        subject = data['subject']                   # 订单标题
+
+        # 异步通知默认只会收到TRADE_SUCCESS或者TRADE_FINISHED
+        # 沙盒下测试居然收到了WAIT_BUYER_PAY，不过实际环境收不到
+        if notify_type == 'trade_status_sync':
+            print(trade_status)
+            pay_success = False
+            if trade_status == 'TRADE_SUCCESS' or trade_status == 'TRADE_FINISHED':
+                pay_success = True
+
+        return Response('success')
+
+    print('验证签名失败')
+    return '404'
+
+
+if __name__ == '__main__':
+    app.run()
+
+'''

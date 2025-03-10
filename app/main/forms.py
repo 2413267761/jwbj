@@ -5,7 +5,7 @@ from flask_wtf import FlaskForm
 from flask_login import current_user
 from wtforms import StringField,PasswordField, BooleanField, SubmitField, IntegerField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
-from app.models import User, InvitationCode
+from app.model import User, InvitationCode
 
 class LoginForm(FlaskForm):
     username = StringField('帐号', validators=[DataRequired()])

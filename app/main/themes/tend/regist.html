@@ -1,6 +1,10 @@
 {% extends 'tend/common/base.html' %}
 {% import "tend/macros/_flash.html" as flash_macros %}
 {% block title %}注册会员-何三笔记{% endblock %}
+{% block css %}
+{{super()}}
+<link href="{{url_for('admin.static',filename='ajax/libs/toastr/toastr.min.css')}}" rel="stylesheet" />
+{% endblock %}
 {% block main %}
 <div class="container">
     <div class="row">
@@ -11,59 +15,47 @@
                 </div>
                 <div class="card-body card-login">
 
-
                     <form class="signup" id="signup_form" method="post">
-                        {{ form.hidden_tag() }}
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         {{flash_macros.flash_msg()}}
-                        {% for field_name, field_errors in form.errors|dictsort if field_errors %}
-                            {% for error in field_errors %}
-                            <div class="alert alert-danger" role="alert">
-                                <strong>{{ form[field_name].label }}错误：</strong> {{ error }}
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                            </div>
-                            {% endfor %}
-                        {% endfor %}
-                        <div id="div_id_email" class="form-group"> 
-                            <label for="email" class="col-form-label  requiredField">
-                                E-mail<span class="asteriskField">*</span> </label>
-                            <div class=""> 
-                                {{form.email(placeholder="E-mail地址",class="form-control",autofocus="autofocus")}}
-                            </div>
-                        </div>
                         <div id="div_id_username" class="form-group"> 
                             <label for="username" class="col-form-label  requiredField">
                                 账号<span class="asteriskField">*</span> </label>
                             <div class=""> 
-                                {{form.username(class="form-control",placeholder="账号" )}}
+                                <input type="text" class="form-control" autofocus name="username" placeholder="账号"
+                                    required>
                             </div>
                         </div>
                         <div id="div_id_password1" class="form-group"> 
                             <label for="password" class="col-form-label  requiredField">
                                 密码<span class="asteriskField">*</span> </label>
                             <div class=""> 
-                                {{form.password(placeholder="密码",class="form-control")}}
+                                <input type="password" class="form-control" name="password" required placeholder="密码">
+                            </div>
+                        </div>
+                        <div id="div_id_email" class="form-group"> 
+                            <label for="email" class="col-form-label  requiredField">
+                                E-mail<span class="asteriskField">*</span> </label>
+                            <div class="">
+                                <div class="input-group">
+                                    <input type="email" class="form-control" name="email" autofocus placeholder="E-mail地址" aria-label="email"
+                                        aria-describedby="button-addon2" required value="">
+                                    <div class="input-group-append">
+                                        <button id="send-yzm-btn" class="btn btn-outline-info" type="button"
+                                            id="button-addon2"><span id="countdown-container">发送邮件验证码</span></button>
+                                    </div>
+                                </div> 
                             </div>
                         </div>
                         <div id="div_id_password2" class="form-group"> 
-                            <label for="password2" class="col-form-label  requiredField">
-                                密码(重复)<span class="asteriskField">*</span> </label>
+                            <label for="yzm" class="col-form-label  requiredField">
+                                验证码<span class="asteriskField">*</span> </label>
                             <div class=""> 
-                                {{form.password2(placeholder="密码(重复)",class="form-control")}}
+                                <input type="text" class="form-control" name="yzm" required placeholder="验证码">
                             </div>
                         </div>
-                        {% if config.H3BLOG_REGISTER_INVITECODE %}
-                        <div id="div_id_code" class="form-group"> 
-                            <label for="code" class="col-form-label  requiredField">
-                                邀请码<span class="asteriskField">*</span> </label>
-                            <div class=""> 
-                                {{form.code(class="form-control",placeholder="邀请码" )}}
-                            </div>
-                        </div>
-                        {% endif %}
                         <a class="secondaryAction" href="{{url_for('.login')}}">已有账号登录</a>
-                        {{form.submit(class="pull-right btn btn-info btn-sm rounded-2")}}
+                        <button type="submit" class="pull-right btn btn-info btn-sm rounded-2">注册</button>
                     </form>
 
                 </div>
@@ -71,4 +63,59 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block js %}
+{{ super() }}
+<script src="{{url_for('admin.static',filename='ajax/libs/toastr/toastr.min.js')}}"></script>
+<script>
+    $(function () {
+        $('#send-yzm-btn').click(function () {
+            let send_btn = $(this);
+            let email = $.trim($('input[name="email"]').val())
+            if (email == '') {
+                toastr.error('写入正确邮箱地址');
+                return
+            }
+            let formData = new FormData()
+            formData.append('email', email)
+            $.ajax({
+                url: '{{url_for("main.yzm_mcode")}}',
+                type: "post",
+                data: $("form").serialize(),
+                dataType: 'json',
+                success: function (res) {
+                    // console.log(res)
+                    if (res.code == 0) {
+                        toastr.success(res.msg);
+                        send_btn.prop('disabled', true)
+                        countdown(10); // 60秒倒计时
+                    } else {
+                        toastr.error(res.msg);
+                    }
+                },
+                fail: function (res) {
+                    toastr.error('网络错误');
+                }
+            })
+        });
+    });
+
+    function countdown(seconds) {
+        var remainingSeconds = seconds;
+        var countdownInterval = setInterval(function () {
+            if (remainingSeconds <= 0) {
+                clearInterval(countdownInterval); // 清除计时器
+                $('#send-yzm-btn').prop('disabled', false)
+                $('#countdown-container').text('发送邮件验证码')
+                // TODO: 倒计时结束之后的逻辑
+            } else {
+                // 更新剩余时间并显示出来
+                remainingSeconds--;
+                var countdownContainer = document.getElementById("countdown-container");
+                countdownContainer.textContent = remainingSeconds + "秒后可重新发送";
+            }
+        }, 1000);
+        
+    }
+</script>
 {% endblock %}

@@ -3,17 +3,18 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField,IntegerField,HiddenField, BooleanField, SubmitField, SelectField, TextAreaField, DateTimeField
 from wtforms.validators import DataRequired, Length, Email, Regexp, EqualTo
 from wtforms import ValidationError
-from ..models import User, Category, Article
+from app.model import User
 from datetime import datetime
 import os
 
 class ConfigForm(FlaskForm):
-    uri = StringField('数据库地址', validators=[DataRequired])
+    uri = StringField('数据库地址', validators=[DataRequired()])
     submit = SubmitField('下一步')
 
 class LoginForm(FlaskForm):
     username = StringField('帐号', validators=[DataRequired()])
     password = PasswordField('密码', validators=[DataRequired()])
+    captcha = StringField('验证码', validators=[DataRequired()])
     remember_me = BooleanField(label='记住我', default=False)
     submit = SubmitField('登 录')
 
@@ -67,7 +68,7 @@ class EditUserForm(FlaskForm):
     username = StringField('用户名', validators=[DataRequired(), Length(1, 64, message='姓名长度要在1和64之间')])
     email = StringField('邮箱', validators=[DataRequired(), Length(6, 64, message='邮件长度要在6和64之间'),
                         Email(message='邮件格式不正确！')])
-    role = SelectField('权限', choices=[('1', '管理员'), ('0', '一般用户'), ('3', 'vip用户') ])
+    role = SelectField('权限', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
     status = SelectField('状态', choices=[('True', '正常'), ('False', '注销')])
     submit = SubmitField('修改用户')
 
@@ -85,7 +86,7 @@ class ArticleForm(FlaskForm):
     summary = TextAreaField('概述',validators=[Length(0, 300, message='长度必须设置在300个字符内')])
     timestamp = DateTimeField('发布时间',default=datetime.now)
     h_content = TextAreaField('隐藏内容', default='')
-    h_role = SelectField('角色可见', choices=[('1', '管理员'), ('0', '一般用户'), ('3', 'vip用户') ])
+    h_role = SelectField('角色可见', choices=[('1', '管理员'), ('2', '一般用户'), ('3', 'vip用户') ])
     save = SubmitField('保存')
     
     def __init__(self,*args,**kwargs):
@@ -110,8 +111,8 @@ class CategoryForm(FlaskForm):
     name = StringField('标识',validators=[DataRequired()])
     desp = TextAreaField('描述')
     tpl_mold = SelectField('类型', choices=[('list', '列表模板'), ('single_page', '单页模板')])
-    tpl_list = SelectField('类型', default='category.html')
-    tpl_page = SelectField('详情模板', default='article.html')
+    tpl_list = SelectField('类型')
+    tpl_page = SelectField('详情模板')
     content = TextAreaField('内容')
     seo_title = StringField('SEO标题')
     seo_keywords = StringField('SEO关键词')
@@ -127,14 +128,9 @@ class CategoryForm(FlaskForm):
         tpls = [ (t,t) for t in os.listdir(base_path)]
         self.tpl_list.choices = tpls
         self.tpl_page.choices = tpls
+        
 
-class TagForm(FlaskForm):
-    id = HiddenField('id')
-    name = StringField('标识',validators=[DataRequired()])
-    visible = BooleanField('显示', default=True)
-    submit = SubmitField('提交')
 
-    
 class RecommendForm(FlaskForm):
     id = HiddenField('id')
     title = StringField('标题',validators=[DataRequired()])
@@ -191,9 +187,6 @@ class SettingForm(FlaskForm):
     h3blog_tongji_script = TextAreaField('网站统计代码', default='')
     h3blog_extend_meta = TextAreaField('网站META', default= '')
     h3blog_robots = TextAreaField('robots', default='User-agent: *\nAllow: /')
-    h3blog_start_time = StringField('网站开始时间', default = '2020-02-20')
-    h3blog_record_no = StringField('备案号', default = '冀ICP备16000781号-3')
-    h3blog_cnzz_id = StringField('网站统计cnzz ID', default='1278628227')
 
     alipay_appid = StringField('支付宝签约商户ID')
     alipay_public_key = TextAreaField("支付宝公钥",default='')
@@ -222,11 +215,3 @@ class SettingForm(FlaskForm):
 class AddFolderForm(FlaskForm):
     directory = StringField('文件夹')
     submit = SubmitField('确定')
-
-
-class FriendlyLinkForm(FlaskForm):
-    #  id = HiddenField('id')
-     name = StringField('名称',validators=[DataRequired()])
-     link = StringField('链接',validators=[DataRequired()])
-     state = BooleanField('状态', default=True)
-     submit = SubmitField('提交')

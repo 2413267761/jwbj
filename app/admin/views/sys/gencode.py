@@ -90,7 +90,7 @@ def add():
                 gen_model = gm,
                 col_name = col.name,
                 col_comment = col.comment,
-                col_type = col.type,
+                col_type = str(col.type),
                 html_type = get_html_type_by_col_type(str(col.type))
             )
             db.session.add(gcol)

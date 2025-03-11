@@ -1,13 +1,38 @@
 from typing import Any
 
 from sqlalchemy.orm import backref, defaultload, relationship,aliased
-from sqlalchemy import func,Column, ForeignKey, Integer, String, DateTime, select, Boolean
+from sqlalchemy import func,Column, ForeignKey, Integer, String, DateTime, select, Boolean, TypeDecorator
+from sqlalchemy.dialects  import sqlite
 from sqlalchemy.sql.expression import false
 from app.ext import db
 from flask_login import UserMixin, AnonymousUserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from flask_login import current_user
+
+from app.util.common import to_datetime
+
+class UniversalDateTime(TypeDecorator):
+    impl = DateTime  # 默认使用DateTime类型
+
+    def load_dialect_impl(self, dialect):
+        # 对SQLite使用DATETIME类型（存储为字符串）
+        if dialect.name  == 'sqlite':
+            return dialect.type_descriptor(sqlite.DATETIME()) 
+        else:
+            return dialect.type_descriptor(self.impl) 
+    def process_bind_param(self, value, dialect):
+        # 将 Python datetime 对象转换为数据库可接受的格式
+        if value is not None:
+            if dialect.name == 'sqlite':
+                # sqlite 不支持字符串格式日期，要转化成datetime对象
+                if isinstance(value, str):
+                    return to_datetime(value)
+                return value
+            else:
+                # 其他数据库通常不需要特别格式化
+                return value
+        return value
 
 def default_create_by():
     if current_user and not isinstance(current_user, AnonymousUserMixin):
@@ -28,11 +53,11 @@ class BaseUser(db.Model, UserMixin):
     password_hash = db.Column(db.String(128), comment='密码')
     nickname = db.Column(db.String(100), nullable=False, default='', comment = '别名')
     avatar = db.Column(db.String(120),default='', comment='头像')
-    last_seen = db.Column(db.DateTime(), default=datetime.utcnow, comment='最后登陆时间')
+    last_seen = db.Column(UniversalDateTime, default=datetime.utcnow, comment='最后登陆时间')
 
-    ctime = db.Column(db.DateTime, default=datetime.now, comment = '创建时间')
+    ctime = db.Column(UniversalDateTime, default=datetime.now, comment = '创建时间')
     create_by = db.Column(db.Integer, default = default_create_by, comment = '创建者')
-    utime = db.Column(db.DateTime, default=datetime.now, comment = '修改时间')
+    utime = db.Column(UniversalDateTime, default=datetime.now, comment = '修改时间')
     update_by = db.Column(db.String(64), default = '', comment = '修改者')
     deleted = db.Column(db.Integer, nullable=False, default=0, comment='删除标记') # 0=未删除 1= 删除
 
@@ -59,9 +84,9 @@ def on_update_by():
 class BaseModel(db.Model, UserMixin):
     __abstract__ = True
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    ctime = db.Column(db.DateTime, default=datetime.now, comment = '创建时间')
+    ctime = db.Column(UniversalDateTime, default=datetime.now, comment = '创建时间')
     create_by = db.Column(db.Integer, default = default_create_by, comment = '创建者')
-    utime = db.Column(db.DateTime, default=datetime.now, comment = '修改时间', onupdate=func.now())
+    utime = db.Column(UniversalDateTime, default=datetime.now, comment = '修改时间', onupdate=func.now())
     update_by = db.Column(db.String(64), default = '', comment = '修改者', onupdate= lambda: current_user.mobile if current_user and not isinstance(current_user, AnonymousUserMixin) else '')
     deleted = db.Column(db.Integer, nullable=False, default=0, comment='删除标记') # 0=未删除 1= 删除
     remark = db.Column(db.String(200), default='', comment='备注')
@@ -73,7 +98,7 @@ class User(BaseUser):
     email = db.Column(db.String(64),unique=True, index=True, default='', comment='电子邮箱')
     name = db.Column(db.String(64),nullable=False, default='', comment='姓名')
     sex = db.Column(db.String(2), nullable=False, default='', comment='性别')
-    member_since = db.Column(db.DateTime(), default=datetime.utcnow)
+    member_since = db.Column(UniversalDateTime, default=datetime.utcnow)
     status = db.Column(db.Integer, nullable=False, default=0, comment = '0正常 1停用')
     user_type = db.Column(db.String(64),default='admin', comment='admin=后台管理员')
     role_id = db.Column(db.Integer, db.ForeignKey('sys_role.id'))

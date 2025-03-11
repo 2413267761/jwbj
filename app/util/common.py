@@ -153,6 +153,80 @@ def pretty_date(time=False):
         return str(int(day_diff / 30)) + " months ago"
     return str(int(day_diff / 365)) + " years ago"
 
+
+
+import re 
+from datetime import datetime 
+ 
+def to_datetime(date_str, default=None):
+    """
+    将常见日期时间字符串转换为datetime对象 
+    支持格式包括：
+    - ISO 8601（含时区）
+    - 年-月-日 时:分:秒[.毫秒]
+    - 月/日/年 时:分:秒 [AM/PM]
+    - 紧凑格式（YYYYMMDDHHMMSS）
+    - Unix时间戳（秒/毫秒）
+ 
+    参数：
+    - date_str: 输入的日期时间字符串 
+    - default: 默认日期时间（datetime对象或字符串），如果未提供，默认为当前时间 
+ 
+    返回：
+    - datetime对象，如果无法解析则返回默认日期时间 
+    """
+    if default is None:
+        default = datetime.now()   # 默认使用当前时间 
+    elif isinstance(default, str):
+        default = to_datetime(default)  # 递归解析默认日期时间 
+ 
+    date_str = str(date_str).strip()
+    if not date_str:  # 如果输入为空，直接返回默认值 
+        return default 
+ 
+    # 预处理时区格式（将+08:00转换为+0800）
+    date_str = re.sub(r'([+-]\d{2}):(\d{2})$',  r'\1\2', date_str)
+ 
+    date_formats = [
+        # 带时区格式 
+        "%Y-%m-%dT%H:%M:%S.%f%z",  # ISO 8601带微秒和时区 
+        "%Y-%m-%d %H:%M:%S.%f%z",  # 带微秒和时区 
+        "%Y-%m-%dT%H:%M:%S%z",     # ISO 8601带时区 
+        "%Y-%m-%d %H:%M:%S%z",     # 带时区 
+        
+        # 标准日期时间格式 
+        "%Y-%m-%d %H:%M:%S.%f",    # 带微秒 
+        "%Y-%m-%d %H:%M:%S",       # 标准格式 
+        "%Y/%m/%d %H:%M:%S",       # 斜杠分隔 
+        "%m/%d/%Y %I:%M:%S %p",    # 12小时制带AM/PM 
+        "%d-%m-%Y %H:%M:%S",       # 日月年格式 
+        "%Y%m%d%H%M%S",            # 紧凑格式 
+        
+        # 纯日期格式 
+        "%Y-%m-%d",                # ISO日期 
+        "%d/%m/%Y",                # 日月年 
+        "%b %d %Y %H:%M:%S",       # 月份缩写（Oct 05 2023）
+    ]
+    
+    # 尝试匹配预定义格式 
+    for fmt in date_formats:
+        try:
+            return datetime.strptime(date_str,  fmt)
+        except ValueError:
+            continue 
+    
+    # 尝试解析为时间戳（支持秒和毫秒）
+    try:
+        ts = float(date_str)
+        if ts > 1e10:  # 处理毫秒级时间戳 
+            ts = ts / 1000.0 
+        return datetime.fromtimestamp(ts) 
+    except:
+        pass 
+    
+    # 如果所有尝试都失败，返回默认日期时间 
+    return default 
+
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in current_app.config['H3BLOG_ALLOWED_IMAGE_EXTENSIONS']

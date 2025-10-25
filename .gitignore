@@ -119,5 +119,4 @@ migrations/
 app/config.py
 .venv
 .trae/
-llm_prompt.md
 

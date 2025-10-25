@@ -5,10 +5,10 @@ from unicodedata import name
 import click
 from logging.handlers import RotatingFileHandler
 from flask import Flask, render_template, request, redirect, url_for, g, abort
-from flask_sqlalchemy import get_debug_queries
+from flask_sqlalchemy.record_queries import get_recorded_queries
 from flask_wtf.csrf import CSRFError
 from app.ext import db, login_manager, csrf, migrate,app_helper, db_config, cache, sitemap
-from app.ext.json_encoder import APIEncoder
+from app.ext.json_provider import CustomJSONProvider
 import flask_excel as excel
 from app.settings import config
 from app.template_global import register_template_filter, register_template_global
@@ -26,7 +26,8 @@ def create_app(config_name=None):
     app.config.from_object(config[config_name])
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
     app.config['JSON_AS_ASCII'] = False
-
+    app.json_provider_class = CustomJSONProvider
+    app.json = CustomJSONProvider(app)
     # 判断数据库是否是sqlite，如果是需要将连接池去掉
     if app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite'):
         app.config['SQLALCHEMY_POOL_SIZE'] = None
@@ -71,7 +72,6 @@ def register_logging(app):
 
 
 def register_extensions(app: Flask):
-    app.json_encoder = APIEncoder
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
@@ -147,17 +147,17 @@ def register_request_handlers(app):
 
     @app.after_request
     def query_profiler(response):
-        for q in get_debug_queries():
+        for q in get_recorded_queries():
             if q.duration >= app.config['H3BLOG_SLOW_QUERY_THRESHOLD']:
                 app.logger.warning(
-                    'Slow query: Duration: %fs\n Context: %s\nQuery: %s\n '
-                    % (q.duration, q.context, q.statement)
+                    'Slow query: Duration: %fs\n Location: %s\nQuery: %s\n '
+                    % (q.duration, q.location, q.statement)
                 )
         return response
     
     # @app.teardown_appcontext
     # def shutdown_session(exception=None):
-    #     db.session.remove()q
+    #     db.session.remove()
 
 
 

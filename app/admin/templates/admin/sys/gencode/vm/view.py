@@ -9,7 +9,7 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
+from tempfile import NamedTemporaryFile
 
 from app.admin.views.${m.view_path} import ${m.view_path}_bp
 from app.model import ${m.model}
@@ -119,8 +119,8 @@ def export():
     ${col.col_name}_datas = get_dict_data('${col.dict_type}')
     % endfor
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []
@@ -134,7 +134,10 @@ def export():
         ws.append(data)
     
     % if m.tpl_category == 'crud_html':
-    content = save_virtual_workbook(wb)
+    with NamedTemporaryFile(delete=False) as tmp:
+        wb.save(tmp.name)
+        tmp.seek(0)
+        content = tmp.read()
     resp = make_response(content)
     resp.headers["Content-Disposition"] = 'attachment; filename=download.xlsx'
     resp.headers['Content-Type'] = 'application/x-xlsx'

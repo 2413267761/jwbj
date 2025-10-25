@@ -99,5 +99,5 @@ def query_model(model, search_func, is_page = True, page_name = 'pageNum', per_p
     if is_page :
         page = request.values.get(page_name, 1, type = int)
         per_page = request.values.get(per_page_name, per, type = int)
-        return query.paginate(page, per_page=per_page, error_out=False)
+        return query.paginate(page=page, per_page=per_page, error_out=False)
     return query.all()

@@ -9,7 +9,6 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
 
 from app.admin.views.sys import sys_bp
 from app.model import Setting
@@ -58,8 +57,8 @@ def export():
     title = ["参数名称","参数键名","参数键值"]
     stype_datas = get_dict_data('sys_setting_stype')
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []

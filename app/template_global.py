@@ -66,7 +66,10 @@ def register_template_global(app: Flask):
     @app.template_global()
     def get_website_run_time(start_time_str):
         """网站运行时间"""
-        delta = (datetime.now() - datetime.strptime(start_time_str, '%Y-%m-%d'))
+        start_time = start_time_str or '2020-02-20'
+        start_time = start_time_str if len(start_time_str.strip())>0 else '2020-02-20'
+        print(start_time)
+        delta = (datetime.now() - datetime.strptime(start_time, '%Y-%m-%d'))
         seconds = delta.days * 24 * 60 * 60 + delta.seconds
         years, secs = divmod(seconds ,(365 * 24 * 60 * 60))
         days = int(secs / (24 * 60 * 60))
@@ -95,13 +98,6 @@ def register_template_global(app: Flask):
         if perms and perm in perms:
             return ''
         return 'hidden'
-    
-    @app.template_global()
-    def get_dict_data(dict_type):
-        """根据字典类型获取字典数据"""
-        list = DictData.query.filter(DictData.dict_type == dict_type, DictData.status == 0).\
-            order_by(DictData.sort.asc()).all()
-        return list
 
     @app.template_global()
     def get_dict_data_label_by_value(dict_type,value):
@@ -159,7 +155,7 @@ def register_template_global(app: Flask):
                 page = int(page)
             except:
                 page = 1
-        pg = query.paginate(page, per_page = per_page, error_out = False)
+        pg = query.paginate(page=page, per_page=per_page, error_out=False)
         if is_page:
             return pg
         else:
@@ -238,7 +234,7 @@ def register_template_global(app: Flask):
     @app.template_global()
     def admin_login_background() -> str:
         """获取后台登录背景图"""
-        background = app.config['SYS_LOGIN_BACKGROUND']
+        background = app.config.get('SYS_LOGIN_BACKGROUND', '')
         if background or background.strip() == '':
             return url_for('main.bing_bg')
         return background

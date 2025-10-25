@@ -62,7 +62,10 @@ class BaseConfig(object):
     H3BLOG_TONGJI_SCRIPT = os.getenv('H3BLOG_TONGJI_SCRIPT','') #统计代码
     H3BLOG_EXTEND_META = os.getenv('H3BLOG_EXTEND_META', '') # 扩展META
     H3BLOG_ROBOTS = os.getenv('H3BLOG_ROBOTS', 'User-agent: *\nAllow: /') # 网站robots定义
-
+    # 网站备案信息
+    H3BLOG_START_TIME = os.getenv('H3BLOG_START_TIME', '2020-02-20') # 网站开始运行时间
+    H3BLOG_GWAB = os.getenv('H3BLOG_GWAB', '') # 公安备案号
+    H3BLOG_ICP = os.getenv('H3BLOG_ICP', '') # ICP备案号
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024 # 支持最大100M上传
 
     QINIU_CDN_URL = os.getenv('QINIU_CDN_URL','http://cdn.h3blog.com/')

@@ -70,7 +70,7 @@ def search():
     kw = request.values.get('q','')
     page = request.args.get('page', 1, type=int)
     pagelist = Article.query.filter(or_(Article.content_html.like('%%%s%%' % kw), Article.title.like('%%%s%%' % kw)), Article.state == 1, Article.deleted == 0).order_by(Article.publish_time.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path('search_result.html'), pagelist=pagelist)
 
 
@@ -82,7 +82,7 @@ def tag(t):
         return abort(404)
     articles = tag.articles.filter(Article.state == 1, Article.deleted==0).\
         order_by(Article.sn.desc(),Article.publish_time.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path('tag.html'), articles=articles, tag=tag,orderby='time')
 
 

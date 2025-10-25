@@ -9,7 +9,6 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
 
 from app.admin.views.cms import cms_bp
 from app.model import Tag
@@ -75,8 +74,8 @@ def export():
     title = ["备注","机构id","名称","编码","是否可见"]
     visible_datas = get_dict_data('tag_visible')
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []

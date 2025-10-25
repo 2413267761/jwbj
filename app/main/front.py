@@ -43,7 +43,7 @@ def hot():
     page = request.args.get('page',1,type=int)
     articles = Article.query.filter_by(state=1). \
         order_by(Article.vc.desc()). \
-        paginate(page,per_page=current_app.config['H3BLOG_POST_PER_PAGE'],error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'],error_out=False)
     recommends = Recommend.query.filter(Recommend.state == 1).order_by(Recommend.sn.desc()).all()
     return render_template(build_template_path('index.html'),articles=articles, recommends = recommends)
 
@@ -77,7 +77,7 @@ def tag(t):
     tag = Tag.query.filter(Tag.code == t).first()
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.timestamp.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path('tag.html'), articles=articles, tag=tag,orderby='time')
 
 @main.route('/tag/<t>/hot/', methods=['GET'])
@@ -86,7 +86,7 @@ def tag_hot(t):
     tag = Tag.query.filter(Tag.code == t).first()
     articles = tag.articles.filter(Article.state == 1).\
         order_by(Article.vc.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path('tag.html'), articles=articles, tag=tag,orderby='hot')
 
 
@@ -98,7 +98,7 @@ def category(c):
     page = request.args.get('page', 1, type=int)
     cty = Category.query.filter_by(name=c).first()
     articles = Article.query.filter_by(category=cty,state=1).order_by(Article.timestamp.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
     return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='time')
 
@@ -107,7 +107,7 @@ def category_hot(c):
     page = request.args.get('page', 1, type=int)
     cty = Category.query.filter_by(name=c).first()
     articles = Article.query.filter_by(category=cty,state=1).order_by(Article.vc.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
 
     return render_template(build_template_path('category.html'), articles=articles, category=cty,orderby='hot')
 
@@ -162,7 +162,7 @@ def search():
 def search_results(query):
     page = request.args.get('page', 1, type=int)
     articles = Article.query.filter(Article.content_html.like('%%%s%%' % query), Article.state == 1).order_by(Article.timestamp.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path('search_result.html'), articles=articles, query=query)
 
 @sitemap.register_generator

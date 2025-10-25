@@ -12,7 +12,6 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
 
 from app.admin.views.cms import cms_bp
 from app.model import Article,Tag
@@ -77,8 +76,8 @@ def export():
     title = ["备注","机构id","标题","编码","编辑器","md内容","内容","简述","缩略图","状态","访问统计","","发布时间","","","","1=管理员,2=普通账号,3=vip","是否抓取内容","抓取内容的原始url","原作者"]
     state_datas = get_dict_data('cms_article_state')
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []

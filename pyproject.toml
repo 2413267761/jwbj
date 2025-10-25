@@ -1,0 +1,28 @@
+[project]
+name = "h3blog"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "alipay-sdk-python>=3.7.826",
+    "bs4>=0.0.2",
+    "dotenv>=0.9.9",
+    "flask>=3.1.2",
+    "flask-caching>=2.3.1",
+    "flask-excel>=0.0.7",
+    "flask-login>=0.6.3",
+    "flask-migrate>=4.1.0",
+    "flask-sitemap>=0.4.0",
+    "flask-sqlalchemy>=3.1.1",
+    "flask-wtf>=1.2.2",
+    "geoip2>=5.1.0",
+    "html2text>=2025.4.15",
+    "markdown>=3.9",
+    "markdown-checklist>=0.4.4",
+    "openpyxl>=3.1.5",
+    "oss2>=2.19.1",
+    "pillow>=12.0.0",
+    "pygments>=2.19.2",
+    "wechatpayv3>=2.0.1",
+]

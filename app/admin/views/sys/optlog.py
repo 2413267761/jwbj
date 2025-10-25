@@ -9,7 +9,6 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
 
 from app.admin.views.sys import sys_bp
 from app.model import OptLog
@@ -57,8 +56,8 @@ def export():
     title = ["模块标题","方法名称","请求URL","请求方式","请求参数","返回参数","操作人员","主机地址","操作地点","浏览器类型","操作系统","操作状态","提示消息","访问时间"]
     state_datas = get_dict_data('sys_optlog_state')
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []

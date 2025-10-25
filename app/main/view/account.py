@@ -169,7 +169,7 @@ def pay_logs():
     page = request.args.get('page', 1, type=int)
     now = datetime.now()
     logs = PayLog.query.filter(PayLog.create_by == current_user.id, PayLog.state == 1, PayLog.ctime >= now - timedelta(days=30)).order_by(PayLog.id.desc()). \
-        paginate(page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
     return render_template(build_template_path(tpl_profix + 'pay_logs.html'), pagelist = logs)
 
 

@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text,DECIMAL
 from sqlalchemy.orm import backref, relationship
-from sqlalchemy import func
+from sqlalchemy import func, text
 from flask_login import UserMixin, AnonymousUserMixin
 
 from app.util.common import CustomHtmlFormatter, slugify
@@ -60,7 +60,7 @@ class Category(BaseModel):
         if id is None:
             id = self.id
 
-        q = """
+        q = text("""
             select t4.id from
             (
                 select @ids _ids, (select @ids := group_concat(id) from cms_category where find_in_set(parent_id, @ids) and deleted = 0) 
@@ -68,11 +68,11 @@ class Category(BaseModel):
                 where @ids is not null
             ) t3, cms_category t4
             where find_in_set(t4.id, t3._ids);
-        """
+        """)
         try:
             results =  db.session.execute(q,{'id': id}).fetchall()
         except Exception as e:
-            q = """
+            q = text("""
                 WITH RECURSIVE subcategories AS (
                     SELECT id, parent_id
                     FROM cms_category
@@ -85,7 +85,7 @@ class Category(BaseModel):
                     INNER JOIN subcategories s ON c.parent_id = s.id
                 )
                 SELECT id FROM subcategories
-            """.format(id)
+            """.format(id))
             results =  db.session.execute(q,{'id': id}).fetchall()
         ids = []
         for row in results:
@@ -125,7 +125,7 @@ class Category(BaseModel):
                     page = int(page)
                 except:
                     page = 1
-            return query.paginate(page, per_page = per_page, error_out = False)
+            return query.paginate(page=page, per_page = per_page, error_out = False)
         else:
             return query.all()
         

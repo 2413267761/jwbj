@@ -11,7 +11,6 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from openpyxl.writer.excel import save_virtual_workbook
 
 from app.admin.views.cms import cms_bp
 from app.admin import admin as admin_bp
@@ -72,8 +71,8 @@ def export():
     title = ["机构id","名称","类型","文件","备注"]
     mtype_datas = get_dict_data('cms_material_type')
     wb = Workbook()
-    sheet_names = wb.get_sheet_names()
-    ws = wb.get_sheet_by_name(sheet_names[0])
+    sheet_names = wb.sheetnames
+    ws = wb[sheet_names[0]]
     ws.append(title)
     for row in list:
         data = []
@@ -156,7 +155,7 @@ def image_hosting():
     # imgs = file_list_qiniu()
     page = request.args.get('page',1, type=int)
     imgs = Material.query.order_by(Material.id.desc()). \
-        paginate(page, per_page=20, error_out=False)
+        paginate(page=page, per_page=20, error_out=False)
     return render_template( tpl_prefix + 'image_hosting.html',imgs = imgs)
 
 

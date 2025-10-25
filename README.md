@@ -76,17 +76,21 @@ cd h3blog
 ### 3. 配置Python环境
 
 ```bash
-# 创建虚拟环境
-python -m venv venv
+# 使用uv管理Python环境（推荐）
+# 安装uv（如果尚未安装）
+# Windows:
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+# Linux/Mac:
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 使用uv创建虚拟环境并安装依赖
+uv sync
 
 # 激活虚拟环境
 # Windows:
 .\venv\Scripts\activate.bat
 # Linux/Mac:
 source venv/bin/activate
-
-# 安装依赖
-pip install -r requirements.txt
 ```
 
 ### 4. 数据库配置

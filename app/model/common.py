@@ -50,7 +50,7 @@ class BaseUser(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True)
     mobile = db.Column(db.String(32), comment='手机号')
     username = db.Column(db.String(64), unique=True, index=True, comment='账号')
-    password_hash = db.Column(db.String(128), comment='密码')
+    password_hash = db.Column(db.String(256), comment='密码')
     nickname = db.Column(db.String(100), nullable=False, default='', comment = '别名')
     avatar = db.Column(db.String(120),default='', comment='头像')
     last_seen = db.Column(UniversalDateTime, default=datetime.utcnow, comment='最后登陆时间')

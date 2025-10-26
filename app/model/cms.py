@@ -89,7 +89,7 @@ class Category(BaseModel):
             results =  db.session.execute(q,{'id': id}).fetchall()
         ids = []
         for row in results:
-            ids.append(row['id'])
+            ids.append(row[0])  # 使用整数索引访问元组中的第一个字段(id)
         return ids
 
     def articles(self,

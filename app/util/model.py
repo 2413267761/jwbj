@@ -28,7 +28,48 @@ def request_form_auto_fill(model, data_dict = None) -> None:
     if data is not None:
         data = {key: value for key, value in data.items()
                 if key in get_obj_fields(model)}
-        [setattr(model, key, value) for key, value in data.items()]
+        # [setattr(model, key, value) for key, value in data.items()]
+        
+        # 获取模型字段类型信息
+        model_fields = {column.name: column.type for column in model.__table__.columns}
+        
+        for key, value in data.items():
+            if key in model_fields:
+                field_type = model_fields[key]
+                # 处理DateTime字段
+                if isinstance(value, str) and value.strip():
+                    try:
+                        from datetime import datetime
+                        # 检查字段类型是否为DateTime类型
+                        is_datetime_field = False
+                        
+                        # 检查是否是UniversalDateTime类型
+                        if hasattr(field_type, 'impl') and hasattr(field_type.impl, '__name__'):
+                            if field_type.impl.__name__ == 'DateTime':
+                                is_datetime_field = True
+                        
+                        # 检查是否是普通的db.DateTime类型
+                        elif hasattr(field_type, '__class__') and hasattr(field_type.__class__, '__name__'):
+                            if field_type.__class__.__name__ == 'DateTime':
+                                is_datetime_field = True
+                        
+                        # 如果是DateTime类型，尝试转换为datetime对象
+                        if is_datetime_field:
+                            # 尝试解析常见日期时间格式
+                            if ' ' in value:
+                                # 格式：YYYY-MM-DD HH:MM:SS
+                                value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+                            elif 'T' in value:
+                                # 格式：YYYY-MM-DDTHH:MM:SS
+                                value = datetime.strptime(value.replace('T', ' '), '%Y-%m-%d %H:%M:%S')
+                            else:
+                                # 格式：YYYY-MM-DD
+                                value = datetime.strptime(value, '%Y-%m-%d')
+                    except (ValueError, TypeError):
+                        # 如果转换失败，保持原值
+                        pass
+                
+                setattr(model, key, value)
 
 def get_request_valid_data(obj):
     data = request.get_json()

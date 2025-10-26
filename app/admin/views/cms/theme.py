@@ -9,7 +9,7 @@ from app.util.dict_data import get_dict_data, get_label_by_value
 from app.ext import db
 
 from openpyxl import Workbook
-from tempfile import NamedTemporaryFile
+from app.util.template_manager import template_manager
 
 from app.admin.views.cms import cms_bp
 from app.model import Theme
@@ -141,7 +141,37 @@ def remove():
     """
     ids = request.values.get('ids', type=str)
     ids = [int(i) for i in ids.split(',')]
-    Theme.query.filter(Theme.id.in_(ids)).update({'deleted': 1})
+    Theme.query.filter(Theme.id.in_(ids)).delete()
+    db.session.commit()
     return R.success()
 
 
+
+@bp.route('/scan', methods=['POST'])
+@login_required
+@admin_perm(model_name, '扫描', permission='cms:theme:scan')
+def scan():
+    """扫描主题目录"""
+    # 使用模板管理器扫描主题
+    added_count, message = template_manager.scan_themes()
+    return R.success()
+
+
+@bp.route('/activate', methods=['GET'])
+@login_required
+@admin_perm(model_name, opt='激活', permission='cms:theme:activate')
+def activate():
+    """激活主题"""
+    theme_id = request.args.get('id', type=int)
+    if not theme_id:
+        return R.error(msg='参数错误')
+    
+    theme = Theme.query.get_or_404(theme_id)
+    
+    # 使用模板管理器激活主题
+    success, message = template_manager.activate_theme(theme.code)
+    
+    if success:
+        return R.success(msg=message)
+    else:
+        return R.error(msg=message)

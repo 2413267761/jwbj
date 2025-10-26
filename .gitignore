@@ -120,3 +120,8 @@ app/config.py
 .venv
 .trae/
 
+# 忽略themes目录下除了tend和test之外的所有文件夹
+app/main/themes/*
+!app/main/themes/tend/
+!app/main/themes/test/
+

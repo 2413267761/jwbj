@@ -38,7 +38,7 @@
                                 <span>-</span>
                                 <input type="text" name="${c.col_name}_end"/>
                             </li>
-                            % else:
+                            % elif c.is_query == 1:
                             <li>
                                 ${c.col_comment}：<input type="text" name="${c.col_name}" />
                             </li>

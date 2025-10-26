@@ -440,3 +440,23 @@ class VipPrice(BaseModel):
         d = {i.name: getattr(self, i.name) for i in self.__table__.columns}
         # d['member'] = self.member
         return d
+
+
+class Theme(BaseModel):
+    """网站主题模板"""
+    __tablename__ = 'cms_theme'
+    name = Column(String(64), nullable=False, default='', comment='主题名称')
+    code = Column(String(64), nullable=False, unique=True, index=True, comment='主题代码')
+    description = Column(String(300), nullable=False, default='', comment='主题描述')
+    preview_img = Column(String(200), nullable=False, default='', comment='预览图片')
+    author = Column(String(64), nullable=False, default='', comment='作者')
+    version = Column(String(20), nullable=False, default='1.0.0', comment='版本号')
+    is_active = Column(Integer, nullable=False, default=0, comment='是否激活(0=否,1=是)')
+    sn = Column(Integer, nullable=False, default=0, comment='排序')
+    
+    def to_dict(self):
+        d = {i.name: getattr(self, i.name) for i in self.__table__.columns}
+        return d
+    
+    def __repr__(self):
+        return '<Theme %r>' % self.name

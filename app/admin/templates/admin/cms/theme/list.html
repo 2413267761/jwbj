@@ -1,0 +1,193 @@
+{% extends "admin/common/base.html" %}
+{% block title %}网站主题管理{% endblock %}
+
+{% block css %}
+{{ super() }}
+<style>
+.ibox.active {
+    border: 2px solid #1ab394;
+    box-shadow: 0 0 10px rgba(26, 179, 148, 0.3);
+}
+
+.ibox.active .ibox-title {
+    background: linear-gradient(to right, #1ab394, #1cbbb4);
+    color: white;
+}
+
+.ibox.active .ibox-title h5 {
+    color: white;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+
+<body class="gray-bg">
+    <div class="wrapper wrapper-content animated fadeInRight">
+        <div class="ibox">
+            <div class="ibox-title">
+                <h5><i class="fa fa-paint-brush"></i> 网站主题管理</h5>
+                <div class="ibox-tools">
+                    <button type="button" class="btn btn-primary btn-xs" onclick="scanThemes()">
+                        <i class="fa fa-refresh"></i> 扫描主题
+                    </button>
+                    <button type="button" class="btn btn-success btn-xs" onclick="addTheme()">
+                        <i class="fa fa-plus"></i> 添加主题
+                    </button>
+                </div>
+            </div>
+            <div class="ibox-content">
+                <div class="row">
+                    {% for theme in themes %}
+                    <div class="col-md-4">
+                        <div class="ibox{% if theme.is_active %} active{% endif %}">
+                            <div class="ibox-title">
+                                {% if theme.is_active %}<span class="label label-primary pull-right">已激活</span> {% endif %}
+                                <h5>{{ theme.name }}</h5>
+                            </div>
+                            <div class="ibox-content">
+                                <div class="theme-preview">
+                                    {% if theme.preview_img %}
+                                    <img src="{{ theme.preview_img }}" alt="{{ theme.name }}">
+                                    {% else %}
+                                    <i class="fa fa-picture-o"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="theme-info">
+                                    <p><strong>代码：</strong>{{ theme.code }}</p>
+                                    <p><strong>描述：</strong>{{ theme.description or '暂无描述' }}</p>
+                                    <p><strong>作者：</strong>{{ theme.author or '未知' }}</p>
+                                    <p><strong>版本：</strong>{{ theme.version or '1.0.0' }}</p>
+
+                                    <!-- 统计信息区域 -->
+                                    <div class="m-t-sm">
+                                        <span>主题状态：</span>
+                                        <div class="stat-percent">{{ '100%' if theme.is_active else '0%' }}</div>
+                                        <div class="progress progress-mini">
+                                            <div style="width: {{ '100' if theme.is_active else '0' }}%;" class="progress-bar">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row m-t-sm">
+                                        <div class="col-sm-4">
+                                            <div class="font-bold">文章数量</div>
+                                            {{ theme.article_count or 0 }}
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="font-bold">创建时间</div>
+                                            {{ theme.create_time or '未知' }}
+                                        </div>
+                                        <div class="col-sm-4 text-right">
+                                            <div class="font-bold">状态</div>
+                                            {{ '已启用' if theme.is_active else '未启用' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="theme-actions">
+                                    {% if theme.is_active %}
+                                    <button class="btn btn-success btn-sm" disabled>当前主题</button>
+                                    {% else %}
+                                    <button class="btn btn-primary btn-sm" onclick="activateTheme({{ theme.id }})">激活</button>
+                                    {% endif %}
+                                    <button class="btn btn-info btn-sm" onclick="editTheme({{ theme.id }})">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteTheme({{ theme.id }})">删除</button>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script>
+    $(function () {
+        // 页面加载完成，无需AJAX加载数据
+    });
+
+    function scanThemes() {
+        layer.confirm('确定要扫描主题目录吗？', function (index) {
+            $.ajax({
+                url: '/admin/cms/theme/scan',
+                type: 'POST',
+                success: function (res) {
+                    if (res.code === 0) {
+                        layer.msg(res.msg);
+                        location.reload(); // 刷新页面显示新主题
+                    } else {
+                        layer.msg(res.msg || '扫描失败');
+                    }
+                }
+            });
+            layer.close(index);
+        });
+    }
+
+    function addTheme() {
+        layer.open({
+            type: 2,
+            title: '添加主题',
+            shadeClose: true,
+            shade: 0.8,
+            area: ['800px', '600px'],
+            content: '/admin/cms/theme/add'
+        });
+    }
+
+    function editTheme(id) {
+        layer.open({
+            type: 2,
+            title: '编辑主题',
+            shadeClose: true,
+            shade: 0.8,
+            area: ['800px', '600px'],
+            content: '/admin/cms/theme/edit?id=' + id
+        });
+    }
+
+    function activateTheme(id) {
+            layer.confirm('确定要激活此主题吗？激活后网站将立即使用新主题。', function (index) {
+                $.ajax({
+                    url: '/admin/cms/theme/activate',
+                    type: 'POST',
+                    data: { id: id },
+                    success: function (res) {
+                        if (res.code === 0) {
+                            layer.msg('主题激活成功');
+                            location.reload(); // 刷新页面更新激活状态
+                        } else {
+                            layer.msg(res.msg || '激活失败');
+                        }
+                    }
+                });
+                layer.close(index);
+            });
+        }
+
+    function deleteTheme(id) {
+            layer.confirm('确定要删除此主题吗？', function (index) {
+                $.ajax({
+                    url: '/admin/cms/theme/remove',
+                    type: 'POST',
+                    data: { ids: id },
+                    success: function (res) {
+                        if (res.code === 0) {
+                            layer.msg('删除成功');
+                            location.reload(); // 刷新页面更新主题列表
+                        } else {
+                            layer.msg(res.msg || '删除失败');
+                        }
+                    }
+                });
+                layer.close(index);
+            });
+        }
+</script>
+{% endblock %}

@@ -60,7 +60,8 @@ def build_mcode(n) -> str:
 
 def build_template_path(tpl: str) -> str:
     """ 获取模板路径 """
-    return '{}/{}'.format(current_app.config['H3BLOG_TEMPLATE'], tpl)
+    from app.util.template_manager import template_manager
+    return template_manager.build_template_path(tpl)
 
 def upload_file_qiniu(inputdata,filename=None):
     from qiniu import Auth, put_data, etag

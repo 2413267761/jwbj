@@ -171,4 +171,9 @@ def register_commands(app):
             db.drop_all()
             click.echo('已删除')
         db.create_all()
+        try:
+            from app.initdb import init_database_data
+            init_database_data(db)
+        except Exception as e:
+            pass
         print('创建表完毕')

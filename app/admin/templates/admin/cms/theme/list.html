@@ -74,6 +74,7 @@
                     </div>
                     <div class="text-center mt-3">
                         %activate_button%
+                        %delete_button%
                     </div>
                 </div>
             </div>
@@ -165,6 +166,7 @@
         $.each(data, function (i, row) {
             var isActiveClass = row.is_active ? 'border-success' : '';
             var activateButton = '';
+            var deleteButton = '';
 
             if (!row.is_active) {
                 activateButton = `<button class="btn btn-success btn-sm" onclick="activateTheme(${row.id})">
@@ -174,6 +176,11 @@
                 activateButton = `<span class="badge badge-info"><i class="fa fa-check-circle"></i> 已激活</span>`;
             }
 
+            // 添加删除按钮
+            deleteButton = `<button class="btn btn-danger btn-sm ml-2" onclick="$.operate.remove(${row.id})">
+                <i class="fa fa-trash"></i> 删除
+            </button>`;
+
             view += template.replace('%name%', row.name)
                 .replace('%code%', row.code)
                 .replace('%description%', row.description)
@@ -181,7 +188,8 @@
                 .replace('%version%', row.version)
                 .replace('%is_active%', row.is_active ? '已激活' : '未激活')
                 .replace('%is_active_class%', isActiveClass)
-                .replace('%activate_button%', activateButton);
+                .replace('%activate_button%', activateButton)
+                .replace('%delete_button%', deleteButton);
         })
 
         return `<div class="row mx-0">${view}</div>`

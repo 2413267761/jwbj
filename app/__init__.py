@@ -9,7 +9,6 @@ from flask_sqlalchemy.record_queries import get_recorded_queries
 from flask_wtf.csrf import CSRFError
 from app.ext import db, login_manager, csrf, migrate,app_helper, db_config, cache, sitemap
 from app.ext.json_provider import CustomJSONProvider
-import flask_excel as excel
 from app.settings import config
 from app.template_global import register_template_filter, register_template_global
 from app.model import Org
@@ -78,7 +77,6 @@ def register_extensions(app: Flask):
     migrate.init_app(app,db=db)
     app_helper.init_app(app)
     db_config.init_app(app, db=db)
-    excel.init_excel(app)
     cache.init_app(app)
     sitemap.init_app(app)
 
@@ -118,8 +116,9 @@ def register_shell_context(app):
 def register_errors(app):
     pass
 
-def register_request_handlers(app):
+def register_request_handlers(app: Flask):
     from flask_login import current_user
+
     @app.context_processor
     def context_processor():
         '''

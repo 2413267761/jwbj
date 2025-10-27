@@ -12,16 +12,22 @@ from app.util.auth import auth_decode
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
         self.app = app
+        self.config_update()
     def config_update(self):
-        with db.get_engine(app=self.app).connect() as conn:
-            objs = conn.execute("select * from setting")
-            for o in objs:
+        with self.app.app_context():
+            from app.model import Setting
+            settings = Setting.query.all()
+            for o in settings:
                 if o.skey:
                     if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
                         v = True if o.svalue == '1' else False
                         self.app.config[o.skey.upper()] = v
                     else:
                         self.app.config[o.skey.upper()] = o.svalue
+            from app.model import Theme
+            theme = Theme.query.filter(Theme.is_active == True).first()
+            if theme:
+                self.app.config['H3BLOG_TEMPLATE'] = theme.code
 
 class DBConfig(object):
     def init_app(self, app, db=None):

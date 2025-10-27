@@ -578,19 +578,6 @@ wheels = [
 ]
 
 [[package]]
-name = "flask-excel"
-version = "0.0.7"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-dependencies = [
-    { name = "flask" },
-    { name = "pyexcel-webio" },
-]
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/bf/02/afcb678eabba9bd17382b55dc021699aeea167ca936c9854464540d04665/Flask-Excel-0.0.7.tar.gz", hash = "sha256:b82ddfe6319ecf2f796ada9966737ac8eaf9a99d6bce773f8acdc08acd7e9fae" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/ea/e0/bd157abada36418bc2c30d9976ef69de662ea030746a13f13e57a81a2224/Flask_Excel-0.0.7-py2.py3-none-any.whl", hash = "sha256:260b88c9101de78b00abbdae161e84f6466d24e1c5081583764877e8a26085cc" },
-]
-
-[[package]]
 name = "flask-login"
 version = "0.6.3"
 source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
@@ -853,7 +840,6 @@ dependencies = [
     { name = "dotenv" },
     { name = "flask" },
     { name = "flask-caching" },
-    { name = "flask-excel" },
     { name = "flask-login" },
     { name = "flask-migrate" },
     { name = "flask-sitemap" },
@@ -879,7 +865,6 @@ requires-dist = [
     { name = "dotenv", specifier = ">=0.9.9" },
     { name = "flask", specifier = ">=3.1.2" },
     { name = "flask-caching", specifier = ">=2.3.1" },
-    { name = "flask-excel", specifier = ">=0.0.7" },
     { name = "flask-login", specifier = ">=0.6.3" },
     { name = "flask-migrate", specifier = ">=4.1.0" },
     { name = "flask-sitemap", specifier = ">=0.4.0" },
@@ -944,15 +929,6 @@ source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
 sdist = { url = "https://mirrors.aliyun.com/pypi/packages/3c/56/3f325b1eef9791759784aa5046a8f6a1aff8f7c898a2e34506771d3b99d8/jmespath-0.10.0.tar.gz", hash = "sha256:b85d0567b8666149a93172712e68920734333c0ce7e89b78b3e987f71e5ed4f9" }
 wheels = [
     { url = "https://mirrors.aliyun.com/pypi/packages/07/cb/5f001272b6faeb23c1c9e0acc04d48eaaf5c862c17709d20e3469c6e0139/jmespath-0.10.0-py2.py3-none-any.whl", hash = "sha256:cdf6525904cc597730141d61b36f2e4b8ecc257c420fa2f4549bac2c2d0cb72f" },
-]
-
-[[package]]
-name = "lml"
-version = "0.2.0"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/2e/33/8043c7050233e889df10365d32838b276fc51464cc70f9abbb97c92771d6/lml-0.2.0.tar.gz", hash = "sha256:8dd5afb4367a593d1cdb2144a05874cd9938f5266bebb0c9e1413200423c0d74" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/c8/da/c649f3d09155660bcc5bf4f7fb59effae968e4ffd872cdd738f0b6932400/lml-0.2.0-py2.py3-none-any.whl", hash = "sha256:20c80728189e46e8d986f5d0cdf6d83c493471fc25b1c31a8cb3fa96e80b58f8" },
 ]
 
 [[package]]
@@ -1584,44 +1560,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pyexcel"
-version = "0.7.3"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-dependencies = [
-    { name = "lml" },
-    { name = "pyexcel-io" },
-    { name = "texttable" },
-]
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/b3/cf/dc6f54c4d3b1d92aacf14adf8d46d262fa25b3ed021e2e4f98f07f39f034/pyexcel-0.7.3.tar.gz", hash = "sha256:57b3c3fb55dd09a62cbbf2ae9f1e78aa11b627c2bfc6072ff2d9587c022b06d4" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/2f/22/64e8122c170ed40f96f7e1039b9c170062cfab0bce57481bc277e5ddb147/pyexcel-0.7.3-py2.py3-none-any.whl", hash = "sha256:394df2445364fa1960fed4a9bb04c62efdff5435026f3d1346f614a94fe5ba7a" },
-]
-
-[[package]]
-name = "pyexcel-io"
-version = "0.6.7"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-dependencies = [
-    { name = "lml" },
-]
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/ea/0e/2d8c933d560d290113cc8e6a354260758cdd356308f6fd3be5be5898784b/pyexcel_io-0.6.7.tar.gz", hash = "sha256:2c33d8df505e21a13bed585ac6ab7d30ec826a9f156b758394af5d22359bddb9" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/7d/95/44376fb9c5a8200167fc7beac640be3522f85c07297a810865c5ad3fe440/pyexcel_io-0.6.7-py2.py3-none-any.whl", hash = "sha256:add9f3c1489070ab0a3226bab7d23d4b84a364f5b44f3a14e2ce785ede88fcb3" },
-]
-
-[[package]]
-name = "pyexcel-webio"
-version = "0.1.4"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-dependencies = [
-    { name = "pyexcel" },
-]
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/e1/03/2874c040e7e1f32c77b125ea749c65de3cce5a983641e0f49f39edeee233/pyexcel-webio-0.1.4.tar.gz", hash = "sha256:039538f1b35351f1632891dde29ef4d7fba744e217678ebb5a501336e28ca265" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/bb/4d/e0be0aa5b4a60783b730360c71b83cdc8d214c1888a0cf4a1bf782d1b15b/pyexcel_webio-0.1.4-py2.py3-none-any.whl", hash = "sha256:3583cf7dcddb747520a8a90e93cf07b0584878b56b3c41c46d132b458a6cfd00" },
-]
-
-[[package]]
 name = "pygments"
 version = "2.19.2"
 source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
@@ -1748,15 +1686,6 @@ wheels = [
     { url = "https://mirrors.aliyun.com/pypi/packages/32/d5/0e66097fc64fa266f29a7963296b40a80d6a997b7ac13806183700676f86/sqlalchemy-2.0.44-cp313-cp313-win32.whl", hash = "sha256:ee51625c2d51f8baadf2829fae817ad0b66b140573939dd69284d2ba3553ae73" },
     { url = "https://mirrors.aliyun.com/pypi/packages/03/51/665617fe4f8c6450f42a6d8d69243f9420f5677395572c2fe9d21b493b7b/sqlalchemy-2.0.44-cp313-cp313-win_amd64.whl", hash = "sha256:c1c80faaee1a6c3428cecf40d16a2365bcf56c424c92c2b6f0f9ad204b899e9e" },
     { url = "https://mirrors.aliyun.com/pypi/packages/9c/5e/6a29fa884d9fb7ddadf6b69490a9d45fded3b38541713010dad16b77d015/sqlalchemy-2.0.44-py3-none-any.whl", hash = "sha256:19de7ca1246fbef9f9d1bff8f1ab25641569df226364a0e40457dc5457c54b05" },
-]
-
-[[package]]
-name = "texttable"
-version = "1.7.0"
-source = { registry = "https://mirrors.aliyun.com/pypi/simple" }
-sdist = { url = "https://mirrors.aliyun.com/pypi/packages/1c/dc/0aff23d6036a4d3bf4f1d8c8204c5c79c4437e25e0ae94ffe4bbb55ee3c2/texttable-1.7.0.tar.gz", hash = "sha256:2d2068fb55115807d3ac77a4ca68fa48803e84ebb0ee2340f858107a36522638" }
-wheels = [
-    { url = "https://mirrors.aliyun.com/pypi/packages/24/99/4772b8e00a136f3e01236de33b0efda31ee7077203ba5967fcc76da94d65/texttable-1.7.0-py2.py3-none-any.whl", hash = "sha256:72227d592c82b3d7f672731ae73e4d1f88cd8e2ef5b075a7a7f01a23a3743917" },
 ]
 
 [[package]]

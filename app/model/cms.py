@@ -350,9 +350,12 @@ class Article(BaseModel):
         return cs[::-1]
     
     def thumbnail_img(self):
+        thumbnail = self.thumbnail
         if self.thumbnail is None or self.thumbnail == '':
-            return self.category.img
-        return self.thumbnail
+            thumbnail = self.category.img
+        if thumbnail is None or thumbnail == '':
+            thumbnail = url_for('main.static', filename='img/thumbnail.jpg')
+        return thumbnail
     
 
 class Comment(db.Model):

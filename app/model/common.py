@@ -135,6 +135,12 @@ class User(BaseUser):
             return 'VIP会员'
         else:
             return '未知'
+    
+    def avatar_img(self):
+        avatar = self.avatar
+        if avatar is None or avatar == '':
+            avatar = url_for('main.static', filename='img/avatar.webp')
+        return avatar
 
 class AnonymousUser(AnonymousUserMixin):
     id = None

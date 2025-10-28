@@ -125,3 +125,7 @@ app/main/themes/*
 !app/main/themes/tend/
 !app/main/themes/test/
 
+package-lock.json
+package.json
+node_modules/
+

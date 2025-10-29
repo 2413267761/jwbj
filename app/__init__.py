@@ -154,9 +154,11 @@ def register_request_handlers(app: Flask):
                 )
         return response
     
-    # @app.teardown_appcontext
-    # def shutdown_session(exception=None):
-    #     db.session.remove()
+    @app.teardown_appcontext
+    def shutdown_session(exception=None):
+        if exception:
+            db.session.rollback()
+        db.session.commit()
 
 
 

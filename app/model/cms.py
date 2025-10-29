@@ -257,7 +257,7 @@ class Article(BaseModel):
     @property
     def user(self):
         """返回作者对象"""
-        return User.query.get(self.user_id)
+        return User.query.get(self.create_by)
 
     @property
     def category(self):
@@ -354,7 +354,7 @@ class Article(BaseModel):
         if self.thumbnail is None or self.thumbnail == '':
             thumbnail = self.category.img
         if thumbnail is None or thumbnail == '':
-            thumbnail = url_for('main.static', filename='img/thumbnail.jpg')
+            thumbnail = url_for('static', filename='img/thumbnail.jpg')
         return thumbnail
     
 

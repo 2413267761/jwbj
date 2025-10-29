@@ -9,6 +9,7 @@ from flask_login import UserMixin, AnonymousUserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from flask_login import current_user
+from flask import url_for
 
 from app.util.common import to_datetime
 
@@ -139,7 +140,7 @@ class User(BaseUser):
     def avatar_img(self):
         avatar = self.avatar
         if avatar is None or avatar == '':
-            avatar = url_for('main.static', filename='img/avatar.webp')
+            avatar = url_for('static', filename='img/avatar.webp')
         return avatar
 
 class AnonymousUser(AnonymousUserMixin):

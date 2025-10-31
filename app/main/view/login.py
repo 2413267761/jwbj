@@ -41,6 +41,24 @@ def login():
             return redirect(next)
     return render_template(build_template_path('login.html'))
 
+@main_bp.route('/login_with_api', methods=['POST'])
+@admin_perm('登录模块','登录', admin_required=False)
+def login_with_api():
+    username = request.form.get('username','').strip()
+    password = request.form.get('password', '').strip()
+
+    user = User.query.filter(or_(User.username == username, User.email == username),User.deleted == 0).first()
+    if user is None:
+        return R.error('账号密码错误')
+    if user.verify_password(password):
+        # 判断vip是否过期，如果获取则将user_type 改成普通用户
+        if user.user_type == 'vip' and ( user.vip_deadline and user.vip_deadline < datetime.now()):
+            user.user_type = 'member' #改成普通用户
+            db.session.commit()
+        login_user(user=user, remember=True)
+        return R.success('登录成功')
+    return R.error('账号密码错误')
+
 
 @main_bp.route('/regist', methods=['GET', 'POST'])
 @admin_perm('注册模块','注册', admin_required=False)
@@ -88,9 +106,10 @@ def regist_agreement():
 
 @main_bp.route('/logout')
 def logout():
+    next = request.values.get('next',url_for('main.index'))
     logout_user()
     flash_success('账号已退出')
-    return redirect(url_for('main.index'))
+    return redirect(next)
 
 
 @main_bp.post('/yzm_mcode')

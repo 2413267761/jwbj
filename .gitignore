@@ -76,6 +76,8 @@ target/
 # pyenv
 .python-version
 
+CLAUDE.md
+
 # celery beat schedule file
 celerybeat-schedule
 

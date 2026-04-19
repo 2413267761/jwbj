@@ -167,6 +167,14 @@ def remove():
     """
     ids = request.values.get('ids', type=str)
     ids = [int(i) for i in ids.split(',')]
+    
+    for id in ids:
+        category = Category.query.get(id)
+        if category:
+            article_count = category.articles_count()
+            if article_count > 0:
+                return R.error(msg=f"删除失败：栏目【{category.title}】下还有 {article_count} 篇文章，请先移除或删除这些文章后再删除栏目。")
+    
     Category.query.filter(Category.id.in_(ids)).update({'deleted': 1})
     return R.success()
 

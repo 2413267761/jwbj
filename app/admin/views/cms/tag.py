@@ -136,6 +136,14 @@ def remove():
     """
     ids = request.values.get('ids', type=str)
     ids = [int(i) for i in ids.split(',')]
+    
+    for id in ids:
+        tag = Tag.query.get(id)
+        if tag:
+            article_count = tag.articles.count()
+            if article_count > 0:
+                return R.error(msg=f"删除失败：标签【{tag.name}】下还有 {article_count} 篇文章，请先移除或删除这些文章后再删除标签。")
+    
     Tag.query.filter(Tag.id.in_(ids)).update({'deleted': 1})
     return R.success()
 

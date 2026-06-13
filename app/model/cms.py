@@ -232,7 +232,13 @@ class Article(BaseModel):
     is_crawl = Column(Integer, default = 0, comment = '是否抓取内容')
     origin_url = Column(String(200), default = '', comment = '抓取内容的原始url')
     origin_author = Column(String(100), default = '', comment = '原作者')
-    
+    series_title = Column(String(120), default='', comment='系列名称')
+    series_index = Column(Integer, default=0, comment='系列序号')
+    download_url = Column(String(500), default='', comment='资源下载链接')
+    download_pwd = Column(String(64), default='', comment='提取码')
+    ai_summary = Column(String(300), default='', comment='AI一句话摘要')
+    preview_token = Column(String(64), default='', comment='预览令牌')
+    like_count = Column(Integer, default=0, comment='点赞数')
 
     def to_dict(self):
         d = {i.name: getattr(self, i.name) for i in self.__table__.columns}
@@ -370,6 +376,7 @@ class Comment(db.Model):
     article_id = db.Column(db.Integer, db.ForeignKey('cms_article.id'), nullable=False, default=0, comment='关联的文章id')
     article = db.relationship('Article',backref=db.backref('comments',lazy='dynamic',order_by=id.desc()), lazy=True)
     content = db.Column(db.String(1024))
+    status = db.Column(db.Integer, default=1, comment='0待审 1通过 2拒绝')
     reply_id = db.Column(db.Integer, db.ForeignKey('cms_comment.id'), default=None, comment='回复对应的评论id')
     replies = db.relationship('Comment', back_populates='comment')
     comment = db.relationship('Comment', back_populates='replies', remote_side=[id])

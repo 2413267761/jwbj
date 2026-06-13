@@ -12,6 +12,8 @@ DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions'
 MAX_CONTENT_LEN = 12000
 
 _rate_buckets: dict[str, list[float]] = defaultdict(list)
+_redis_client = None
+_redis_checked = False
 
 
 def is_configured() -> bool:
@@ -26,15 +28,45 @@ def _model() -> str:
     return current_app.config.get('H3BLOG_DEEPSEEK_MODEL', 'deepseek-chat')
 
 
+def _get_redis():
+    global _redis_client, _redis_checked
+    if _redis_checked:
+        return _redis_client
+    _redis_checked = True
+    try:
+        import redis
+        url = current_app.config.get('REDIS_URL') or current_app.config.get('CACHE_REDIS_URL')
+        if not url:
+            return None
+        client = redis.from_url(url, decode_responses=True, protocol=2)
+        client.ping()
+        _redis_client = client
+    except Exception:
+        current_app.logger.warning('Redis 不可用，AI 限流回退到进程内存')
+        _redis_client = None
+    return _redis_client
+
+
 def check_rate_limit(scope: str = 'default', max_calls: int = 30, window: int = 3600) -> bool:
-    """简单内存限流，按 IP + scope"""
+    """按 IP + scope 限流，优先 Redis，失败回退内存"""
     ip = request.remote_addr or 'unknown'
-    key = f'{ip}:{scope}'
+    key = f'ai:rate:{ip}:{scope}'
+    r = _get_redis()
+    if r is not None:
+        try:
+            count = r.incr(key)
+            if count == 1:
+                r.expire(key, window)
+            return count <= max_calls
+        except Exception:
+            current_app.logger.warning('Redis 限流失败，回退内存')
+
+    bucket_key = f'{ip}:{scope}'
     now = time.time()
-    _rate_buckets[key] = [t for t in _rate_buckets[key] if now - t < window]
-    if len(_rate_buckets[key]) >= max_calls:
+    _rate_buckets[bucket_key] = [t for t in _rate_buckets[bucket_key] if now - t < window]
+    if len(_rate_buckets[bucket_key]) >= max_calls:
         return False
-    _rate_buckets[key].append(now)
+    _rate_buckets[bucket_key].append(now)
     return True
 
 
@@ -114,3 +146,41 @@ def base_system_prompt(extra: str = '') -> str:
     if extra:
         prompt += extra
     return prompt
+
+
+def chat_stream(messages: list[dict[str, str]], *, temperature: float = 0.7, max_tokens: int = 1024):
+    """流式生成，yield SSE 数据块"""
+    if not is_configured():
+        yield 'data: ' + '{"error":"未配置 API Key"}\n\n'
+        return
+    try:
+        resp = requests.post(
+            DEEPSEEK_API_URL,
+            headers={
+                'Authorization': f'Bearer {_api_key()}',
+                'Content-Type': 'application/json',
+            },
+            json={
+                'model': _model(),
+                'messages': messages,
+                'temperature': temperature,
+                'max_tokens': max_tokens,
+                'stream': True,
+            },
+            timeout=120,
+            stream=True,
+        )
+        if resp.status_code != 200:
+            yield 'data: ' + '{"error":"AI 服务不可用"}\n\n'
+            return
+        for line in resp.iter_lines(decode_unicode=True):
+            if not line or not line.startswith('data:'):
+                continue
+            payload = line[5:].strip()
+            if payload == '[DONE]':
+                yield 'data: [DONE]\n\n'
+                break
+            yield f'data: {payload}\n\n'
+    except Exception:
+        current_app.logger.exception('DeepSeek stream error')
+        yield 'data: ' + '{"error":"流式请求异常"}\n\n'

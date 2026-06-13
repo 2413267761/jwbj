@@ -1,0 +1,65 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}RSS 订阅 - {{ config.H3BLOG_TITLE }}{% endblock %}
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{ url_for('main.index') }}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">RSS 订阅</span>
+</div>
+<div class="bp-page-header">
+    <h1><i class="fa fa-rss" style="color:var(--bp-primary);"></i> RSS 订阅</h1>
+    <p class="bp-page-desc">订阅 {{ site_title }}，第一时间获取最新文章</p>
+</div>
+
+<div class="bp-card" style="margin-bottom:20px;">
+    <div class="bp-card-body">
+        <h3 style="font-size:16px;margin-bottom:12px;">订阅地址</h3>
+        <div class="bp-rss-url-box">
+            <input type="text" class="bp-form-control" id="rss-url" readonly value="{{ feed_url }}">
+            <button type="button" class="bp-btn bp-btn-primary" id="rss-copy">复制链接</button>
+        </div>
+        <p class="bp-hint mt-2 mb-0">
+            将上方链接添加到 Feedly、Inoreader、Outlook 等 RSS 阅读器即可订阅。
+            也可直接访问 <a href="{{ feed_url }}" target="_blank" rel="noopener">XML 源文件</a>。
+        </p>
+    </div>
+</div>
+
+<div class="bp-card">
+    <div class="bp-card-body">
+        <h3 style="font-size:16px;margin-bottom:16px;">最近更新（{{ articles|length }} 篇）</h3>
+        <ul class="bp-rss-list">
+            {% for a in articles %}
+            <li class="bp-rss-item">
+                <a href="{{ url_for('main.article', name=a.name) }}" class="bp-rss-item-title">{{ a.title }}</a>
+                <div class="bp-rss-item-meta">
+                    <span>{{ (a.publish_time or a.ctime).strftime('%Y-%m-%d %H:%M') }}</span>
+                    {% if a.summary %}
+                    <span>{{ a.summary|truncate(80) }}</span>
+                    {% endif %}
+                </div>
+            </li>
+            {% else %}
+            <li class="bp-empty-state"><p>暂无已发布文章</p></li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+{{ super() }}
+<script>
+$('#rss-copy').on('click', function () {
+    var input = document.getElementById('rss-url');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(input.value).then(function () { alert('订阅链接已复制'); });
+    } else {
+        document.execCommand('copy');
+        alert('订阅链接已复制');
+    }
+});
+</script>
+{% endblock %}

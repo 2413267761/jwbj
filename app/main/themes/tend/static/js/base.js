@@ -11,6 +11,32 @@ $(function () {
         $('#bp-sidebar').removeClass('open');
         $(this).removeClass('show');
     });
+
+    // 站内通知
+    var $notifyBtn = $('#bp-notify-btn');
+    if ($notifyBtn.length) {
+        $.get('/notifications/', function (res) {
+            if (res.code === 1 && res.unread > 0) {
+                $('#bp-notify-badge').text(res.unread).addClass('show');
+            }
+        });
+        $notifyBtn.on('click', function () {
+            $.get('/notifications/', function (res) {
+                if (res.code !== 1) return;
+                var html = '<ul style="list-style:none;padding:12px;margin:0;max-height:320px;overflow:auto;">';
+                (res.items || []).forEach(function (n) {
+                    html += '<li style="padding:8px 0;border-bottom:1px solid #eee;"><strong>' + n.title + '</strong><br><small>' + n.content + '</small></li>';
+                });
+                html += '</ul>';
+                if (window.layer) {
+                    layer.open({ type: 1, title: '通知', area: ['400px', 'auto'], content: html });
+                }
+                $.post('/notifications/read/', JSON.stringify({}), function () {
+                    $('#bp-notify-badge').removeClass('show');
+                }, 'json');
+            });
+        });
+    }
 });
 //回到顶部和评论
 $(window).scroll(function () {

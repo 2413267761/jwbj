@@ -1,0 +1,38 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}正则测试 - {{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <a href="{{url_for('main.tool.index')}}">工具</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">正则测试</span>
+</div>
+<div class="bp-page-header"><h1>正则表达式测试</h1></div>
+<div class="bp-card"><div class="bp-card-body">
+    <label>正则</label>
+    <input id="regex-pat" class="bp-form-control mb-2" placeholder="/pattern/flags 或 pattern">
+    <label>测试文本</label>
+    <textarea id="regex-text" class="bp-form-control mb-2" rows="6"></textarea>
+    <button class="bp-btn bp-btn-primary" id="regex-run">测试</button>
+    <pre id="regex-out" class="mt-3" style="background:#f8fafc;padding:12px;border-radius:8px;"></pre>
+</div></div>
+{% endblock %}
+{% block js %}{{ super() }}
+<script>
+$('#regex-run').click(function(){
+    var pat = $('#regex-pat').val().trim();
+    var text = $('#regex-text').val();
+    try {
+        var re, flags = '';
+        if (pat.startsWith('/')) {
+            var last = pat.lastIndexOf('/');
+            re = new RegExp(pat.slice(1, last), pat.slice(last+1));
+        } else { re = new RegExp(pat); }
+        var m = text.match(re);
+        $('#regex-out').text(m ? '匹配: ' + JSON.stringify(m) : '无匹配');
+    } catch(e) { $('#regex-out').text('错误: '+e.message); }
+});
+</script>
+{% endblock %}

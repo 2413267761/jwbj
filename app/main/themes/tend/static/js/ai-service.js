@@ -35,10 +35,27 @@
         }
     }
 
+    function formatLearningPath(text) {
+        var lines = String(text || '').split('\n').filter(function (l) { return l.trim(); });
+        var html = '<div class="bp-learning-path">';
+        lines.forEach(function (line, i) {
+            var isStep = /第\s*\d+\s*周|阶段|步骤|Step|Week/i.test(line);
+            html += '<div class="bp-learning-step' + (isStep ? ' bp-learning-step-major' : '') + '">' +
+                '<span class="bp-learning-dot">' + (isStep ? (i + 1) : '•') + '</span>' +
+                '<span>' + formatMd(line) + '</span></div>';
+        });
+        html += '</div>';
+        return html;
+    }
+
     function showResult(el, text, isError) {
         var box = el.querySelector('[data-ai-result]');
         if (!box) return;
-        box.innerHTML = '<div class="bp-ai-panel-text' + (isError ? ' bp-ai-panel-error' : '') + '">' + formatMd(text) + '</div>';
+        var inner = formatMd(text);
+        if (!isError && /第\s*\d+\s*周|学习路线|阶段/i.test(text)) {
+            inner = formatLearningPath(text);
+        }
+        box.innerHTML = '<div class="bp-ai-panel-text' + (isError ? ' bp-ai-panel-error' : '') + '">' + inner + '</div>';
     }
 
     window.BpAiService = {

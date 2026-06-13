@@ -44,5 +44,25 @@
         </div>
     </a>
     {% endif %}
+    <a href="{{url_for('main.tool.json_tool')}}" class="bp-grid-card" style="text-decoration:none;">
+        <div class="bp-grid-card-body" style="display:flex;gap:16px;align-items:flex-start;padding:20px;">
+            <div style="width:56px;height:56px;border-radius:12px;flex-shrink:0;background:#22c55e;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;"><i class="fa fa-code"></i></div>
+            <div>
+                <span class="bp-tag" style="margin-bottom:8px;display:inline-block;">开发工具</span>
+                <h3 class="bp-grid-card-title" style="font-size:17px;">JSON 格式化</h3>
+                <p class="bp-grid-card-desc">校验、美化、压缩 JSON 数据</p>
+            </div>
+        </div>
+    </a>
+    <a href="{{url_for('main.tool.regex_tool')}}" class="bp-grid-card" style="text-decoration:none;">
+        <div class="bp-grid-card-body" style="display:flex;gap:16px;align-items:flex-start;padding:20px;">
+            <div style="width:56px;height:56px;border-radius:12px;flex-shrink:0;background:#f59e0b;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;"><i class="fa fa-filter"></i></div>
+            <div>
+                <span class="bp-tag" style="margin-bottom:8px;display:inline-block;">开发工具</span>
+                <h3 class="bp-grid-card-title" style="font-size:17px;">正则测试</h3>
+                <p class="bp-grid-card-desc">在线测试正则表达式匹配</p>
+            </div>
+        </div>
+    </a>
 </div>
 {% endblock %}

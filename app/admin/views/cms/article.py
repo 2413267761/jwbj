@@ -153,6 +153,9 @@ def edit():
         if o is None:
             o = Article()
             o.editor = editor
+        else:
+            from app.util.blog_features import save_article_version
+            save_article_version(o, current_user.id)
         request_form_auto_fill(o)
         if o.editor == 'markdown':
             o.content_html,o.toc = o.md_convert()
@@ -207,6 +210,56 @@ def edit():
     if editor == 'tinymce':
         return render_template(tpl_prefix + 'edit_tinymce.html', d = o)
     return render_template(tpl_prefix + 'edit_md.html', d = o)
+
+@bp.route('/preview_link/<int:id>', methods=['GET', 'POST'])
+@login_required
+@admin_perm(model_name, '预览', permission='cms:article:view')
+def preview_link(id):
+    from app.util.blog_features import ensure_preview_token
+    from flask import url_for as uf
+    o = Article.query.get(id)
+    if not o:
+        return R.error(msg='文章不存在')
+    token = ensure_preview_token(o)
+    db.session.commit()
+    link = uf('main.article', name=o.name, token=token, _external=True)
+    return R.success({'url': link, 'token': token})
+
+
+@bp.route('/versions/<int:id>', methods=['GET'])
+@login_required
+@admin_perm(model_name, '版本历史', permission='cms:article:view')
+def versions(id):
+    from app.model.extras import ArticleVersion
+    items = ArticleVersion.query.filter_by(article_id=id).order_by(
+        ArticleVersion.id.desc()
+    ).limit(30).all()
+    return R.success({'versions': [
+        {'id': v.id, 'title': v.title, 'ctime': v.ctime.strftime('%Y-%m-%d %H:%M') if v.ctime else ''}
+        for v in items
+    ]})
+
+
+@bp.post('/restore_version/<int:vid>')
+@login_required
+@admin_perm(model_name, '恢复版本', permission='cms:article:edit')
+def restore_version(vid):
+    from app.model.extras import ArticleVersion
+    v = ArticleVersion.query.get(vid)
+    if not v:
+        return R.error(msg='版本不存在')
+    o = Article.query.get(v.article_id)
+    if not o:
+        return R.error(msg='文章不存在')
+    from app.util.blog_features import save_article_version
+    save_article_version(o, current_user.id)
+    o.title = v.title
+    o.content = v.content
+    o.summary = v.summary
+    if o.editor == 'markdown':
+        o.content_html, o.toc = o.md_convert()
+    db.session.commit()
+    return R.success(msg='已恢复该版本')
 
 @bp.route('/remove',methods=['GET','POST'])
 @login_required

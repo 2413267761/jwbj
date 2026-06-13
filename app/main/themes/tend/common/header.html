@@ -1,28 +1,36 @@
-{% import "tend/macros/_brand_logo.html" as logo %}
-<header class="bp-header">
-    <button class="bp-header-toggle" id="bp-sidebar-toggle" type="button" aria-label="切换菜单">
-        <i class="fa fa-bars"></i>
-    </button>
-    <div class="bp-header-brand d-lg-none">
-        {{ logo.brand_logo('md', url_for('main.index')) }}
-    </div>
-    <form class="bp-search" role="search" method="get" action="{{url_for('main.search')}}">
-        <i class="fa fa-search"></i>
-        <input type="search" name="q" placeholder="搜索文章..." autocomplete="off" required value="{{request.values.get('q','')}}">
-    </form>
-    <div class="bp-header-actions">
-        {% if current_user.is_authenticated %}
-        <div class="bp-user-menu">
-            <img class="bp-user-avatar" src="{{current_user.avatar or url_for('main.static',filename='img/avatar.png')}}" alt="{{current_user.username}}">
-            <div class="bp-user-dropdown">
-                <a href="{{url_for('main.account.index')}}"><i class="fa fa-user"></i>{{current_user.username}}</a>
-                <a href="{{url_for('main.account.index')}}"><i class="fa fa-cog"></i>个人中心</a>
-                <a href="{{url_for('main.logout')}}"><i class="fa fa-sign-out"></i>退出登录</a>
-            </div>
-        </div>
-        {% else %}
-        <a class="bp-btn bp-btn-outline" href="{{url_for('main.regist')}}">注册</a>
-        <a class="bp-btn bp-btn-primary" href="{{url_for('main.login')}}?next={{request.path}}">登录</a>
-        {% endif %}
-    </div>
-</header>
+{% import "tend/macros/_brand_logo.html" as logo %}
+<header class="bp-header">
+    <button class="bp-header-toggle" id="bp-sidebar-toggle" type="button" aria-label="切换菜单">
+        <i class="fa fa-bars"></i>
+    </button>
+    <div class="bp-header-brand d-lg-none">
+        {{ logo.brand_logo('md', url_for('main.index')) }}
+    </div>
+    <form class="bp-search" role="search" method="get" action="{{url_for('main.search')}}">
+        <i class="fa fa-search"></i>
+        <input type="search" name="q" placeholder="搜索文章..." autocomplete="off" required value="{{request.values.get('q','')}}">
+    </form>
+    <div class="bp-header-actions">
+        {% if current_user.is_authenticated %}
+        <div class="bp-user-menu">
+            <img class="bp-user-avatar" src="{{current_user.avatar or url_for('main.static',filename='img/avatar.png')}}" alt="{{current_user.username}}">
+            <div class="bp-user-dropdown">
+                <a href="{{url_for('main.account.index')}}"><i class="fa fa-user"></i>{{current_user.username}}</a>
+                <a href="{{url_for('main.account.index')}}"><i class="fa fa-cog"></i>个人中心</a>
+                <a href="{{url_for('main.logout')}}"><i class="fa fa-sign-out"></i>退出登录</a>
+            </div>
+        </div>
+        {% else %}
+        <a class="bp-btn bp-btn-outline" href="{{url_for('main.regist')}}">注册</a>
+        <a class="bp-btn bp-btn-primary" href="{{url_for('main.login')}}?next={{request.path}}">登录</a>
+        {% endif %}
+        {% if current_user.is_authenticated %}
+        <button type="button" class="bp-btn-icon bp-header-notify" id="bp-notify-btn" title="通知">
+            <i class="fa fa-bell-o"></i><span class="bp-notify-badge" id="bp-notify-badge"></span>
+        </button>
+        {% endif %}
+        <button type="button" class="bp-btn-icon" id="bp-dark-toggle-header" title="暗色模式">
+            <i class="fa fa-moon-o"></i>
+        </button>
+    </div>
+</header>

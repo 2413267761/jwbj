@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 import json
-from flask import render_template, current_app, redirect,g, request,abort
+from flask import render_template, current_app, redirect,g, request,abort, jsonify
 from flask.helpers import url_for
 from flask_login import current_user, login_required
 from jinja2 import TemplateNotFound
@@ -17,9 +17,18 @@ from app.ext import db,csrf
 from app.model import Article,Category,Tag
 from sqlalchemy import or_
 
-def build_template_path(tpl: str) -> str:
-    """ 获取模板路径 """
-    return '{}/{}'.format(current_app.config['H3BLOG_TEMPLATE'], tpl)
+# 仅用于文章详情；栏目列表/关于页等模板不能套用
+_ARTICLE_DETAIL_TEMPLATES = frozenset({
+    'article.html',
+    'subject_detail.html',
+    'subject_details.html',
+})
+
+
+def _article_detail_template(category) -> str:
+    if category and category.tpl_page in _ARTICLE_DETAIL_TEMPLATES:
+        return category.tpl_page
+    return 'subject_detail.html'
 
 
 @main_bp.before_request
@@ -51,21 +60,47 @@ def category(c):
 
 @main_bp.route('/article/<name>/', methods=['GET', 'POST'])
 def article(name):
+    from app.util.blog_features import (
+        get_related_articles,
+        get_series_articles,
+        reading_minutes,
+    )
+
     article = Article.query.filter(Article.name==name,Article.deleted==0).first()
     if article is None:
         abort(404)
+
+    preview_token = request.args.get('token', '')
+    is_preview = request.args.get('preview', 'no') == 'yes' or (
+        preview_token and preview_token == getattr(article, 'preview_token', '')
+    )
+
     if article.state != 1:
-        if request.args.get('preview','no') == 'no':
+        if not is_preview:
             abort(404)
     else:
-        article.vc = article.vc + 1
+        if not is_preview:
+            article.vc = article.vc + 1
     db.session.commit()
+
     category = article.category
-    tpl_name = category.tpl_page or 'article.html'
+    tpl_name = _article_detail_template(category)
+    related_articles = get_related_articles(article)
+    series_articles = get_series_articles(article)
+    mins = reading_minutes(article.content_html or article.content or '')
+
+    ctx = dict(
+        article=article,
+        category=category,
+        related_articles=related_articles,
+        series_articles=series_articles,
+        reading_minutes=mins,
+        is_preview=is_preview,
+    )
     try:
-        return render_template(build_template_path(tpl_name), article=article)
+        return render_template(build_template_path(tpl_name), **ctx)
     except TemplateNotFound:
-        return render_template(build_template_path('article.html'), article=article)
+        return render_template(build_template_path('article.html'), **ctx)
 
 
 
@@ -118,6 +153,17 @@ def archives():
             self.articles = articles
     time_tag = [TimeGroup(k, v) for k, v in groups.items()]
     return render_template(build_template_path('archives.html'), time_tag=time_tag)
+
+@main_bp.route('/health')
+def health():
+    status = {'status': 'ok', 'app': current_app.config.get('H3BLOG_TITLE', 'h3blog')}
+    try:
+        from app.util.deepseek import _get_redis
+        r = _get_redis()
+        status['redis'] = 'ok' if r else 'unavailable'
+    except Exception:
+        status['redis'] = 'unavailable'
+    return jsonify(status)
 
 @main_bp.route('/tags/')
 def tags_page():

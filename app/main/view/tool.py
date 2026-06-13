@@ -48,3 +48,11 @@ def cron():
 @bp.get('/ai')
 def ai_tools():
     return render_template(build_template_path(tpl_profix + 'ai.html'))
+
+@bp.get('/json')
+def json_tool():
+    return render_template(build_template_path(tpl_profix + 'json_tool.html'))
+
+@bp.get('/regex')
+def regex_tool():
+    return render_template(build_template_path(tpl_profix + 'regex_tool.html'))

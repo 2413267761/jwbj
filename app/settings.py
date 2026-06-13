@@ -9,6 +9,14 @@ from datetime import timedelta
 basedir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 
 
+def _parse_bool(value, default=False):
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    return str(value).strip().lower() in ('1', 'true', 'yes', 'on')
+
+
 # SQLite URI compatible
 WIN = sys.platform.startswith('win')
 if WIN:
@@ -50,8 +58,9 @@ class BaseConfig(object):
     H3BLOG_MANAGE_POST_PER_PAGE = 15
     H3BLOG_COMMENT_PER_PAGE = 15
     H3BLOG_SLOW_QUERY_THRESHOLD = 1
-    H3BLOG_REGISTER_INVITECODE = os.getenv('H3BLOG_REGISTER_INVITECODE',False)   # 是否开启邀请码注册
-    H3BLOG_COMMENT = os.getenv("H3BLOG_COMMENT", False) # 是否开发评论，默认不开启
+    H3BLOG_REGISTER_INVITECODE = _parse_bool(os.getenv('H3BLOG_REGISTER_INVITECODE'), False)
+    H3BLOG_COMMENT = _parse_bool(os.getenv('H3BLOG_COMMENT'), False)
+    H3BLOG_COMMENT_MODERATE = _parse_bool(os.getenv('H3BLOG_COMMENT_MODERATE'), True)
     H3BLOG_EDITOR = os.getenv('H3BLOG_EDITOR', 'markdown') # 默认编辑器
     H3BLOG_TEMPLATE = os.getenv('H3BLOG_TEMPLATE', 'tend') # 前端模板
 
@@ -70,6 +79,12 @@ class BaseConfig(object):
 
     H3BLOG_DEEPSEEK_API_KEY = os.getenv('H3BLOG_DEEPSEEK_API_KEY', '')
     H3BLOG_DEEPSEEK_MODEL = os.getenv('H3BLOG_DEEPSEEK_MODEL', 'deepseek-chat')
+
+    # 火山引擎文生图：视觉智能（PDF 文档 CVProcess，需 AK/SK）或方舟 Ark API Key
+    VOLC_VISUAL_ACCESS_KEY = os.getenv('VOLC_VISUAL_ACCESS_KEY', os.getenv('VOLC_ACCESS_KEY', ''))
+    VOLC_VISUAL_SECRET_KEY = os.getenv('VOLC_VISUAL_SECRET_KEY', os.getenv('VOLC_SECRET_KEY', os.getenv('VOLC_SECRETKEY', '')))
+    VOLC_ARK_API_KEY = os.getenv('VOLC_ARK_API_KEY', '')
+    VOLC_ARK_IMAGE_MODEL = os.getenv('VOLC_ARK_IMAGE_MODEL', 'doubao-seedream-4-0-250828')
 
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024 # 支持最大100M上传
 
@@ -120,8 +135,10 @@ class BaseConfig(object):
 
     GEOIP2_PATH = os.getenv('GEOIP2_PATH', 'D:\\tools\\GeoLite2-City_20211019\\GeoLite2-City.mmdb') # 根据ip定位城市数据库位置GeoLite2-City.mmdb
 
-    CACHE_TYPE = os.getenv('CACHE_TYPE', "SimpleCache") #RedisCache
-    CACHE_REDIS_URL = os.getenv('CACHE_REDIS_URL', 'redis://localhost:6379/0')
+    REDIS_URL = os.getenv('REDIS_URL', 'redis://:123456@127.0.0.1:6379/0')
+    CACHE_TYPE = os.getenv('CACHE_TYPE', 'RedisCache')
+    CACHE_REDIS_URL = os.getenv('CACHE_REDIS_URL', REDIS_URL)
+    CACHE_OPTIONS = {'protocol': 2}
     CACHE_DEFAULT_TIMEOUT = 300 # 缓存时间
     APP_DEBUG = os.getenv('APP_DEBUG', 'False') == 'True'
 
@@ -137,9 +154,10 @@ class DevelopmentConfig(BaseConfig):
 class TestingConfig(BaseConfig):
     TESTING = True
     WTF_CSRF_ENABLED = False
-    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'  # in-memory database
-
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    CACHE_TYPE = 'SimpleCache'
+    CACHE_OPTIONS = {}
 
 
 class ProductionConfig(BaseConfig):

@@ -155,6 +155,9 @@
 								<div class="caption">
 									<button id="thumbnail-upload-btn" type="button"
 										class="btn btn-outline-secondary btn-sm">选择图片</button>
+									<button type="button" class="btn btn-info btn-sm" data-admin-ai="cover" style="margin-left:6px;">
+										<i class="fa fa-picture-o"></i> AI 生成封面
+									</button>
 								</div>
 							</div>
 						</div>
@@ -174,6 +177,21 @@
 						</div>
 						<div class="panel-body">
 							<input class="form-control" type="number" name="vc" id="vc" value="{{d.vc}}">
+						</div>
+					</div>
+					<div class="panel panel-default">
+						<div class="panel-heading"><h3 class="panel-title">扩展设置</h3></div>
+						<div class="panel-body">
+							<label class="control-label">系列名称</label>
+							<input class="form-control input-sm" name="series_title" value="{{d.series_title or ''}}" placeholder="如：Java入门">
+							<label class="control-label mt-2">系列序号</label>
+							<input class="form-control input-sm" type="number" name="series_index" value="{{d.series_index or 0}}">
+							<label class="control-label mt-2">AI 一句话摘要</label>
+							<input class="form-control input-sm" name="ai_summary" value="{{d.ai_summary or ''}}" maxlength="300">
+							<label class="control-label mt-2">下载链接</label>
+							<input class="form-control input-sm" name="download_url" value="{{d.download_url or ''}}">
+							<label class="control-label mt-2">提取码</label>
+							<input class="form-control input-sm" name="download_pwd" value="{{d.download_pwd or ''}}">
 						</div>
 					</div>
 					<div class="panel panel-default">

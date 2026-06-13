@@ -348,3 +348,33 @@ def enhance_search_tip(keyword: str) -> str | None:
         max_tokens=300,
     )
     return reply if ok else None
+
+
+@main_bp.route('/ai/stream/', methods=['POST'])
+def ai_stream():
+    """SSE 流式输出"""
+    from flask import Response
+    from app.util.deepseek import chat_stream
+
+    if not is_configured():
+        return R.error(msg='智能服务未配置')
+    if not check_rate_limit('stream'):
+        return R.error(msg='请求过于频繁')
+
+    data = request.get_json(silent=True) or {}
+    question = (data.get('question') or data.get('content') or '').strip()
+    if not question:
+        return R.error(msg='请输入问题')
+    if len(question) > MAX_USER_LEN:
+        question = question[:MAX_USER_LEN]
+
+    messages = [
+        {'role': 'system', 'content': base_system_prompt()},
+        {'role': 'user', 'content': question},
+    ]
+
+    def generate():
+        for chunk in chat_stream(messages, max_tokens=1500):
+            yield chunk
+
+    return Response(generate(), mimetype='text/event-stream')

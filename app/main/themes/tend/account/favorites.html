@@ -1,0 +1,18 @@
+{% extends 'tend/account/common/base.html' %}
+{% import "tend/macros/_article_list.html" as article_macros %}
+{% block title %}我的收藏 - {{config.H3BLOG_TITLE}}{% endblock %}
+{% block contents %}
+<div class="bp-page-header">
+    <h1>我的收藏</h1>
+    <p class="bp-page-desc">你收藏的文章会显示在这里</p>
+</div>
+{% if articles %}
+{{ article_macros.article_list(articles) }}
+{% else %}
+<div class="bp-empty-state">
+    <i class="fa fa-heart-o"></i>
+    <p>还没有收藏文章</p>
+    <a class="bp-btn bp-btn-primary" href="{{ url_for('main.index') }}">去逛逛</a>
+</div>
+{% endif %}
+{% endblock %}

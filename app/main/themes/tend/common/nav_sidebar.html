@@ -1,33 +1,36 @@
-<aside class="bp-sidebar" id="bp-sidebar">
-    {% import "tend/macros/_brand_logo.html" as logo %}
-    <div class="bp-sidebar-brand">
-        {{ logo.brand_logo('sidebar', url_for('main.index')) }}
-    </div>
-    <nav class="bp-sidebar-nav">
-        <a class="bp-nav-item {{'active' if request.path == url_for('main.index') else ''}}" href="{{url_for('main.index')}}">
-            <i class="fa fa-home"></i><span>首页</span>
-        </a>
-        <a class="bp-nav-item {{'active' if request.path == url_for('main.subject') else ''}}" href="{{url_for('main.subject')}}">
-            <i class="fa fa-th-large"></i><span>专题</span>
-        </a>
-        <a class="bp-nav-item {{'active' if request.path == url_for('main.archives') else ''}}" href="{{url_for('main.archives')}}">
-            <i class="fa fa-archive"></i><span>归档</span>
-        </a>
-        <a class="bp-nav-item {{'active' if request.path == url_for('main.tags_page') else ''}}" href="{{url_for('main.tags_page')}}">
-            <i class="fa fa-tags"></i><span>标签云</span>
-        </a>
-        <a class="bp-nav-item {{'active' if '/tool' in request.path else ''}}" href="{{url_for('main.tool.index')}}">
-            <i class="fa fa-wrench"></i><span>在线工具</span>
-        </a>
-
-        {% set categories = get_categorys_by_parent() %}
-        {% if categories %}
-        <div class="bp-nav-section">文章分类</div>
-        {% for category in categories %}
-        <a class="bp-nav-item {{'active' if request.path == category.url else ''}}" href="{{category.url}}">
-            <i class="{{category.icon or 'fa fa-folder-o'}}"></i><span>{{category.name}}</span>
-        </a>
-        {% endfor %}
-        {% endif %}
-    </nav>
-</aside>
+<aside class="bp-sidebar" id="bp-sidebar">
+    {% import "tend/macros/_brand_logo.html" as logo %}
+    <div class="bp-sidebar-brand">
+        {{ logo.brand_logo('sidebar', url_for('main.index')) }}
+    </div>
+    <nav class="bp-sidebar-nav">
+        <a class="bp-nav-item {{'active' if request.path == url_for('main.index') else ''}}" href="{{url_for('main.index')}}">
+            <i class="fa fa-home"></i><span>首页</span>
+        </a>
+        <a class="bp-nav-item {{'active' if request.path == url_for('main.subject') else ''}}" href="{{url_for('main.subject')}}">
+            <i class="fa fa-th-large"></i><span>专题</span>
+        </a>
+        <a class="bp-nav-item {{'active' if request.path == url_for('main.archives') else ''}}" href="{{url_for('main.archives')}}">
+            <i class="fa fa-archive"></i><span>归档</span>
+        </a>
+        <a class="bp-nav-item {{'active' if request.path == url_for('main.tags_page') else ''}}" href="{{url_for('main.tags_page')}}">
+            <i class="fa fa-tags"></i><span>标签云</span>
+        </a>
+        <a class="bp-nav-item {{'active' if request.path == '/rss/' else ''}}" href="/rss/">
+            <i class="fa fa-rss"></i><span>RSS 订阅</span>
+        </a>
+        <a class="bp-nav-item {{'active' if '/tool' in request.path else ''}}" href="{{url_for('main.tool.index')}}">
+            <i class="fa fa-wrench"></i><span>在线工具</span>
+        </a>
+
+        {% set categories = get_categorys_by_parent() %}
+        {% if categories %}
+        <div class="bp-nav-section">文章分类</div>
+        {% for category in categories %}
+        <a class="bp-nav-item {{'active' if request.path == category.url else ''}}" href="{{category.url}}">
+            <i class="{{category.icon or 'fa fa-folder-o'}}"></i><span>{{category.name}}</span>
+        </a>
+        {% endfor %}
+        {% endif %}
+    </nav>
+</aside>

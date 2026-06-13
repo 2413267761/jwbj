@@ -1,0 +1,107 @@
+{% macro article_enhance_meta(article) %}
+<meta property="og:type" content="article" />
+<meta property="og:title" content="{{ article.title }}" />
+<meta property="og:description" content="{{ (article.ai_summary or article.summary or '')|truncate(150) }}" />
+<meta property="og:url" content="{{ request.url }}" />
+{% if article.thumbnail %}
+<meta property="og:image" content="{{ article.thumbnail_img() }}" />
+{% endif %}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ article.title }}" />
+<meta name="twitter:description" content="{{ (article.ai_summary or article.summary or '')|truncate(150) }}" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ article.title|tojson }},
+  "description": {{ (article.ai_summary or article.summary or '')|tojson }},
+  "datePublished": "{{ (article.publish_time or article.ctime).strftime('%Y-%m-%dT%H:%M:%S+08:00') }}",
+  "author": {"@type": "Person", "name": "{{ config.H3BLOG_TITLE }}"},
+  "publisher": {"@type": "Organization", "name": "{{ config.H3BLOG_TITLE }}"},
+  "mainEntityOfPage": {"@type": "WebPage", "@id": "{{ request.url }}"}
+}
+</script>
+{% endmacro %}
+
+{% macro article_reading_bar() %}
+<div class="bp-reading-progress" id="bp-reading-progress" aria-hidden="true"></div>
+{% endmacro %}
+
+{% macro article_toc(article) %}
+{% if article.toc %}
+<aside class="bp-article-toc" id="bp-article-toc">
+    <div class="bp-article-toc-title"><i class="fa fa-list-ul"></i> 目录</div>
+    <nav class="bp-article-toc-body">{{ article.toc|safe }}</nav>
+</aside>
+{% endif %}
+{% endmacro %}
+
+{% macro article_meta_extra(article, reading_minutes) %}
+<div class="bp-article-detail-meta">
+    <span>{{ (article.publish_time or article.ctime).strftime("%Y年%m月%d日 %H:%M") }}</span>
+    <span>&middot;</span>
+    <span><i class="fa fa-eye"></i> {{ article.vc }} 阅读</span>
+    <span>&middot;</span>
+    <span><i class="fa fa-clock-o"></i> 约 {{ reading_minutes }} 分钟</span>
+    {% if article.series_title %}
+    <span>&middot;</span>
+    <span class="bp-series-badge"><i class="fa fa-book"></i> {{ article.series_title }}{% if article.series_index %} · 第{{ article.series_index }}篇{% endif %}</span>
+    {% endif %}
+    <span class="bp-article-actions">
+        <button type="button" class="bp-btn-icon" id="bp-fav-btn" data-article-id="{{ article.id }}" title="收藏">
+            <i class="fa fa-heart-o"></i> <span id="bp-fav-count">{{ article.like_count or 0 }}</span>
+        </button>
+        <button type="button" class="bp-btn-icon" id="bp-dark-toggle" title="暗色模式">
+            <i class="fa fa-moon-o"></i>
+        </button>
+    </span>
+</div>
+{% endmacro %}
+
+{% macro article_download(article) %}
+{% if article.download_url %}
+<div class="bp-download-card">
+    <div class="bp-download-icon"><i class="fa fa-cloud-download"></i></div>
+    <div class="bp-download-info">
+        <strong>资源下载</strong>
+        {% if current_user.is_authenticated or not article.h_role %}
+        <p class="mb-1"><a href="{{ article.download_url }}" target="_blank" rel="noopener">{{ article.download_url|truncate(60) }}</a></p>
+        {% if article.download_pwd %}<p class="mb-0 bp-hint">提取码：<code>{{ article.download_pwd }}</code></p>{% endif %}
+        {% else %}
+        <p class="mb-0 bp-hint">登录或开通会员后可见下载链接</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro article_series(series_articles, current_id) %}
+{% if series_articles|length > 1 %}
+<div class="bp-series-nav">
+    <div class="bp-series-nav-title"><i class="fa fa-list-ol"></i> 系列文章</div>
+    <ol class="bp-series-list">
+        {% for s in series_articles %}
+        <li class="{{ 'active' if s.id == current_id else '' }}">
+            <a href="{{ url_for('main.article', name=s.name) }}">
+                {% if s.series_index %}{{ s.series_index }}. {% endif %}{{ s.title|truncate(40) }}
+            </a>
+        </li>
+        {% endfor %}
+    </ol>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro related_articles(related) %}
+{% if related %}
+<div class="bp-related-articles">
+    <h3><i class="fa fa-link"></i> 相关推荐</h3>
+    <ul>
+        {% for r in related %}
+        <li><a href="{{ url_for('main.article', name=r.name) }}">{{ r.title }}</a>
+            <span class="bp-hint">{{ r.vc }} 阅读</span></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+{% endmacro %}

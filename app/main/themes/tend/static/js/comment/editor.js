@@ -134,16 +134,22 @@ $(function() {
             },
             dataType: 'json',
             success: function(ret) {
-				console.log(ret)
 				if(ret.code === 1){
 					simplemde.value('')
 					sessionStorage.removeItem('rep_id');
 					sessionStorage.setItem('new_point', ret.id);
 					window.location.reload();
+				} else {
+					alert(ret.msg || '评论发表失败，请稍后再试');
 				}
             },
-            error: function(ret) {
-                alert(ret.msg);
+            error: function(xhr) {
+                var msg = '评论发表失败，请稍后再试';
+                try {
+                    var data = xhr.responseJSON;
+                    if (data && data.msg) msg = data.msg;
+                } catch (e) {}
+                alert(msg);
             }
         });
     });

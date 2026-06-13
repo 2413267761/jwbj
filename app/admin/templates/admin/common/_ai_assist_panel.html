@@ -9,6 +9,10 @@
         <button type="button" class="btn btn-success btn-sm btn-block" data-admin-ai="polish">润色正文</button>
         <button type="button" class="btn btn-warning btn-sm btn-block" data-admin-ai="title">标题建议</button>
         <button type="button" class="btn btn-default btn-sm btn-block" data-admin-ai="seo">SEO 建议</button>
+        <hr style="margin:10px 0;">
+        <input type="text" class="form-control input-sm" id="ai-draft-topic" placeholder="输入主题，一键生成草稿">
+        <button type="button" class="btn btn-danger btn-sm btn-block" data-admin-ai="draft" style="margin-top:8px;">AI 生成草稿</button>
+        <button type="button" class="btn btn-default btn-sm btn-block" id="btn-preview-link" style="margin-top:8px;">获取预览链接</button>
+        <button type="button" class="btn btn-default btn-sm btn-block" id="btn-versions" style="margin-top:4px;">版本历史</button>
     </div>
 </div>
-<script src="{{ url_for('admin.static', filename='js/ai-assist.js') }}"></script>

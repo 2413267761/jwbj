@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "alipay-sdk-python>=3.7.826",
+    "bleach>=6.2.0",
     "bs4>=0.0.2",
     "dotenv>=0.9.9",
     "flask>=3.1.2",
@@ -25,5 +26,6 @@ dependencies = [
     "pygments>=2.19.2",
     "pymysql>=1.1.2",
     "redis>=7.0.0",
+    "volcengine>=1.0.0",
     "wechatpayv3>=2.0.1",
 ]

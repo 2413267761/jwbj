@@ -19,8 +19,12 @@
             <h2 class="bp-article-title">
                 <a href="{{url_for('main.article', name=a.name)}}">{{a.title}}</a>
             </h2>
+            {% if a.ai_summary %}
+            <p class="bp-article-ai-summary"><i class="fa fa-magic"></i> {{ a.ai_summary|truncate(100) }}</p>
+            {% else %}
             <p class="bp-article-summary d-none d-sm-block">{{a.summary|truncate(120, killwords=True, leeway=0)}}</p>
             <p class="bp-article-summary d-block d-sm-none">{{a.summary|truncate(64, killwords=True, leeway=0)}}</p>
+            {% endif %}
             <div class="bp-article-footer">
                 <a href="{{url_for('main.category', c=a.category.name)}}"><i class="fa fa-folder-o"></i> {{a.category.title}}</a>
                 <span><i class="fa fa-eye"></i> {{a.vc}}</span>

@@ -111,11 +111,16 @@ def dashboard():
     menu_count = Menu.query.count()
     
     # CMS统计数据
-    article_count = Article.query.count()
+    article_count = Article.query.filter(Article.deleted == 0).count()
     category_count = Category.query.count()
     link_count = FriendlyLink.query.count()
     tag_count = Tag.query.count()
     vip_count = User.query.filter(User.user_type=='vip').count()
+    from app.model import Comment
+    comment_count = Comment.query.count()
+    pending_comments = Comment.query.filter(Comment.status == 0).count() if hasattr(Comment, 'status') else 0
+    total_views = db.session.query(func.coalesce(func.sum(Article.vc), 0)).filter(Article.deleted == 0).scalar()
+    hot_articles = Article.query.filter(Article.deleted == 0).order_by(Article.vc.desc()).limit(5).all()
     
     # 获取最近文章统计
     recent_articles = Article.query.order_by(Article.ctime.desc()).limit(5).all()
@@ -151,9 +156,13 @@ def dashboard():
                              'category_count': category_count,
                              'link_count': link_count,
                              'tag_count': tag_count,
-                             'vip_count': vip_count
+                             'vip_count': vip_count,
+                             'comment_count': comment_count,
+                             'pending_comments': pending_comments,
+                             'total_views': int(total_views or 0),
                          },
                          recent_articles=recent_articles,
+                         hot_articles=hot_articles,
                          category_stats=category_stats,
                          tag_stats=tag_stats,
                          system_info=system_info)

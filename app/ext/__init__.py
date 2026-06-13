@@ -8,6 +8,7 @@ from flask_wtf.csrf import CSRFProtect
 from flask_caching import Cache
 
 from app.util.auth import auth_decode
+from app.util.config_util import parse_bool
 
 class AppHelper(object):
     def init_app(self, app: Flask, db=None, directory=None, **kwargs):
@@ -15,19 +16,24 @@ class AppHelper(object):
         self.config_update()
     def config_update(self):
         with self.app.app_context():
-            from app.model import Setting
-            settings = Setting.query.all()
-            for o in settings:
-                if o.skey:
-                    if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
-                        v = True if o.svalue == '1' else False
-                        self.app.config[o.skey.upper()] = v
-                    else:
-                        self.app.config[o.skey.upper()] = o.svalue
-            from app.model import Theme
-            theme = Theme.query.filter(Theme.is_active == True).first()
-            if theme:
-                self.app.config['H3BLOG_TEMPLATE'] = theme.code
+            try:
+                from app.model import Setting
+                settings = Setting.query.all()
+                for o in settings:
+                    if o.skey:
+                        if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
+                            self.app.config[o.skey.upper()] = parse_bool(o.svalue)
+                        else:
+                            self.app.config[o.skey.upper()] = o.svalue
+            except Exception:
+                pass
+            try:
+                from app.model import Theme
+                theme = Theme.query.filter(Theme.is_active == True).first()
+                if theme:
+                    self.app.config['H3BLOG_TEMPLATE'] = theme.code
+            except Exception:
+                pass
 
 class DBConfig(object):
     def init_app(self, app, db=None):
@@ -37,8 +43,7 @@ class DBConfig(object):
                 for o in objs:
                     if o.skey:
                         if o.skey in ['h3blog_comment','h3blog_register_invitecode']:
-                            v = True if o.svalue == '1' else False
-                            app.config[o.skey.upper()] = v
+                            app.config[o.skey.upper()] = parse_bool(o.svalue)
                         else:
                             app.config[o.skey.upper()] = o.svalue
         except:

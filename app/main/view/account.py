@@ -194,3 +194,22 @@ def password_reset():
         user.password = password
         return redirect(url_for('main.login'))
     return render_template(build_template_path(tpl_profix + 'password_reset.html'))
+
+
+@account_bp.route('/favorites')
+@login_required
+def favorites():
+    from app.model.extras import ArticleFavorite
+    from app.model import Article
+    favs = ArticleFavorite.query.filter_by(user_id=current_user.id).order_by(
+        ArticleFavorite.id.desc()
+    ).all()
+    article_ids = [f.article_id for f in favs]
+    articles = []
+    if article_ids:
+        articles = Article.query.filter(
+            Article.id.in_(article_ids), Article.deleted == 0
+        ).all()
+        order = {aid: i for i, aid in enumerate(article_ids)}
+        articles.sort(key=lambda a: order.get(a.id, 999))
+    return render_template(build_template_path(tpl_profix + 'favorites.html'), articles=articles)

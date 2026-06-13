@@ -1,11 +1,6 @@
 from flask import render_template, request, jsonify,current_app
 from . import main
-from app.util import isAjax
-
-def build_template_path(tpl: str) -> str:
-    """ 获取模板路径 """
-    return '{}/{}'.format(current_app.config['H3BLOG_TEMPLATE'], tpl)
-
+from app.util import isAjax, build_template_path
 @main.errorhandler(403)
 def forbidden(e):
     if request.accept_mimetypes.accept_json and \

@@ -178,3 +178,29 @@ def register_commands(app):
         except Exception as e:
             pass
         print('创建表完毕')
+
+    @app.cli.command('sync-features')
+    def sync_features():
+        """同步扩展表与字段"""
+        from app.util.schema_sync import sync_feature_schema
+        sync_feature_schema()
+        click.echo('扩展 schema 已同步')
+
+    @app.cli.command('publish-scheduled')
+    def publish_scheduled():
+        """发布到达时间的定时文章"""
+        from app.util.publish_tasks import publish_scheduled_articles
+        n = publish_scheduled_articles()
+        click.echo(f'已发布 {n} 篇文章')
+
+    @app.cli.command('baidu-push')
+    @click.option('--limit', default=20, help='推送文章数量')
+    def baidu_push(limit):
+        """百度主动推送最新文章链接"""
+        from app.model import Article
+        from app.util.publish_tasks import push_article_urls
+        articles = Article.query.filter(
+            Article.state == 1, Article.deleted == 0
+        ).order_by(Article.publish_time.desc()).limit(limit).all()
+        result = push_article_urls(articles)
+        click.echo(result)

@@ -20,7 +20,7 @@
 {% endblock %}
 {% block css %}
 {{ super() }}
-<link href="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/detail.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/monokai.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/base_comment.css') }}" rel="stylesheet">
@@ -31,7 +31,7 @@
 {% block stop_headroom %}true{% endblock %}
 {% block js %}
 {{ super() }}
-<script src="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
 <script src="{{url_for('main.static',filename='js/comment/activate-power.js')}}"></script>
 <!-- <script src="{{url_for('main.static',filename='js/comment/editor.js')}}"></script> -->
 <script src="{{url_for('main.static',filename='js/code.js')}}"></script>

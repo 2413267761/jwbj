@@ -16,9 +16,14 @@
         <a class="bp-nav-item {{'active' if request.path == url_for('main.tags_page') else ''}}" href="{{url_for('main.tags_page')}}">
             <i class="fa fa-tags"></i><span>标签云</span>
         </a>
-        <a class="bp-nav-item {{'active' if request.path == '/rss/' else ''}}" href="/rss/">
+        <a class="bp-nav-item {{'active' if '/rss/' in request.path else ''}}" href="/rss/">
             <i class="fa fa-rss"></i><span>RSS 订阅</span>
         </a>
+        {% if config.VOLC_ARK_API_KEY %}
+        <a class="bp-nav-item {{'active' if '/ai-studio' in request.path else ''}}" href="/ai-studio/">
+            <i class="fa fa-magic"></i><span>AI 创作台</span>
+        </a>
+        {% endif %}
         <a class="bp-nav-item {{'active' if '/tool' in request.path else ''}}" href="{{url_for('main.tool.index')}}">
             <i class="fa fa-wrench"></i><span>在线工具</span>
         </a>

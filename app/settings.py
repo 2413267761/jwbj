@@ -84,7 +84,9 @@ class BaseConfig(object):
     VOLC_VISUAL_ACCESS_KEY = os.getenv('VOLC_VISUAL_ACCESS_KEY', os.getenv('VOLC_ACCESS_KEY', ''))
     VOLC_VISUAL_SECRET_KEY = os.getenv('VOLC_VISUAL_SECRET_KEY', os.getenv('VOLC_SECRET_KEY', os.getenv('VOLC_SECRETKEY', '')))
     VOLC_ARK_API_KEY = os.getenv('VOLC_ARK_API_KEY', '')
-    VOLC_ARK_IMAGE_MODEL = os.getenv('VOLC_ARK_IMAGE_MODEL', 'doubao-seedream-4-0-250828')
+    VOLC_ARK_IMAGE_MODEL = os.getenv('VOLC_ARK_IMAGE_MODEL', 'doubao-seedream-5-0-260128')
+    VOLC_ARK_VISION_MODEL = os.getenv('VOLC_ARK_VISION_MODEL', 'doubao-seed-2-0-lite-260428')
+    VOLC_ARK_VIDEO_MODEL = os.getenv('VOLC_ARK_VIDEO_MODEL', 'doubao-seedance-2-0-260128')
 
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024 # 支持最大100M上传
 

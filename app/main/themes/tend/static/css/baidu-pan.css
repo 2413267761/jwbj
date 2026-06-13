@@ -2660,3 +2660,34 @@ body.bp-dark .bp-article-toc, body.bp-dark pre { background: #152030 !important;
 .bp-rss-item-title:hover { color: var(--bp-primary); }
 .bp-rss-item-meta { margin-top: 6px; font-size: 13px; color: var(--bp-text-secondary); display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* === AI 创作台 === */
+.bp-ark-header h1 i { color: #6366f1; margin-right: 8px; }
+.bp-ark-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.bp-ark-tab {
+    border: 1px solid var(--bp-border); background: #fff; border-radius: 10px;
+    padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--bp-text);
+}
+.bp-ark-tab small { color: var(--bp-text-secondary); margin-left: 4px; }
+.bp-ark-tab.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; border-color: transparent;
+}
+.bp-ark-tab.active small { color: rgba(255,255,255,.85); }
+.bp-ark-pane { display: none; }
+.bp-ark-pane.active { display: block; }
+.bp-ark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 768px) { .bp-ark-grid { grid-template-columns: 1fr; } }
+.bp-ark-preview {
+    min-height: 180px; border: 2px dashed var(--bp-border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
+}
+.bp-ark-preview img { max-width: 100%; max-height: 220px; object-fit: contain; }
+.bp-ark-preview-empty { text-align: center; color: var(--bp-text-secondary); }
+.bp-ark-preview-empty i { font-size: 32px; display: block; margin-bottom: 8px; color: #a5b4fc; }
+.bp-ark-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bp-ark-result { min-height: 40px; font-size: 14px; line-height: 1.7; }
+.bp-ark-text code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+.bp-ark-error { color: #e74c3c; }
+.bp-ark-loading { color: var(--bp-text-secondary); }
+.bp-ark-gen-img { max-width: 100%; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+.bp-ark-video { width: 100%; max-height: 400px; border-radius: 10px; background: #000; }
+

@@ -1,0 +1,109 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}AI 创作台-{{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">AI 创作台</span>
+</div>
+
+<div class="bp-page-header bp-ark-header">
+    <div>
+        <h1><i class="fa fa-magic"></i> AI 创作台</h1>
+        <p class="bp-page-desc">火山方舟三合一：识图理解 · 文生图 · 视频生成</p>
+    </div>
+</div>
+
+{% if not ark_configured %}
+<div class="bp-card"><div class="bp-card-body">请在 .env 配置 <code>VOLC_ARK_API_KEY</code> 后使用本功能。</div></div>
+{% else %}
+
+<div class="bp-ark-tabs">
+    <button type="button" class="bp-ark-tab active" data-ark-tab="vision"><i class="fa fa-eye"></i> 识图问答 <small>Seed 2.0 Lite</small></button>
+    <button type="button" class="bp-ark-tab" data-ark-tab="image"><i class="fa fa-picture-o"></i> 文生图 <small>Seedream 5.0</small></button>
+    <button type="button" class="bp-ark-tab" data-ark-tab="video"><i class="fa fa-film"></i> 视频生成 <small>Seedance 2.0</small></button>
+</div>
+
+<!-- 识图 -->
+<div class="bp-ark-pane active" data-ark-pane="vision">
+    <div class="bp-ark-grid">
+        <div class="bp-card">
+            <div class="bp-card-body">
+                <label class="bp-form-label">上传图片</label>
+                <div class="bp-ark-preview" id="ark-vision-preview">
+                    <div class="bp-ark-preview-empty"><i class="fa fa-cloud-upload"></i><span>点击或拖拽上传</span></div>
+                    <img id="ark-vision-img" alt="" style="display:none;">
+                </div>
+                <input type="file" id="ark-vision-file" accept="image/*" hidden>
+                <div class="bp-ark-row mt-2">
+                    <input type="url" class="bp-form-control" id="ark-vision-url" placeholder="或粘贴图片链接">
+                    <button type="button" class="bp-btn bp-btn-default" id="ark-vision-load-url">加载</button>
+                </div>
+            </div>
+        </div>
+        <div class="bp-card">
+            <div class="bp-card-body">
+                <label class="bp-form-label">提问</label>
+                <textarea class="bp-form-control mb-2" id="ark-vision-q" rows="4">你看见了什么？</textarea>
+                <button type="button" class="bp-btn bp-btn-primary bp-ark-submit" data-ark-action="vision">开始识图</button>
+                <div class="bp-ark-result mt-3" id="ark-vision-result"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 文生图 -->
+<div class="bp-ark-pane" data-ark-pane="image">
+    <div class="bp-card">
+        <div class="bp-card-body">
+            <label class="bp-form-label">画面描述</label>
+            <textarea class="bp-form-control mb-2" id="ark-image-prompt" rows="5" placeholder="描述你想生成的图片，例如：简约蓝色科技博客封面，扁平插画，无文字"></textarea>
+            <div class="bp-ark-row mb-2">
+                <label class="bp-form-label mb-0 mr-2">尺寸</label>
+                <select class="bp-form-control" id="ark-image-size" style="max-width:140px;">
+                    <option value="2K" selected>2K</option>
+                    <option value="1K">1K</option>
+                </select>
+            </div>
+            <button type="button" class="bp-btn bp-btn-primary bp-ark-submit" data-ark-action="image">生成图片</button>
+            <div class="bp-ark-result mt-3" id="ark-image-result"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 视频 -->
+<div class="bp-ark-pane" data-ark-pane="video">
+    <div class="bp-card">
+        <div class="bp-card-body">
+            <label class="bp-form-label">视频脚本 / 描述</label>
+            <textarea class="bp-form-control mb-2" id="ark-video-prompt" rows="6" placeholder="描述镜头、节奏、旁白等。可参考官方多模态示例，添加参考图/音视频链接。"></textarea>
+            <details class="mb-2">
+                <summary class="bp-form-label" style="cursor:pointer;">高级：参考素材链接（可选）</summary>
+                <div class="mt-2">
+                    <input type="url" class="bp-form-control mb-2" id="ark-ref-img1" placeholder="参考图 1 URL">
+                    <input type="url" class="bp-form-control mb-2" id="ark-ref-img2" placeholder="参考图 2 URL">
+                    <input type="url" class="bp-form-control mb-2" id="ark-ref-video" placeholder="参考视频 URL">
+                    <input type="url" class="bp-form-control mb-2" id="ark-ref-audio" placeholder="参考音频 URL">
+                </div>
+            </details>
+            <div class="bp-ark-row mb-2">
+                <label class="bp-form-label mb-0 mr-2">比例</label>
+                <select class="bp-form-control" id="ark-video-ratio" style="max-width:120px;">
+                    <option value="16:9" selected>16:9</option>
+                    <option value="9:16">9:16</option>
+                    <option value="1:1">1:1</option>
+                </select>
+                <label class="bp-form-label mb-0 mx-2">时长(秒)</label>
+                <input type="number" class="bp-form-control" id="ark-video-duration" value="8" min="4" max="15" style="max-width:80px;">
+                <label class="ml-2"><input type="checkbox" id="ark-video-audio"> 生成音频</label>
+            </div>
+            <button type="button" class="bp-btn bp-btn-primary bp-ark-submit" data-ark-action="video">创建视频任务</button>
+            <div class="bp-ark-result mt-3" id="ark-video-result"></div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('main.static', filename='js/ark-studio.js') }}?v=20250614"></script>
+{% endif %}
+{% endblock %}

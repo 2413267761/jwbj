@@ -1,8 +1,8 @@
-{% extends 'tend/common/base.html' %}
+﻿{% extends 'tend/common/base.html' %}
 {% import "tend/macros/_patination.html" as page_macros %}
 {% import "tend/macros/_flash.html" as flash_macros %}
-{% block title %}{{ article.title }}-{{article.category.title}}-何三笔记{% endblock %}
-{% block keywords %} {{article.title}}-何三笔记 {% endblock %}
+{% block title %}{{ article.title }}-{{article.category.title}}-佳伟笔记{% endblock %}
+{% block keywords %} {{article.title}}-佳伟笔记 {% endblock %}
 {% block description %} {{article.summary|truncate(80,killwords=True,leeway=0) }} {% endblock %}
 {% block meta %}
 <meta property="og:type" content="article" />
@@ -25,13 +25,7 @@
 <link href="{{ url_for('main.static', filename='css/monokai.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/base_comment.css') }}" rel="stylesheet">
 <style>
-    footer {
-        display: none;
-    }
-
-    .subject-col-7 {
-        margin-bottom: 1.2rem;
-    }
+    .subject-col-7 { margin-bottom: 1.2rem; }
 </style>
 {% endblock %}
 {% block stop_headroom %}true{% endblock %}
@@ -62,11 +56,10 @@
     });
 </script>
 {% endblock %}
+{% block aside %}{% endblock %}
 {% block main %}
-
-<!--主要内容块-->
-
-<div class="container-fluid">
+<div class="bp-page" style="max-width:1400px;">
+    <div class="container-fluid" style="padding:0;">
     <div class="row justify-content-center">
         <div class="col-lg-2 d-none d-lg-block subject-col-2 subject-block">
             <div class="subject-list f-14 rounded-6">
@@ -159,7 +152,7 @@
                     </div>
                     <blockquote class="p-1 f-14 mt-3" style="border-left: 4px solid #dc3545;">
                         <p class="m-1"><strong>版权声明：</strong>如无特殊说明，文章均为<a
-                                href="{{url_for('main.index')}}">何三笔记</a>原创，转载请注明出处
+                                href="{{url_for('main.index')}}">佳伟笔记</a>原创，转载请注明出处
                         </p>
                         <p class="m-1"><strong>本文链接：</strong><a href="{{request.url}}">{{request.url}}</a></p>
                     </blockquote>

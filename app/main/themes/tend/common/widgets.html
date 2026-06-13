@@ -1,0 +1,62 @@
+{% if config.H3BLOG_DEEPSEEK_API_KEY %}
+{% include 'tend/common/ai_chat_widget.html' %}
+{% endif %}
+
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-fire"></i>热门标签</div>
+    <div class="bp-widget-body">
+        <div class="bp-tag-cloud">
+            {% for t in get_tags()[:20] %}
+            <a href="{{url_for('.tag', t=t.code)}}">{{t.name}}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-clock-o"></i>最新文章</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for a in get_articles(per_page=8) %}
+            <li>
+                <a href="{{url_for('main.article',name=a.name)}}" title="{{a.title}}">
+                    <span>{{a.title | truncate(22, killwords=True, leeway=0)}}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% set categories = get_categorys_by_parent() %}
+{% if categories %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-folder-open"></i>文章分类</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for c in categories %}
+            <li>
+                <a href="{{url_for('main.category',c=c.name)}}">
+                    <span>{{c.title}}</span>
+                    <span class="bp-count">{{c.articles_count()}}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% set links = get_friendlylinks() %}
+{% if links %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-link"></i>友情链接</div>
+    <div class="bp-widget-body">
+        <div class="bp-tag-cloud">
+            {% for f_link in links %}
+            <a href="{{f_link.link}}" title="{{f_link.name}}" target="_blank" rel="noopener">{{f_link.name}}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}

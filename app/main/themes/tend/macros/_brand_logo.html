@@ -1,0 +1,27 @@
+{# 佳伟笔记品牌 Logo
+   size: sidebar | md | lg | sm | admin
+   href: 链接地址，空则不包裹 a 标签
+#}
+{% macro brand_logo(size='md', href=none) %}
+{% set title = config.H3BLOG_TITLE %}
+{% set main_name = title[:-2] if title.endswith('笔记') else title %}
+{% set suffix = '笔记' if title.endswith('笔记') else '' %}
+{% set mark_char = main_name[0] if main_name else title[0] %}
+{% if href %}
+<a class="bp-brand bp-brand--{{size}}" href="{{href}}" title="{{title}}">
+{% else %}
+<div class="bp-brand bp-brand--{{size}}">
+{% endif %}
+    <span class="bp-brand-mark" aria-hidden="true">
+        <span class="bp-brand-mark-inner">{{mark_char}}</span>
+        <span class="bp-brand-mark-shine"></span>
+    </span>
+    <span class="bp-brand-wordmark">
+        <span class="bp-brand-name">{{main_name}}</span>{% if suffix %}<span class="bp-brand-suffix">{{suffix}}</span>{% endif %}
+    </span>
+{% if href %}
+</a>
+{% else %}
+</div>
+{% endif %}
+{% endmacro %}

@@ -1,87 +1,74 @@
 {% macro macro_comment(article,current_user) %}
-<!--评论开始-->
-<div class="card mt-2 rounded-0 border-0" id="comment-block">
-    <div class="card border-0 rounded-0 f-16" id="editor-block">
+<div class="bp-comments" id="comment-block">
+    <div class="bp-comments-header">
+        <i class="fa fa-comments-o"></i> 共 {{article.comment_num}} 条评论
+    </div>
+
+    <div id="editor-block">
         {% if current_user.is_authenticated %}
-        <div class="card-body p-2 p-md-3">
-            <textarea class="form-control rounded-0" id="comment-form" name="text" placeholder="评论请使用 markdown 语法"
-                rows="5" required></textarea>
-        </div>
-        <div class="card-footer border-0 bg-white py-0 px-2 px-md-3" id="editor-footer">
-            <button type="button" class="btn btn-info btn-sm float-right f-16" id="push-com"
-                data-csrf="" data-article-id="{{article.id}}"
-                data-ajax-url="{{url_for('main.comment_add')}}">提交评论</button>
+        <div class="bp-comment-editor">
+            <textarea id="comment-form" name="text" placeholder="写下你的评论，支持 Markdown 语法..." rows="4" required></textarea>
+            <div class="bp-comment-editor-footer">
+                <button type="button" class="bp-btn bp-btn-primary" id="push-com"
+                    data-csrf="" data-article-id="{{article.id}}"
+                    data-ajax-url="{{url_for('main.comment_add')}}">发表评论</button>
+            </div>
         </div>
         {% else %}
-        <div class="card-body text-center m-2 m-md-3 f-16" id="no-editor">
-            <div>您尚未登录，请
-                <a class="text-danger" href="{{url_for('main.login')}}">登录</a> 或
-                <a class="text-danger" href="{{url_for('main.regist')}}">注册</a> 后评论
-            </div>
+        <div class="bp-comment-login-hint" id="no-editor">
+            登录后即可参与讨论 —
+            <a href="{{url_for('main.login')}}">登录</a> 或
+            <a href="{{url_for('main.regist')}}">注册</a>
         </div>
         {% endif %}
     </div>
 
-    <div class="card-body p-2 p-md-3 f-17" id="comment-list">
-        <ul class="list-unstyled">
-            <div class="mb-3">
-                <strong>共&nbsp;{{article.comment_num}}&nbsp;条评论</strong>
-            </div>
-            {{ _comment_list(article.comments.filter_by(reply_id = 0)) }}
-
-        </ul>
+    <div class="bp-comment-list" id="comment-list">
+        {{ _comment_list(article.comments.filter_by(reply_id = 0)) }}
     </div>
 </div>
-<!--评论结束-->
 {% endmacro %}
 
 
 {% macro _comment_list(comments) %}
     {% for c in comments %}
-            <div class="comment-parent pt-2" id="com-{{c.id}}">
-                <li class="media">
-                 <img class="avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="{{c.user.username}}">
-                    <div class="media-body ml-2">
-                        <a class="float-right small mr-2 rep-btn" href="#editor-block" data-repid="{{c.id}}" data-repuser="{{c.user.username}}">回复</a>
-                        <p class="mt-0 mb-1">
-                            <strong title="该用户未认证或没有个人站点">{{c.user.username}}</strong>
-                        </p>
-                        <p class="small text-muted">{{c.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</p>
-                    </div>
-                </li>
-                <div class="comment-body">{{c.content|safe}}</div>
+    <div class="bp-comment-item" id="com-{{c.id}}">
+        <div class="bp-comment-head">
+            <img class="bp-comment-avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="{{c.user.username}}">
+            <div class="bp-comment-meta">
+                <div class="bp-comment-user">{{c.user.username}}</div>
+                <div class="bp-comment-time">{{c.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</div>
             </div>
-               {{ _children(c.replies) }}
-            {% endfor %}
+            <a class="bp-comment-reply-btn rep-btn" href="#editor-block" data-repid="{{c.id}}" data-repuser="{{c.user.username}}">回复</a>
+        </div>
+        <div class="bp-comment-body comment-body">{{c.content|safe}}</div>
+        {{ _children(c.replies) }}
+    </div>
+    {% endfor %}
 {% endmacro %}
 
 {% macro _children(comments) %}
-        {% if comments | length > 0 %}
-                <ul class="list-unstyled ml-4">
-                    {% for cc in comments %}
-                    <div class="comment-child pt-2" id="com-{{cc.id}}">
-                        <li class="media">
-                            <img class="avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="{{cc.user.username}}">
-        
-                            <div class="media-body ml-2">
-                                <a class="float-right small mr-2 rep-btn" href="#editor-block" data-repid="{{cc.id}}" data-repuser="{{cc.user.username}}">回复</a>
-                                <p class="mt-0 mb-1">
-                                    
-                                    
-                                    <strong>
-                                        {{cc.user.username}}
-                                    </strong>
-                                    
-                                    <i class="fa fa-share"></i>
-                                    {{cc.comment.user.username}}
-                                </p>
-                                <p class="small text-muted">{{cc.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</p>
-                            </div>
-                        </li>
-                        <div class="comment-body">{{cc.content|safe}}</div>
+    {% if comments | length > 0 %}
+    <div class="bp-comment-children">
+        {% for cc in comments %}
+        <div class="bp-comment-item" id="com-{{cc.id}}">
+            <div class="bp-comment-head">
+                <img class="bp-comment-avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="{{cc.user.username}}">
+                <div class="bp-comment-meta">
+                    <div class="bp-comment-user">
+                        {{cc.user.username}}
+                        <span style="color:var(--bp-text-muted);font-weight:400;font-size:12px;">
+                            <i class="fa fa-reply"></i> {{cc.comment.user.username}}
+                        </span>
                     </div>
-                    {{ _children(cc.replies) }}
-                    {% endfor %}
-                </ul>
-                {% endif %}
+                    <div class="bp-comment-time">{{cc.timestamp.strftime("%Y年%m月%d日 %H:%M")}}</div>
+                </div>
+                <a class="bp-comment-reply-btn rep-btn" href="#editor-block" data-repid="{{cc.id}}" data-repuser="{{cc.user.username}}">回复</a>
+            </div>
+            <div class="bp-comment-body comment-body">{{cc.content|safe}}</div>
+            {{ _children(cc.replies) }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 {% endmacro %}

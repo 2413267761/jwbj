@@ -1,0 +1,6 @@
+{% macro subject_cover(category) %}
+<div class="bp-subject-cover" style="background: {{ subject_cover_style(category) }};">
+    <span class="bp-subject-cover-icon">{{ subject_cover_badge(category) }}</span>
+    <span class="bp-subject-cover-label">{{ category.title }}</span>
+</div>
+{% endmacro %}

@@ -1,31 +1,53 @@
 {% extends 'tend/common/base.html' %}
-{% import "tend/macros/_patination.html" as page_macros %}
-{% import "tend/macros/_flash.html" as flash_macros %}
-{% block main %}
-<div class="container">
-    <div class="row subject-card-list">
-        {% for c in categorys %}
-        <div class="col-6 col-sm-4 col-lg-3 col-xl-2 px-lg-2 mb-3">
-            <div class="card subject-card">
-                <a href="{{url_for('.category', c=c.name)}}">
-                    <img src="{{c.img or '/static/img/thumbnail.jpg'}}" class="card-img-top" alt="{{c.title or ''}}" style="height: 150px;">
-                    <div class="card-body" style="height: 7.2rem;">
-                        <div class="subject-card-title text-center">
-                            <h5 class="card-title">{{c.title|title or ''}}</h5>
-                            <small class="subject-article-count">
-                                <span class="text-secondary">文章数量：{{c.articles_count()}} 篇</span>
-                            </small>
-                        </div>
-                        <p class="card-text subject-desc">
-                            {{c.remark or '' |truncate(24,killwords=True,leeway=0) }}
-                        </p>
-                    </div>
-                </a>
-            </div>
-        </div>
-        {% endfor %}
 
-    </div>
+{% import "tend/macros/_subject_cover.html" as cover %}
+
+{% block title %}专题-{{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}{% endblock %}
+
+{% block content %}
+
+<div class="bp-breadcrumb">
+
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+
+    <span class="bp-breadcrumb-sep">/</span>
+
+    <span class="bp-breadcrumb-current">专题</span>
+
+</div>
+
+<div class="bp-page-header">
+
+    <h1>专题合集</h1>
+
+    <p class="bp-page-desc">按主题分类浏览，系统学习相关知识</p>
+
+</div>
+
+<div class="bp-grid bp-grid-4">
+
+    {% for c in categorys %}
+
+    <a href="{{url_for('.category', c=c.name)}}" class="bp-grid-card bp-subject-card" style="text-decoration:none;">
+
+        {{ cover.subject_cover(c) }}
+
+        <div class="bp-grid-card-body">
+
+            <div class="bp-grid-card-meta"><i class="fa fa-file-text-o"></i> {{c.articles_count()}} 篇文章</div>
+
+            <h3 class="bp-grid-card-title">{{c.title}}</h3>
+
+            <p class="bp-grid-card-desc">{{ (c.remark or c.desp or '探索 ' ~ c.title ~ ' 相关优质内容')|truncate(50, killwords=True, leeway=0) }}</p>
+
+        </div>
+
+    </a>
+
+    {% endfor %}
+
 </div>
 
 {% endblock %}

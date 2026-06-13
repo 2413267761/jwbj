@@ -1,6 +1,16 @@
 //bootstrap4 tooltips
 $(function () {
-    $('[data-toggle="tooltip"]').tooltip()
+    $('[data-toggle="tooltip"]').tooltip();
+
+    // 移动端侧边栏
+    $('#bp-sidebar-toggle').on('click', function () {
+        $('#bp-sidebar').toggleClass('open');
+        $('#bp-overlay').toggleClass('show');
+    });
+    $('#bp-overlay').on('click', function () {
+        $('#bp-sidebar').removeClass('open');
+        $(this).removeClass('show');
+    });
 });
 //回到顶部和评论
 $(window).scroll(function () {

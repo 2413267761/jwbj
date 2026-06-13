@@ -1,4 +1,4 @@
-from datetime import datetime
+﻿from datetime import datetime
 import re
 from typing import Any, List
 from flask.app import Flask
@@ -8,6 +8,13 @@ from sqlalchemy.orm import query
 from app.model import DictData
 from app.model.cms import FriendlyLink
 from app.util.perms_cache import get_perms_cache
+from app.util.subject_cover import (
+    get_subject_cover_style,
+    get_subject_cover_badge,
+    get_subject_cover_index,
+    get_subject_cover_colors,
+    get_subject_cover_svg_url,
+)
 from app import util
 from app.model import Article,Category, Tag, Banner
 
@@ -119,7 +126,7 @@ def register_template_global(app: Flask):
     @app.template_global()
     def get_articles(
             categorys:str = None, #文章分类，分类标识逗号分割比如"python,flask,django"
-            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,何三笔记"
+            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,佳伟笔记"
             is_hot:bool = False, # 是否热门文章,根据浏览量进行获取
             hot_num:int = 0, # 热门文章值，比如 hot_num = 5 是获取文章浏览量大于等于5的数据
             orderby:str = '', # 排序 按照发布时间 asc=升序 desc= 降序
@@ -229,7 +236,35 @@ def register_template_global(app: Flask):
     @app.template_global()
     def get_friendlylinks() -> List[FriendlyLink]:
         """获取友情链接"""
-        return FriendlyLink.query.filter(FriendlyLink.state == True).all()
+        return FriendlyLink.query.filter(
+            FriendlyLink.state == 1,
+            FriendlyLink.deleted == 0,
+        ).order_by(FriendlyLink.id.desc()).all()
+
+    @app.template_global()
+    def subject_cover_colors(category):
+        """专题封面起止色"""
+        return get_subject_cover_colors(category)
+
+    @app.template_global()
+    def subject_cover_svg_url(category) -> str:
+        """专题封面 SVG 渐变"""
+        return get_subject_cover_svg_url(category)
+
+    @app.template_global()
+    def subject_cover_index(category) -> int:
+        """专题封面配色索引"""
+        return get_subject_cover_index(category)
+
+    @app.template_global()
+    def subject_cover_style(category) -> str:
+        """专题封面渐变背景（按编码自动分配）"""
+        return get_subject_cover_style(category)
+
+    @app.template_global()
+    def subject_cover_badge(category):
+        """专题封面标识文字或图标"""
+        return get_subject_cover_badge(category)
     
     @app.template_global()
     def admin_login_background() -> str:

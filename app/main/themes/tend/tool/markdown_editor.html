@@ -1,70 +1,47 @@
 {% extends 'tend/common/base.html' %}
-{% import "tend/macros/_patination.html" as page_macros %}
-{% import "tend/macros/_flash.html" as flash_macros %}
-{% block title %}
-Markdown在线编辑器
-{% endblock %}
+{% block title %}Markdown在线编辑器 - {{config.H3BLOG_TITLE}}{% endblock %}
 {% block css %}
 {{super()}}
 <link rel="stylesheet" href="{{url_for('main.static',filename='js/markdown-editor/css/editormd.min.css')}}"/>
 {% endblock %}
-{% block main %}
-<div class="container">
-    <!--面包导航-->
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb bg-white border-0 rounded-6 mb-2 py-2 f-15">
-            <li class="breadcrumb-item">
-                <i class="fa fa-home mr-1"></i><a href="/">首页</a>
-            </li>
-            <li class="breadcrumb-item">
-                <a href="{{url_for('main.tool.index')}}">工具</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">
-                Markdown编辑器
-            </li>
-        </ol>
-    </nav>
-    <!--end-->
-
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <a href="{{url_for('main.tool.index')}}">工具</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">Markdown 编辑器</span>
+</div>
+<div class="bp-page-header">
+    <h1>Markdown 在线编辑器</h1>
+    <p class="bp-page-desc">实时预览，支持语法高亮</p>
+</div>
+<div class="bp-tool-editor">
     <div id="test-editormd">
         <textarea style="display:none;">
-### Disabled options
+### 欢迎使用 Markdown 编辑器
 
-- TeX (Based on KaTeX);
-- Emoji;
-- Task lists;
-
-### Code
+支持实时预览、代码高亮等功能。
 
 ```python
-from yaml import safe_load
-
-with open(filename, 'r') as f:
-vars_string = f.read()
-base_vars = safe_load(vars_string)
+print("Hello, Markdown!")
 ```
-
-    </textarea>
+        </textarea>
     </div>
 </div>
-
-</div>
-
 {% endblock %}
-
 {% block js %}
 {{super()}}
 <script src="{{url_for('main.static',filename='js/markdown-editor/editormd.min.js')}}"></script>
-<script type="text/javascript">
-    let testEditor;
-
+<script>
     $(function () {
-        testEditor = editormd("test-editormd", {
-            width: "90%",
+        editormd("test-editormd", {
+            width: "100%",
             height: 720,
             syncScrolling: "single",
             path: "{{url_for('main.static',filename='js/markdown-editor/lib/')}}"
         });
     });
 </script>
-{% endblock%}
+{% endblock %}

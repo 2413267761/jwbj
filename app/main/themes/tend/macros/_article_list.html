@@ -1,0 +1,32 @@
+{% macro article_list(articles) %}
+<div class="bp-article-list">
+    {% for a in articles %}
+    <article class="bp-article-item">
+        <a class="bp-article-thumb" href="{{url_for('main.article', name=a.name)}}">
+            <img src="{{a.thumbnail_img()}}" alt="{{a.title}}">
+        </a>
+        <div class="bp-article-info">
+            <div class="bp-article-meta">
+                <span class="bp-author">
+                    <img src="{{url_for('main.static', filename='img/avatar.png')}}" alt="作者">
+                    <span>佳伟</span>
+                </span>
+                <span>{{a.publish_time|pretty_date}}</span>
+                {% for tag in a.tags.all() %}
+                <a class="bp-tag" href="{{url_for('main.tag', t=tag.code)}}">{{tag.name}}</a>
+                {% endfor %}
+            </div>
+            <h2 class="bp-article-title">
+                <a href="{{url_for('main.article', name=a.name)}}">{{a.title}}</a>
+            </h2>
+            <p class="bp-article-summary d-none d-sm-block">{{a.summary|truncate(120, killwords=True, leeway=0)}}</p>
+            <p class="bp-article-summary d-block d-sm-none">{{a.summary|truncate(64, killwords=True, leeway=0)}}</p>
+            <div class="bp-article-footer">
+                <a href="{{url_for('main.category', c=a.category.name)}}"><i class="fa fa-folder-o"></i> {{a.category.title}}</a>
+                <span><i class="fa fa-eye"></i> {{a.vc}}</span>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endmacro %}

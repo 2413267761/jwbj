@@ -2,10 +2,27 @@ from flask import make_response
 from flask.globals import session
 from app.admin import admin
 from io import BytesIO
+import os
 import random
 import string
 from PIL import Image, ImageFont, ImageDraw, ImageFilter
 from app.ext import cache
+
+basedir = os.path.abspath(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))))
+
+
+def _get_captcha_font(size=40):
+    candidates = [
+        os.path.join(basedir, 'app', 'static', 'Arial.ttf'),
+        r'C:\Windows\Fonts\arial.ttf',
+        r'C:\Windows\Fonts\Arial.ttf',
+        '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+        '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
 
 #验证码
 @admin.route('/captcha')
@@ -27,11 +44,11 @@ class imageCode():
 
     def drawLines(self, draw, num, width, height):
         '''划线'''
-        for num in range(num):
-            x1 = random.randint(0, width / 2)
-            y1 = random.randint(0, height / 2)
+        for _ in range(num):
+            x1 = random.randint(0, width // 2)
+            y1 = random.randint(0, height // 2)
             x2 = random.randint(0, width)
-            y2 = random.randint(height / 2, height)
+            y2 = random.randint(height // 2, height)
             draw.line(((x1, y1), (x2, y2)), fill='black', width=1)
 
     def getVerifyCode(self):
@@ -41,8 +58,7 @@ class imageCode():
         width, height = 120, 50
         # 新图片对象
         im = Image.new('RGB', (width, height), 'white')
-        # 字体
-        font = ImageFont.truetype('app/static/Arial.ttf', 40)
+        font = _get_captcha_font(40)
         # draw对象
         draw = ImageDraw.Draw(im)
         # 绘制字符串
@@ -61,7 +77,7 @@ class imageCode():
         buf_str = buf.getvalue()
         # 把buf_str作为response返回前端，并设置首部字段
         response = make_response(buf_str)
-        response.headers['Content-Type'] = 'image/gif'
+        response.headers['Content-Type'] = 'image/jpeg'
         # 将验证码字符串储存在session中
         # session['captcha'] = code.upper()
         cache.set('captcha',code.upper(), timeout=60*2)

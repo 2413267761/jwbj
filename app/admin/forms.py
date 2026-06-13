@@ -1,4 +1,4 @@
-from flask import url_for
+﻿from flask import url_for
 from flask_wtf import FlaskForm
 from wtforms import StringField, PasswordField,IntegerField,HiddenField, BooleanField, SubmitField, SelectField, TextAreaField, DateTimeField
 from wtforms.validators import DataRequired, Length, Email, Regexp, EqualTo
@@ -164,7 +164,7 @@ class BaidutongjiForm(FlaskForm):
 
 class SettingForm(FlaskForm):
     h3blog_domain = StringField('网站域名', default='www.h3blog.com', validators=[DataRequired()])
-    h3blog_title = StringField('网站名称', default='何三笔记', validators=[DataRequired()])
+    h3blog_title = StringField('网站名称', default='佳伟笔记', validators=[DataRequired()])
     h3blog_keywords = StringField('关键字', default='python blog')
     h3blog_description = TextAreaField('网站描述')
     

@@ -3,6 +3,7 @@ import json
 from flask import render_template, current_app, redirect,g, request,abort
 from flask.helpers import url_for
 from flask_login import current_user, login_required
+from jinja2 import TemplateNotFound
 from app.ext import sitemap
 from app.model.common import PayLog, User
 from app.model import VipPrice
@@ -60,8 +61,11 @@ def article(name):
         article.vc = article.vc + 1
     db.session.commit()
     category = article.category
-    tpl_name = category.tpl_page
-    return render_template(build_template_path(tpl_name), article=article)
+    tpl_name = category.tpl_page or 'article.html'
+    try:
+        return render_template(build_template_path(tpl_name), article=article)
+    except TemplateNotFound:
+        return render_template(build_template_path('article.html'), article=article)
 
 
 
@@ -88,8 +92,32 @@ def tag(t):
 
 @main_bp.route('/subject', methods=['GET'])
 def subject():
-    categorys = Category.query.filter(Category.deleted == 0, Category.visible == 1, Category.parent_id == None).order_by(Category.order_num.asc())
-    return render_template(build_template_path('subject.html'), categorys = categorys)
+    categorys = Category.query.filter(
+        Category.deleted == 0, Category.visible == 1, Category.parent_id == None
+    ).order_by(Category.order_num.asc()).all()
+    return render_template(
+        build_template_path('subject.html'),
+        categorys=categorys,
+    )
+
+@main_bp.route('/archives/')
+def archives():
+    articles = Article.query.filter(Article.state == 1, Article.deleted == 0).order_by(Article.publish_time.desc()).all()
+    groups = {}
+    for a in articles:
+        key = a.publish_time.strftime('%Y年%m月')
+        groups.setdefault(key, []).append(a)
+    class TimeGroup:
+        def __init__(self, name, articles):
+            self.name = name
+            self.articles = articles
+    time_tag = [TimeGroup(k, v) for k, v in groups.items()]
+    return render_template(build_template_path('archives.html'), time_tag=time_tag)
+
+@main_bp.route('/tags/')
+def tags_page():
+    tags = Tag.query.filter(Tag.deleted == 0).all()
+    return render_template(build_template_path('tags.html'), tags=tags)
 
 @sitemap.register_generator
 def site_map():

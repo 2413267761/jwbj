@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text,DECIMAL
+﻿from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text,DECIMAL
 from sqlalchemy.orm import backref, relationship
 from sqlalchemy import func, text
 from flask_login import UserMixin, AnonymousUserMixin
@@ -93,7 +93,7 @@ class Category(BaseModel):
         return ids
 
     def articles(self,
-            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,何三笔记"
+            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,佳伟笔记"
             is_hot:bool = False, # 是否热门文章,根据浏览量进行获取
             hot_num:int = 0, # 热门文章值，比如 hot_num = 5 是获取文章浏览量大于等于5的数据
             has_children_category = False, # 是否包含子栏目文章数据
@@ -130,7 +130,7 @@ class Category(BaseModel):
             return query.all()
         
     def articles_count(self,
-            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,何三笔记"
+            tags:str = None, # 文章标签，文章标签逗号分割比如"python,安全,佳伟笔记"
             is_hot:bool = False, # 是否热门文章,根据浏览量进行获取
             hot_num:int = 0, # 热门文章值，比如 hot_num = 5 是获取文章浏览量大于等于5的数据
         ):
@@ -273,14 +273,14 @@ class Article(BaseModel):
     def previous(self):
         """用于分页显示的上一页"""
         a = self.query.filter(Article.state==1, Article.deleted==0,Article.id < self.id). \
-            order_by(Article.timestamp.desc()).first()
+            order_by(Article.publish_time.desc()).first()
         return a
 
     @property
     def next(self):
         """用于分页显示的下一页"""
         a = self.query.filter(Article.state==1,Article.deleted==0,Article.id > self.id). \
-            order_by(Article.timestamp.asc()).first()
+            order_by(Article.publish_time.asc()).first()
         return a
 
     @property

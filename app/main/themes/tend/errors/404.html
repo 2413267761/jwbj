@@ -1,16 +1,12 @@
 {% extends 'tend/common/base.html' %}
+{% block body_class %}bp-no-sidebar{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block aside %}{% endblock %}
 {% block main %}
-<div class="container">
-    <div class="row errorpage">
-        <div class="col align-self-center error-img text-center">
-            <div class="errorimg">
-                <img class="img-fluid" src="{{url_for('main.static',filename='img/404.png')}}">
-            </div>
-            <div class="errormsg">
-                <h3>哇哦！你好像访问到了异次元世界...</h3>
-                <a href="javascript:history.go(-1);">返回地球</a>
-            </div>
-        </div>
-    </div>
+<div class="bp-error-page">
+    <img src="{{url_for('main.static',filename='img/404.png')}}" alt="404" style="max-width:320px;">
+    <h2>页面走丢了...</h2>
+    <p style="color:var(--bp-text-secondary);">你访问的页面不存在或已被移除</p>
+    <a class="bp-btn bp-btn-primary" href="{{url_for('main.index')}}">返回首页</a>
 </div>
 {% endblock %}

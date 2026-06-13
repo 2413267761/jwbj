@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 import os
 import sys
 import hashlib
@@ -41,10 +41,10 @@ class BaseConfig(object):
     MAIL_DEFAULT_SENDER = ('H3BLOG Admin', MAIL_USERNAME)
 
     H3BLOG_AUTHORIZATION_HEADER = 'Authorization' # app认证头部标识
-    H3BLOG_TITLE = os.getenv('H3BLOG_TITLE','何三笔记')
+    H3BLOG_TITLE = os.getenv('H3BLOG_TITLE','佳伟笔记')
     H3BLOG_DOMAIN = os.getenv('H3BLOG_DOMAIN','www.h3blog.com')
-    H3BLOG_KEYWORDS = os.getenv('H3BLOG_KEYWORDS','何三笔记')
-    H3BLOG_DESCRIPTION = os.getenv('H3BLOG_DESCRIPTION','何三笔记')
+    H3BLOG_KEYWORDS = os.getenv('H3BLOG_KEYWORDS','佳伟笔记')
+    H3BLOG_DESCRIPTION = os.getenv('H3BLOG_DESCRIPTION','佳伟笔记')
     H3BLOG_EMAIL = os.getenv('H3BLOG_EMAIL','')
     H3BLOG_POST_PER_PAGE = 10
     H3BLOG_MANAGE_POST_PER_PAGE = 15
@@ -67,6 +67,9 @@ class BaseConfig(object):
     H3BLOG_ICP = os.getenv('H3BLOG_ICP', '') # ICP备案号
 
     H3BLOG_CMS_API_KEY = os.getenv('H3BLOG_CMS_API_KEY','') # 调用CMS接口的key 支持上传文章到草稿
+
+    H3BLOG_DEEPSEEK_API_KEY = os.getenv('H3BLOG_DEEPSEEK_API_KEY', '')
+    H3BLOG_DEEPSEEK_MODEL = os.getenv('H3BLOG_DEEPSEEK_MODEL', 'deepseek-chat')
 
     MAX_CONTENT_LENGTH = 100 * 1024 * 1024 # 支持最大100M上传
 

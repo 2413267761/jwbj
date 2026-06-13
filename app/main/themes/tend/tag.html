@@ -1,68 +1,16 @@
-{% extends 'tend/common/base.html' %}
+﻿{% extends 'tend/common/base.html' %}
 {% import "tend/macros/_patination.html" as page_macros %}
-{% block title %}{{tag.name}}-{{ super() }}{% endblock %}
-{% block keywords %} {{tag.name}}-何三笔记 {% endblock %}
-{% block description %} {% endblock %}
+{% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+{% import "tend/macros/_article_list.html" as article_macros %}
+{% block title %}{{tag.name}}-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block content %}
-
-<div class="description bg-white px-3 pt-3 pb-1">
-    <p class="float-right mb-0">共<span class="mx-2 text-info">{{tag.articles.count()}}</span>篇</p>
-    <h1 class="f-17"><strong>文章标签：{{tag.name}}</strong></h1>
-    <p class="f-16"></p>
-    
-</div>
-
-<!--文章列表-->
-<div class="summary-list">
-    {% for a in articles.items %}
-
-    <div class="article-block">
-        <div class="media mb-1 mb-sm-2 p-2 p-lg-3">
-            <div class="align-self-center rounded-6 mr-2 mr-lg-3 w-25 modal-open">
-                <a href="{{url_for('main.article',name=a.name)}}">
-                    <img class="w-100 article-img" src="{{a.thumbnail_img()}}" alt="{{a.title}}"
-                        style="width: 250px; height: 150px;">
-                </a>
-            </div>
-            <div class="media-body">
-                <div class="meta-container mb-2 f-12">
-                    <img class="avatar" src="{{url_for('.static',filename='img/avatar.png')}}" alt="何三">
-                    <span>何三</span>
-                    <span class="media-date">{{a.publish_time|pretty_date}}</span>
-                    <span class="media-tag-list">
-                        {% for tag in a.tags.all() %}
-                        <a class="media-tag" href="{{url_for('.tag',t=tag.code)}}">{{tag.name}}</a>
-                        {% if not loop.last %}
-                        <span class="media-tag-i">•</span>
-                        {% endif %}
-                        {% endfor %}
-                    </span>
-                </div>
-                <h2 class="mt-0 font-weight-bold text-info f-17">
-                    <a href="{{url_for('main.article',name=a.name)}}">{{a.title}}</a>
-                </h2>
-                <p class="d-none d-sm-block mb-2 f-15">
-                    {{a.summary|truncate(120,killwords=True,leeway=0) }}
-                </p>
-                <p class="d-block d-sm-none mb-2 f-15">
-                    {{a.summary|truncate(64,killwords=True,leeway=0) }}
-                </p>
-                <div class="meta-container mb-0 f-12">
-                    <a class="cate" href="{{url_for('.category', c=a.category.name)}}" title="查看当前分类下更多文章">
-                        <i class="fa fa-book mr-1"></i>{{a.category.title}}</a>
-                    <span><i class="fa fa-eye ml-2 mr-1"></i>{{a.vc}}</span>
-                    <!-- <a href="/subject/article/TailScale/#comment-block" title="查看文章评论">
-                        <i class="fa fa-comments ml-2 mr-1"></i>0</a> -->
-                </div>
-            </div>
-        </div>
+{{ crumb_macros.breadcrumb([{'label': '标签'}, {'label': tag.name}]) }}
+<div class="bp-card mb-3">
+    <div class="bp-card-body" style="display:flex;align-items:center;justify-content:space-between;">
+        <h1 style="font-size:18px;margin:0;"><i class="fa fa-tag" style="color:var(--bp-primary);"></i> {{tag.name}}</h1>
+        <span style="color:var(--bp-text-muted);font-size:13px;">共 <strong style="color:var(--bp-primary);">{{tag.articles.count()}}</strong> 篇文章</span>
     </div>
-    {% endfor %}
-
 </div>
-<!--文章列表结束-->
-<div>
-    {{ page_macros.pagination_widget(articles, '.tag',t=tag.code) }}
-</div>
-
+{{ article_macros.article_list(articles.items) }}
+{{ page_macros.pagination_widget(articles, '.tag', t=tag.code) }}
 {% endblock %}

@@ -1,0 +1,30 @@
+{% import "tend/macros/_brand_logo.html" as logo %}
+<div class="bp-widget bp-ai-chat" id="bp-ai-chat">
+    <div class="bp-ai-chat-header">
+        <div class="bp-ai-chat-brand">
+            {{ logo.brand_logo('sm') }}
+        </div>
+        <div class="bp-ai-chat-title-wrap">
+            <div class="bp-ai-chat-title"><i class="fa fa-magic"></i> 智能问答</div>
+            <div class="bp-ai-chat-sub">Powered by DeepSeek</div>
+        </div>
+    </div>
+    <div class="bp-ai-chat-messages" id="bp-ai-messages">
+        <div class="bp-ai-msg bp-ai-msg-assistant">
+            <div class="bp-ai-msg-avatar bp-ai-msg-avatar-bot"><i class="fa fa-android"></i></div>
+            <div class="bp-ai-msg-bubble">
+                你好！我是<strong>佳伟笔记</strong> AI 助手，有什么可以帮你的吗？
+            </div>
+        </div>
+    </div>
+    <div class="bp-ai-chat-input-wrap">
+        <textarea id="bp-ai-input" class="bp-ai-chat-input" rows="2" placeholder="输入你的问题..." maxlength="500"></textarea>
+        <button type="button" id="bp-ai-send" class="bp-ai-chat-send" title="发送">
+            <i class="fa fa-paper-plane"></i>
+        </button>
+    </div>
+</div>
+<script>
+    window.BP_AI_CHAT_URL = "{{ url_for('main.ai_chat') }}";
+</script>
+<script src="{{ url_for('main.static', filename='js/ai-chat.js') }}"></script>

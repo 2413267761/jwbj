@@ -1,4 +1,4 @@
-import io
+﻿import io
 from flask import render_template, request, jsonify, Blueprint,current_app, make_response, send_file
 from flask_login.utils import login_required, current_user
 
@@ -165,7 +165,7 @@ def draw_preview():
     width = request.args.get('width',type=int,default = 800)
     height = request.args.get('height',type=int, default= 400)
     background_color = request.args.get('background_color', '#424155')
-    title = request.args.get('title','何三笔记')
+    title = request.args.get('title','佳伟笔记')
     title_color = request.args.get('title_color','#ff0000')
     print(title_color)
     title_size = request.args.get('title_size',type=int, default= 60)

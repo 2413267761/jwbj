@@ -1,4 +1,4 @@
-import smtplib
+﻿import smtplib
 from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -26,7 +26,7 @@ def send_yzm(receiver:str,yzm:str,smtp_server=None, smtp_user=None, smtp_pwd_aut
     
     mail_msg = """
     <p></p>
-    <p>该邮件由<a href='https://www.h3blog.com'>何三笔记</a>发送，如下为网站验证码,请尽快验证，以免失效！</p>
+    <p>该邮件由<a href='https://www.h3blog.com'>佳伟笔记</a>发送，如下为网站验证码,请尽快验证，以免失效！</p>
     <p>验证码：<b>{}</b></p>
     <p></p>
     """.format(yzm)

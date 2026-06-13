@@ -1,26 +1,18 @@
-{% extends 'tend/common/base.html' %}
-{% import "tend/macros/_patination.html" as page_macros %}
-{% block title %}标签云-何三笔记{% endblock %}
-{% block description %}标签云-何三笔记{% endblock %}
-{% block keywords %}python标签云,python爬虫标签云,flask标签云{% endblock %}
+﻿{% extends 'tend/common/base.html' %}
+{% block title %}标签云-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block content %}
-<!--面包导航-->
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb bg-white border-0 rounded-0 mb-2 py-2 f-15">
-        <li class="breadcrumb-item">
-            <i class="fa fa-home mr-1"></i><a href="/">首页</a>
-        </li>
-        <li class="breadcrumb-item">
-            标签云
-        </li>
-    </ol>
-</nav>
-<!--end-->
-
-<div class="tag-cloud">
-    {% for t in tags %}
-    <a href="/tag/{{t.code}}/" class="tags f-16" id="tag-{{t.id}}" title="{{t.name}}">{{t.name}}</a>
-    {% endfor %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">标签云</span>
 </div>
-
+<div class="bp-card">
+    <div class="bp-card-body">
+        <div class="bp-tag-cloud" style="gap:12px;">
+            {% for t in get_tags() %}
+            <a href="{{url_for('main.tag', t=t.code)}}" style="padding:8px 16px;font-size:14px;">{{t.name}}</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
 {% endblock %}

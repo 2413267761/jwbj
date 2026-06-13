@@ -3,27 +3,31 @@
 {% import "tend/macros/_flash.html" as flash_macros %}
 {% block css %}
 {{ super() }}
-<link href="{{ url_for('main.static', filename='css/admin.css')}}" rel="stylesheet">
-<style>
-    footer {
-        display: none;
-    }
-</style>
 {% endblock %}
+{% block aside %}{% endblock %}
 {% block main %}
-
-<div class="layout-boxed">
-    <div class="wrapper">
-        <div class="container-fluid">
-            <div class="row">
-                {% include 'tend/account/common/sidebar.html' %}
-                <main role="main" class="col-lg-10 ml-sm-auto px-4 bg-light">
-                    {% block contents %}{% endblock %}
-                </main><!--/main-->
-            </div><!--/row-->
-        </div><!--/.container-->
+<div class="bp-page bp-account-layout" style="max-width:1100px;">
+    <div style="width:200px;flex-shrink:0;">
+        <div class="bp-widget">
+            <div class="bp-widget-header"><i class="fa fa-user"></i> 个人中心</div>
+            <div class="bp-widget-body" style="padding:8px;">
+                <nav class="bp-account-nav">
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.index' else ''}}" href="{{url_for('main.account.index')}}"><i class="fa fa-dashboard"></i><span>概览</span></a>
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.user_info' else ''}}" href="{{url_for('main.account.user_info')}}"><i class="fa fa-edit"></i><span>修改资料</span></a>
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.repassword' else ''}}" href="{{url_for('main.account.repassword')}}"><i class="fa fa-lock"></i><span>修改密码</span></a>
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.email_verify' else ''}}" href="{{url_for('main.account.email_verify')}}"><i class="fa fa-envelope"></i><span>修改邮箱</span></a>
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.vip_pay' else ''}}" href="{{url_for('main.account.vip_pay')}}"><i class="fa fa-diamond"></i><span>VIP 会员</span></a>
+                    <a class="bp-nav-item {{'active' if request.endpoint == 'main.account.pay_logs' else ''}}" href="{{url_for('main.account.pay_logs')}}"><i class="fa fa-list"></i><span>付费记录</span></a>
+                    {% if request.endpoint and 'auth_cards' in request.endpoint %}
+                    <a class="bp-nav-item active" href="{{url_for('main.account.auth_cards')}}"><i class="fa fa-key"></i><span>我的卡密</span></a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+    <div class="bp-content-primary">
+        {{flash_macros.flash_msg()}}
+        {% block contents %}{% endblock %}
     </div>
 </div>
-
-
 {% endblock %}

@@ -1,18 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh">
 <head>
     <meta charset="UTF-8">
-    <title></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无权限 - {{config.H3BLOG_TITLE}}</title>
+    <link href="{{url_for('admin.static',filename='css/bootstrap.min.css')}}" rel="stylesheet"/>
+    <link href="{{url_for('admin.static',filename='css/font-awesome.min.css')}}" rel="stylesheet"/>
+    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}" rel="stylesheet"/>
 </head>
-<body>
-    <div class="container">
-        <div class="row errorpage">
-            <div class="col align-self-center error-img text-center">
-                <div class="errormsg">
-                    <h3>无权限查看该网页内容</h3>
-                </div>
-            </div>
+<body class="signin bp-admin-login">
+    <div class="signinpanel" style="text-align:center;">
+        <div class="bp-login-logo">
+            <div class="logo-icon" style="background:#ff6b6b;">403</div>
+            <h1>无权限访问</h1>
         </div>
+        <p style="color:var(--bp-text-secondary);margin-bottom:24px;">您没有权限查看该页面内容</p>
+        <a href="{{url_for('admin.index')}}" class="btn btn-success" style="background:var(--bp-primary);border-color:var(--bp-primary);border-radius:8px;padding:10px 32px;">返回首页</a>
     </div>
 </body>
 </html>

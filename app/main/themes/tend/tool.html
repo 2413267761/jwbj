@@ -1,48 +1,33 @@
-{% extends 'tend/common/base.html' %}
-{% import "tend/macros/_patination.html" as page_macros %}
-{% block title %}在线工具-何三笔记{% endblock %}
-{% block description %}在线工具-何三笔记{% endblock %}
-{% block keywords %}在线工具-何三笔记{% endblock %}
+﻿{% extends 'tend/common/base.html' %}
+{% block title %}在线工具-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block content %}
-<!--面包导航-->
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb bg-white border-0 rounded-0 mb-2 py-2 f-15">
-        <li class="breadcrumb-item">
-            <i class="fa fa-home mr-1"></i><a href="/">首页</a>
-        </li>
-        <li class="breadcrumb-item">
-            在线工具
-        </li>
-    </ol>
-</nav>
-<!--end-->
-
-<div class="card border-0 rounded-0 mb-3" style="background: #f4f4f4;">
-    {% if tools |length > 0 %}
-    <div class="card-columns">
-        {% for t in tools %}
-        <div class="card h-100">
-            <img src="{{t.img}}" class="card-img-top" alt="{{t.title}}">
-            <div class="card-body">
-                <h5 class="card-title">{{t.title}}</h5>
-                <p class="card-text">{{t.desp}}</p>
-                <button class="btn btn-outline-primary btn-sm btn-block" onclick="openUrl('{{t.url}}')">打开</button>
-            </div>
-        </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <h1>开发中，敬请期待!!!</h1>
-    {% endif %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">在线工具</span>
 </div>
-
+<div class="bp-page-header">
+    <h1>在线工具</h1>
+    <p class="bp-page-desc">实用小工具，即开即用</p>
+</div>
+{% if tools | length > 0 %}
+<div class="bp-grid bp-grid-3">
+    {% for t in tools %}
+    <div class="bp-grid-card">
+        <img class="bp-grid-card-img" src="{{t.img}}" alt="{{t.title}}">
+        <div class="bp-grid-card-body">
+            <h3 class="bp-grid-card-title">{{t.title}}</h3>
+            <p class="bp-grid-card-desc">{{t.desp}}</p>
+            <button class="bp-btn bp-btn-primary" onclick="openUrl('{{t.url}}')">打开工具</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bp-empty">
+    <i class="fa fa-wrench"></i>
+    <p>更多工具正在开发中，敬请期待</p>
+</div>
+{% endif %}
 {% endblock %}
-
-{% block js%}
-{{super()}}
-<script>
-    function openUrl(url){
-        window.location.href=url;
-    }
-</script>
-{% endblock %}
+{% block js %}{{super()}}<script>function openUrl(url){window.location.href=url;}</script>{% endblock %}

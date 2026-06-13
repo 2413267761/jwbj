@@ -8,10 +8,37 @@
 <div class="bp-card mb-3">
     <div class="bp-card-body">
         <span style="color:var(--bp-text-secondary);font-size:14px;">
-            搜索 <strong style="color:var(--bp-primary);">"{{request.values.get('q','')}}"</strong> 共找到 {{pagelist.total}} 篇相关文章
+            搜索 <strong style="color:var(--bp-primary);">"{{ kw or request.values.get('q','') }}"</strong> 共找到 {{pagelist.total}} 篇相关文章
         </span>
     </div>
 </div>
+{% if config.H3BLOG_DEEPSEEK_API_KEY and ai_search_tip %}
+<div class="bp-ai-panel mb-3">
+    <div class="bp-ai-panel-header">
+        <div>
+            <div class="bp-ai-panel-title"><i class="fa fa-magic"></i> AI 阅读建议</div>
+            <div class="bp-ai-panel-sub">基于站内文章智能推荐</div>
+        </div>
+        <span class="bp-ai-panel-badge">DeepSeek</span>
+    </div>
+    <div class="bp-ai-panel-result">
+        <div class="bp-ai-panel-text">{{ ai_search_tip }}</div>
+    </div>
+</div>
+{% endif %}
+{% if config.H3BLOG_DEEPSEEK_API_KEY and pagelist.total > 0 %}
+<div data-ai-bind='{"url":"{{ url_for('main.ai_search') }}","payload":{"q":"{{ kw or request.values.get('q','') }}"}}' class="mb-3">
+<div class="bp-ai-panel" data-ai-panel>
+    <div class="bp-ai-panel-header">
+        <div class="bp-ai-panel-title"><i class="fa fa-search"></i> 深度解读搜索结果</div>
+    </div>
+    <div class="bp-ai-panel-actions">
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="analyze">分析并推荐</button>
+    </div>
+    <div class="bp-ai-panel-result" data-ai-result></div>
+</div>
+</div>
+{% endif %}
 {{ article_macros.article_list(pagelist.items) }}
 {{ page_macros.pagination_widget(pagelist, '.search', q=request.values.get('q','')) }}
 {% endblock %}

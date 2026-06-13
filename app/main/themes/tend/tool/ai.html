@@ -1,0 +1,92 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}AI 工具箱-{{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <a href="{{url_for('main.tool.index')}}">在线工具</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">AI 工具箱</span>
+</div>
+<div class="bp-page-header">
+    <h1>AI 工具箱</h1>
+    <p class="bp-page-desc">DeepSeek 驱动的实用工具</p>
+</div>
+
+<div class="bp-ai-tool-tabs mb-3">
+    <button type="button" class="bp-ai-tool-tab active" data-tool-tab="cron">Cron 生成</button>
+    <button type="button" class="bp-ai-tool-tab" data-tool-tab="code">代码解释</button>
+    <button type="button" class="bp-ai-tool-tab" data-tool-tab="markdown">Markdown 润色</button>
+</div>
+
+<div class="bp-ai-tool-pane active" data-tool-pane="cron">
+    <div class="bp-card">
+        <div class="bp-card-body">
+            <label class="bp-form-label">用自然语言描述定时任务</label>
+            <textarea class="bp-form-control mb-2" id="ai-tool-cron-in" rows="3" placeholder="例如：每周一早上 9 点执行"></textarea>
+            <button type="button" class="bp-btn bp-btn-primary" data-ai-tool-run="cron" data-ai-input-id="ai-tool-cron-in">生成表达式</button>
+            <div class="bp-ai-panel-result mt-3" id="ai-tool-cron-out"></div>
+        </div>
+    </div>
+</div>
+
+<div class="bp-ai-tool-pane" data-tool-pane="code">
+    <div class="bp-card">
+        <div class="bp-card-body">
+            <label class="bp-form-label">粘贴代码</label>
+            <textarea class="bp-form-control mb-2" id="ai-tool-code-in" rows="10" placeholder="粘贴 Python、Java 等代码..."></textarea>
+            <button type="button" class="bp-btn bp-btn-primary" data-ai-tool-run="code" data-ai-input-id="ai-tool-code-in">解释代码</button>
+            <div class="bp-ai-panel-result mt-3" id="ai-tool-code-out"></div>
+        </div>
+    </div>
+</div>
+
+<div class="bp-ai-tool-pane" data-tool-pane="markdown">
+    <div class="bp-card">
+        <div class="bp-card-body">
+            <label class="bp-form-label">Markdown 原文</label>
+            <textarea class="bp-form-control mb-2" id="ai-tool-md-in" rows="12" placeholder="粘贴 Markdown 内容..."></textarea>
+            <button type="button" class="bp-btn bp-btn-primary" data-ai-tool-run="markdown" data-ai-input-id="ai-tool-md-in">润色排版</button>
+            <div class="bp-ai-panel-result mt-3" id="ai-tool-md-out"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+{{ super() }}
+<script>
+(function () {
+    document.querySelectorAll('[data-tool-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            document.querySelectorAll('[data-tool-tab]').forEach(function (t) { t.classList.remove('active'); });
+            document.querySelectorAll('[data-tool-pane]').forEach(function (p) { p.classList.remove('active'); });
+            tab.classList.add('active');
+            var pane = document.querySelector('[data-tool-pane="' + tab.getAttribute('data-tool-tab') + '"]');
+            if (pane) pane.classList.add('active');
+        });
+    });
+    document.querySelectorAll('[data-ai-tool-run]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var tool = btn.getAttribute('data-ai-tool-run');
+            var input = document.getElementById(btn.getAttribute('data-ai-input-id'));
+            var out = document.getElementById('ai-tool-' + (tool === 'markdown' ? 'md' : tool) + '-out');
+            if (!input || !out || !window.BpAiService) return;
+            var content = input.value.trim();
+            if (!content) return;
+            out.innerHTML = '<div class="bp-ai-panel-loading"><span class="bp-ai-dots"><i></i><i></i><i></i></span> 处理中...</div>';
+            btn.disabled = true;
+            BpAiService.postJson('{{ url_for("main.ai_tool") }}', { tool: tool, content: content }).then(function (res) {
+                if (res.code === 0 && res.data) {
+                    out.innerHTML = '<div class="bp-ai-panel-text">' + BpAiService.formatMd(res.data.reply) + '</div>';
+                } else {
+                    out.innerHTML = '<div class="bp-ai-panel-text bp-ai-panel-error">' + (res.msg || '失败') + '</div>';
+                }
+            }).catch(function () {
+                out.innerHTML = '<div class="bp-ai-panel-text bp-ai-panel-error">网络异常</div>';
+            }).finally(function () { btn.disabled = false; });
+        });
+    });
+})();
+</script>
+{% endblock %}

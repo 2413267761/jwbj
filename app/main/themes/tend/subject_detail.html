@@ -6,14 +6,21 @@
 {% block description %}{{article.summary|truncate(80, killwords=True, leeway=0)}}{% endblock %}
 {% block css %}
 {{ super() }}
+<link href="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.css" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/detail.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/monokai.css') }}" rel="stylesheet">
 <link href="{{ url_for('main.static', filename='css/base_comment.css') }}" rel="stylesheet">
 {% endblock %}
 {% block js %}
 {{ super() }}
+<script src="https://cdn.bootcss.com/simplemde/1.11.2/simplemde.min.js"></script>
 <script src="{{url_for('main.static',filename='js/comment/activate-power.js')}}"></script>
+{% if config.H3BLOG_COMMENT and current_user.is_authenticated %}
 <script src="{{url_for('main.static',filename='js/comment/editor.js')}}"></script>
+{% endif %}
+{% if config.H3BLOG_DEEPSEEK_API_KEY and config.H3BLOG_COMMENT %}
+<script src="{{url_for('main.static',filename='js/ai-comment.js')}}"></script>
+{% endif %}
 {% endblock %}
 {% block content %}
 {{ crumb_macros.breadcrumb([
@@ -52,6 +59,8 @@
         {% endwith %}
     </nav>
 </article>
+{% import "tend/macros/_ai_article_block.html" as ai_article %}
+{{ ai_article.ai_article_block(article) }}
 <div class="modal fade" id="img-to-big" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width:90%">
         <img class="rounded mx-auto d-block" alt="image" style="max-width:100%">

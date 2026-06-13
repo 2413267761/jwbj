@@ -7,6 +7,27 @@
 {% block description %}{{category.desp if category.desp else ''}}{% endblock %}
 {% block content %}
 {{ crumb_macros.breadcrumb([{'label': '专题', 'url': url_for('main.subject')}, {'label': category.title}]) }}
+{% if config.H3BLOG_DEEPSEEK_API_KEY %}
+<div data-ai-bind='{"url":"{{ url_for('main.ai_category') }}","payload":{"category_id":{{ category.id }},"level":"初学者"},"askAction":"ask"}' class="mb-3">
+<div class="bp-ai-panel" data-ai-panel>
+    <div class="bp-ai-panel-header">
+        <div>
+            <div class="bp-ai-panel-title"><i class="fa fa-magic"></i> {{ category.title }} 学习助手</div>
+            <div class="bp-ai-panel-sub">基于本专题文章制定学习路线</div>
+        </div>
+        <span class="bp-ai-panel-badge">DeepSeek</span>
+    </div>
+    <div class="bp-ai-panel-actions">
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="plan">生成学习路线</button>
+    </div>
+    <div class="bp-ai-panel-result" data-ai-result></div>
+    <div class="bp-ai-panel-input-row">
+        <input type="text" class="bp-ai-panel-input" data-ai-input placeholder="例如：我是零基础，该怎么学？" maxlength="500">
+        <button type="button" class="bp-ai-panel-send" data-ai-send><i class="fa fa-paper-plane"></i></button>
+    </div>
+</div>
+</div>
+{% endif %}
 {% set articles = category.articles(page=request.args.get('page',1), is_page=true, per_page=15) %}
 {{ article_macros.article_list(articles.items) }}
 {{ page_macros.pagination_widget(articles, '.category', c=category.name) }}

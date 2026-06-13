@@ -75,7 +75,11 @@ def search():
     page = request.args.get('page', 1, type=int)
     pagelist = Article.query.filter(or_(Article.content_html.like('%%%s%%' % kw), Article.title.like('%%%s%%' % kw)), Article.state == 1, Article.deleted == 0).order_by(Article.publish_time.desc()). \
         paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
-    return render_template(build_template_path('search_result.html'), pagelist=pagelist)
+    ai_search_tip = None
+    if page == 1 and kw:
+        from .ai_chat import enhance_search_tip
+        ai_search_tip = enhance_search_tip(kw)
+    return render_template(build_template_path('search_result.html'), pagelist=pagelist, ai_search_tip=ai_search_tip, kw=kw)
 
 
 @main_bp.route('/tag/<t>/', methods=['GET'])
@@ -105,7 +109,8 @@ def archives():
     articles = Article.query.filter(Article.state == 1, Article.deleted == 0).order_by(Article.publish_time.desc()).all()
     groups = {}
     for a in articles:
-        key = a.publish_time.strftime('%Y年%m月')
+        dt = a.publish_time or a.ctime
+        key = dt.strftime('%Y年%m月')
         groups.setdefault(key, []).append(a)
     class TimeGroup:
         def __init__(self, name, articles):

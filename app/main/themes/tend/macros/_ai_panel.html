@@ -1,0 +1,27 @@
+{% macro ai_panel(panel_id, title, subtitle='', actions=None, show_input=false, input_placeholder='输入你的问题...') %}
+{% if config.H3BLOG_DEEPSEEK_API_KEY %}
+<div class="bp-ai-panel" id="{{ panel_id }}" data-ai-panel>
+    <div class="bp-ai-panel-header">
+        <div>
+            <div class="bp-ai-panel-title"><i class="fa fa-magic"></i> {{ title }}</div>
+            {% if subtitle %}<div class="bp-ai-panel-sub">{{ subtitle }}</div>{% endif %}
+        </div>
+        <span class="bp-ai-panel-badge">DeepSeek</span>
+    </div>
+    {% if actions %}
+    <div class="bp-ai-panel-actions">
+        {% for a in actions %}
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="{{ a.action }}">{{ a.label }}</button>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="bp-ai-panel-result" data-ai-result></div>
+    {% if show_input %}
+    <div class="bp-ai-panel-input-row">
+        <input type="text" class="bp-ai-panel-input" data-ai-input placeholder="{{ input_placeholder }}" maxlength="500">
+        <button type="button" class="bp-ai-panel-send" data-ai-send><i class="fa fa-paper-plane"></i></button>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

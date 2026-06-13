@@ -1,0 +1,14 @@
+<div class="panel panel-default" id="admin-ai-panel">
+    <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-magic"></i> DeepSeek 写作助手</h3>
+    </div>
+    <div class="panel-body">
+        <p class="text-muted" style="font-size:12px;margin-bottom:10px;">基于当前标题与正文生成内容</p>
+        <button type="button" class="btn btn-primary btn-sm btn-block" data-admin-ai="summary">生成摘要</button>
+        <button type="button" class="btn btn-info btn-sm btn-block" data-admin-ai="tags">推荐标签</button>
+        <button type="button" class="btn btn-success btn-sm btn-block" data-admin-ai="polish">润色正文</button>
+        <button type="button" class="btn btn-warning btn-sm btn-block" data-admin-ai="title">标题建议</button>
+        <button type="button" class="btn btn-default btn-sm btn-block" data-admin-ai="seo">SEO 建议</button>
+    </div>
+</div>
+<script src="{{ url_for('admin.static', filename='js/ai-assist.js') }}"></script>

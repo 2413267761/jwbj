@@ -24,7 +24,7 @@
     </div>
 
     <div class="bp-comment-list" id="comment-list">
-        {{ _comment_list(article.comments.filter_by(reply_id = 0)) }}
+        {{ _comment_list(article.comments.filter_by(reply_id=None)) }}
     </div>
 </div>
 {% endmacro %}

@@ -1,6 +1,10 @@
 $(function() {
+	var commentEl = document.getElementById("comment-form");
+	if (!commentEl) {
+		return;
+	}
 	var simplemde = new SimpleMDE({
-		element: document.getElementById("comment-form"),
+		element: commentEl,
 		autoDownloadFontAwesome:false,
 		insertTexts: {
 		horizontalRule: ["", "\n\n-----\n\n"],

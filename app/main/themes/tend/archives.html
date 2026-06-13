@@ -11,7 +11,7 @@
             <ul style="list-style:none;padding:0;margin:0;">
                 {% for a in tag.articles %}
                 <li style="padding:6px 0;border-bottom:1px solid var(--bp-border-light);">
-                    <span style="color:var(--bp-text-muted);font-size:12px;margin-right:8px;">{{a.timestamp.strftime("%m-%d")}}</span>
+                    <span style="color:var(--bp-text-muted);font-size:12px;margin-right:8px;">{{ (a.publish_time or a.ctime).strftime("%m-%d") }}</span>
                     <a href="{{url_for('main.article', name=a.name)}}">{{a.title}}</a>
                 </li>
                 {% endfor %}

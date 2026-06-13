@@ -44,3 +44,7 @@ def markdown_editor():
 @bp.get('/cron')
 def cron():
     return render_template(build_template_path(tpl_profix + 'cron.html'))
+
+@bp.get('/ai')
+def ai_tools():
+    return render_template(build_template_path(tpl_profix + 'ai.html'))

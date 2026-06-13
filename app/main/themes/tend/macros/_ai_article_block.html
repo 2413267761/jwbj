@@ -1,0 +1,31 @@
+{% macro ai_article_block(article) %}
+{% if config.H3BLOG_DEEPSEEK_API_KEY %}
+<div data-ai-bind='{"url":"{{ url_for('main.ai_article') }}","payload":{"article_id":{{ article.id }}},"askAction":"ask"}'>
+<div class="bp-ai-panel" id="bp-ai-article" data-ai-panel>
+    <div class="bp-ai-panel-header">
+        <div>
+            <div class="bp-ai-panel-title"><i class="fa fa-magic"></i> 读懂这篇文章</div>
+            <div class="bp-ai-panel-sub">基于本文内容的 AI 解读</div>
+        </div>
+        <span class="bp-ai-panel-badge">DeepSeek</span>
+    </div>
+    <div class="bp-ai-panel-actions">
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="summary">3句话总结</button>
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="points">核心要点</button>
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="audience">适合谁看</button>
+        {% if article.h_role and article.h_role > 0 %}
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="trial">试读导读</button>
+        {% endif %}
+        {% if article.h_content %}
+        <button type="button" class="bp-ai-panel-btn" data-ai-action="exercises">思考题</button>
+        {% endif %}
+    </div>
+    <div class="bp-ai-panel-result" data-ai-result></div>
+    <div class="bp-ai-panel-input-row">
+        <input type="text" class="bp-ai-panel-input" data-ai-input placeholder="针对本文提问..." maxlength="500">
+        <button type="button" class="bp-ai-panel-send" data-ai-send><i class="fa fa-paper-plane"></i></button>
+    </div>
+</div>
+</div>
+{% endif %}
+{% endmacro %}

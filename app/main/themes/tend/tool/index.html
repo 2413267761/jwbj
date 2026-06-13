@@ -32,5 +32,17 @@
             </div>
         </div>
     </a>
+    {% if config.H3BLOG_DEEPSEEK_API_KEY %}
+    <a href="{{url_for('main.tool.ai_tools')}}" class="bp-grid-card" style="text-decoration:none;">
+        <div class="bp-grid-card-body" style="display:flex;gap:16px;align-items:flex-start;padding:20px;">
+            <div style="width:56px;height:56px;border-radius:12px;flex-shrink:0;background:var(--bp-primary-gradient);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;"><i class="fa fa-magic"></i></div>
+            <div>
+                <span class="bp-tag" style="margin-bottom:8px;display:inline-block;">AI 工具</span>
+                <h3 class="bp-grid-card-title" style="font-size:17px;">AI 工具箱</h3>
+                <p class="bp-grid-card-desc">Cron 自然语言生成、代码解释、Markdown 润色</p>
+            </div>
+        </div>
+    </a>
+    {% endif %}
 </div>
 {% endblock %}

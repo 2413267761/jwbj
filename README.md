@@ -1,199 +1,278 @@
-# h3blog
+# H3Blog
 
-一个基于Python开发的轻量级博客系统 | A lightweight blog system based on Python
+基于 Flask 的轻量级博客系统，支持多主题、多数据库、付费阅读与完整后台管理。本项目采用**博客端与管理端分离**架构，便于独立部署与开发调试。
 
+官网参考：[h3blog.com](https://www.h3blog.com)
 
-## 简介 | Introduction
+## 特性概览
 
-h3blog是一个基于Python开发的轻量级博客系统，具有以下特点：
-- 支持多模版切换
-- SEO友好
-- 快速开发框架
-- 支持多数据库（SQLite、MySQL）
-- 支持文章付费阅读
-- 支持支付宝支付
-  
-博客界面参考: [https://www.h3blog.com](https://h3blog.com)
+### 博客前台
+- 多主题切换（`tend`、`pudu` 等），主题模板与静态资源独立
+- Markdown 文章、栏目/标签、友链、横幅
+- 会员注册登录（`member` 表），VIP 与付费阅读
+- 文章投稿与审核、阅读历史、收藏、站内通知
+- 生活分享、短视频（轻松时刻）、真理区（辩论）
+- QQ 风格社交栏：好友、私聊、群聊、在线状态
+- 支付宝 / 微信支付集成
+- SEO 友好、sitemap、百度主动推送
 
-## 技术栈 | Tech Stack
+### 管理后台
+- 基于 RuoYi 风格的后台 UI
+- CMS：文章、栏目、标签、素材、评论、投稿审核等
+- 系统管理：用户、角色、菜单、字典、机构、日志
+- 代码生成器：从模型快速生成 CRUD / API
+- AI 辅助：DeepSeek、火山引擎文生图等（可选配置）
+- 「预览网站」跳转博客前台
 
-- python
-- flask
-- flask-wtf
-- flask-sqlalchemy
-- markdown
-- bootstrap4
-- 支持sqlite、mysql（推荐）等
+### 架构亮点
+- **双端分离**：博客（5000）与后台（5001）独立进程，Session 互不干扰
+- **双用户表**：前台 `member`、后台 `user`，权限与登录隔离
+- **工厂模式**：`create_app(app_mode='blog'|'admin'|'full')`
+- **扩展同步**：启动时自动同步扩展表结构、菜单与会员数据
 
-## 技术引用 | Tech References
+## 技术栈
 
+| 类别 | 技术 |
+|------|------|
+| 语言 | Python 3.10+ |
+| Web | Flask 3、Flask-Login、Flask-WTF、Flask-SQLAlchemy |
+| 数据库 | MySQL（推荐）、SQLite |
+| 缓存 | Redis / SimpleCache（可配置） |
+| 前端 | Bootstrap、Jinja2、jQuery |
+| 包管理 | [uv](https://github.com/astral-sh/uv) |
 
-- [ruoyi](https://gitee.com/y_project/RuoYi) 基于SpringBoot的权限管理系统
-- [izone](https://github.com/Hopetree/izone) 一个基于Django的博客项目
-
-## 功能特性 | Features
-
-### 博客功能 | Blog Features
-- 📝 文章管理 - 支持撰写、编辑、删除文章
-- 📂 栏目管理 - 灵活的文章分类系统
-- 🏷️ 标签管理 - 文章标签化管理
-- 📁 素材管理 - 统一的媒体资源管理
-- 🎯 横幅管理 - 自定义网站横幅
-- 💰 支付日志 - 支付记录追踪
-- 🔗 友链管理 - 友情链接维护
-
-### 系统功能 | System Features
-- 👥 用户管理 - 多用户支持
-- 👑 角色管理 - 灵活的权限控制
-- 📋 菜单管理 - 自定义后台菜单
-- 📚 字典管理 - 系统参数字典
-- ⚙️ 系统参数 - 全局配置管理
-- 📊 登录日志 - 用户登录记录
-- 📝 操作日志 - 系统操作追踪
-
-## 环境要求 | Requirements
+## 环境要求
 
 - Python 3.10+
-- Git
-- MySQL (推荐) 或 SQLite
+- MySQL 8+（推荐）或 SQLite
+- Redis（可选，用于缓存）
+- Windows / Linux / macOS
 
-## 快速开始 | Quick Start
+## 快速开始
 
-### 1. 环境准备
-
-确保您的系统已安装以下软件：
-- Python 3.10 或更高版本
-- Git
-- MySQL (可选，推荐使用)
-
-### 2. 获取源码
+### 1. 克隆项目
 
 ```bash
 git clone https://gitee.com/pojoin/h3blog.git
 cd h3blog
 ```
 
-### 3. 配置Python环境
+### 2. 安装依赖
 
 ```bash
-# 使用uv管理Python环境（推荐）
-# 安装uv（如果尚未安装）
-# Windows:
+# 安装 uv（若尚未安装）
+# Windows PowerShell:
 powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-# Linux/Mac:
-curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 使用uv创建虚拟环境并安装依赖
+# 同步依赖并创建虚拟环境
 uv sync
 
 # 激活虚拟环境
 # Windows:
-.\venv\Scripts\activate.bat
-# Linux/Mac:
-source venv/bin/activate
+.venv\Scripts\activate
+# Linux / macOS:
+source .venv/bin/activate
 ```
 
-### 4. 数据库配置
+### 3. 配置环境变量
 
-#### MySQL配置（推荐）
-```sql
-# 创建数据库
-CREATE DATABASE h3blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# 导入数据
-mysql -u root -p h3blog < h3blog.sql
-```
-
-#### 环境配置
 在项目根目录创建 `.env` 文件：
-```env
-# MySQL配置
-DATABASE_URL = mysql+pymysql://root:your_password@127.0.0.1:3306/h3blog?charset=utf8mb4
 
-# 或使用SQLite（不推荐生产环境）
-# DATABASE_URL = sqlite:///h3blog.db
+```env
+FLASK_CONFIG=development
+FLASK_APP=wsgi_blog:app
+
+# 数据库（推荐 MySQL）
+DATABASE_URL=mysql+pymysql://root:your_password@127.0.0.1:3306/h3blog?charset=utf8mb4
+
+# 站点信息
+H3BLOG_TITLE=佳伟笔记
+H3BLOG_DOMAIN=127.0.0.1
+H3BLOG_TEMPLATE=tend
+H3BLOG_UPLOAD_TYPE=local
+
+# 双端分离时，管理端「预览网站」跳转地址
+H3BLOG_BLOG_URL=http://127.0.0.1:5000
+
+# 可选：Redis 缓存
+# CACHE_TYPE=RedisCache
+# CACHE_REDIS_URL=redis://127.0.0.1:6379/0
+
+# 可选：功能开关
+H3BLOG_COMMENT=true
+H3BLOG_ARTICLE_SUBMIT=true
+H3BLOG_LIFE_SHARE=true
+H3BLOG_SHORT_VIDEO=true
+H3BLOG_DEBATE=true
 ```
 
-### 5. 启动应用
+### 4. 初始化数据库
 
 ```bash
-# 设置环境变量
-# Windows PowerShell:
-$env:FLASK_ENV="development"
-# Windows CMD:
-set FLASK_ENV=development
-# Linux/Mac:
-export FLASK_ENV=development
+# 创建数据库（MySQL）
+# CREATE DATABASE h3blog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-# 启动服务
+# 初始化表结构与种子数据
+$env:FLASK_APP="wsgi_blog:app"   # Windows PowerShell
+flask initdb
+
+# 同步扩展表、字段与菜单（升级项目时建议执行）
+flask sync-features
+
+# 将后台会员迁移到 member 表，并同步博客端 admin 账号
+flask migrate-members
+flask ensure-blog-admin
+```
+
+### 5. 启动服务
+
+#### 方式一：一键双端启动（推荐，Windows）
+
+```powershell
+.\run.ps1
+```
+
+将自动打开两个窗口：
+- 博客端：http://127.0.0.1:5000
+- 管理端：http://127.0.0.1:5001/admin
+
+停止服务：
+
+```powershell
+.\stop.ps1
+```
+
+#### 方式二：分别启动
+
+```bash
+# 博客端（5000）
+run_blog.bat        # Windows
+# 或
+$env:FLASK_APP="wsgi_blog:app"
+$env:H3BLOG_APP_MODE="blog"
+flask run --host=127.0.0.1 --port=5000
+
+# 管理端（5001）
+run_admin.bat       # Windows
+# 或
+$env:FLASK_APP="wsgi_admin:app"
+$env:H3BLOG_APP_MODE="admin"
+flask run --host=127.0.0.1 --port=5001
+```
+
+#### 方式三：单进程全功能（开发兼容模式）
+
+```bash
+$env:FLASK_APP="wsgi:app"
+$env:H3BLOG_APP_MODE="full"
 flask run
 ```
 
-### 6. 访问网站
+博客与后台同端口运行（默认 5000），适合旧版开发习惯。
 
-- 博客首页：http://127.0.0.1:5000
-- 管理后台：http://127.0.0.1:5000/admin  (默认用户名：admin，密码：123456)
+### 6. 默认账号
 
+| 端 | 地址 | 账号 | 密码 | 说明 |
+|----|------|------|------|------|
+| 管理后台 | http://127.0.0.1:5001/admin | `admin` | `123456` | `user` 表，管理员 |
+| 博客前台 | http://127.0.0.1:5000/login | `admin` | `123456` | `member` 表，需执行 `flask ensure-blog-admin` |
 
-## 部署说明 | Deployment
-推荐使用 Gunicorn + Nginx 进行生产环境部署。详细部署文档请参考 (正在编写中...)。
+> 上线后请立即修改默认密码。
 
-## 界面示例 | Screenshots
+## 项目结构
 
-![alt text](uploads/demo/blog/index.png)
+```
+h3blog/
+├── app/
+│   ├── admin/          # 管理后台蓝图、视图、模板、静态资源
+│   ├── api/            # REST API
+│   ├── main/           # 博客前台蓝图与主题 themes/
+│   ├── model/          # SQLAlchemy 模型
+│   ├── util/           # 工具（支付、权限、迁移、同步等）
+│   ├── ext/            # Flask 扩展初始化
+│   ├── settings.py     # 配置类
+│   └── __init__.py     # 应用工厂 create_app()
+├── uploads/            # 本地上传目录
+├── logs/               # 日志
+├── wsgi_blog.py        # 博客端入口
+├── wsgi_admin.py       # 管理端入口
+├── wsgi.py             # 全功能入口
+├── gunicorn.py         # 生产部署配置
+├── run.ps1 / run_blog.bat / run_admin.bat
+└── pyproject.toml      # 依赖定义（uv）
+```
 
-![alt text](uploads/demo/blog/articles.png)
+## 运行模式说明
 
-![alt text](uploads/demo/blog/banner.png)
+| 模式 | 环境变量 | 入口 | 说明 |
+|------|----------|------|------|
+| `blog` | `H3BLOG_APP_MODE=blog` | `wsgi_blog:app` | 仅博客前台 + API，Session：`h3blog_session` |
+| `admin` | `H3BLOG_APP_MODE=admin` | `wsgi_admin:app` | 仅管理后台，Session：`h3admin_session` |
+| `full` | `H3BLOG_APP_MODE=full` | `wsgi:app` | 博客 + 后台同进程（兼容旧版） |
 
-![alt text](uploads/demo/blog/category.png)
+## 常用命令
 
-![alt text](uploads/demo/blog/dict.png)
+```bash
+flask initdb              # 初始化数据库
+flask initdb --drop       # 删表重建（危险操作）
+flask sync-features       # 同步扩展表结构与菜单
+flask migrate-members     # 会员表迁移
+flask ensure-blog-admin   # 同步博客端 admin 账号
+flask publish-scheduled   # 发布定时文章
+flask baidu-push          # 百度链接推送
+```
 
-![alt text](uploads/demo/blog/edit.png)
+## 主题开发
 
-![alt text](uploads/demo/blog/friedlylink.png)
+前台主题位于 `app/main/themes/{theme_name}/`，包含：
 
-![alt text](uploads/demo/blog/gencode.png)
+- `base.html`、`index.html`、`article.html` 等 Jinja2 模板
+- `static/` 主题专属 CSS / JS / 图片
+- `macros/`、`common/` 可复用组件
 
-![alt text](uploads/demo/blog/login_log.png)
+切换主题：`.env` 中设置 `H3BLOG_TEMPLATE=tend`，或在后台「主题管理」中启用。
 
-![alt text](uploads/demo/blog/menu.png)
+详细说明见项目内 `模板开发参考文档.md`、`CLAUDE.md`。
 
-![alt text](uploads/demo/blog/optlog.png)
+## 生产部署
 
-![alt text](uploads/demo/blog/pay.png)
+使用 Gunicorn（需配合 Nginx 反向代理）：
 
-![alt text](uploads/demo/blog/role.png)
+```bash
+gunicorn -c gunicorn.py wsgi:app
+```
 
-![alt text](uploads/demo/blog/settings.png)
+双端分离部署时，建议分别为博客端和管理端配置独立的 Gunicorn 服务与 Nginx `location`。
 
-![alt text](uploads/demo/blog/sucai.png)
+## 配置参考
 
-![alt text](uploads/demo/blog/tag.png)
+更多环境变量见 `app/settings.py` 与 `.env` 示例，主要包括：
 
-![alt text](uploads/demo/blog/user.png)
+- `H3BLOG_BLOG_URL` — 管理端预览博客的地址
+- `H3BLOG_UPLOAD_TYPE` — `local` / `qiniu` / `aliyun-oss`
+- `H3BLOG_DEEPSEEK_*` — AI 对话
+- `VOLC_*` — 火山引擎文生图
+- `ALIPAY_*` / `WECHAT_*` — 支付
 
+## 界面预览
 
+![博客首页](uploads/demo/blog/index.png)
 
+![文章编辑](uploads/demo/blog/edit.png)
 
-## 贡献指南 | Contributing
+![代码生成器](uploads/demo/blog/gencode.png)
 
-欢迎提交 Issue 和 Pull Request 来帮助改进项目。
+更多截图见 `uploads/demo/blog/`。
 
-## 许可证 | License
+## 参考与致谢
 
-本项目采用 MIT 许可证，详情请参阅 [LICENSE](LICENSE) 文件。
+- [RuoYi](https://gitee.com/y_project/RuoYi) — 后台权限管理 UI 参考
+- [izone](https://github.com/Hopetree/izone) — Django 博客项目参考
 
-## 联系方式 | Contact
+## 许可证
 
-如有问题或建议，请通过以下方式联系：
-- Issue: [https://gitee.com/pojoin/h3blog/issues](https://gitee.com/pojoin/h3blog/issues)
+本项目采用 [MIT License](LICENSE)。
 
+## 问题反馈
 
-
-##  `h3blog.sql` 文件下载
-
-关注公众号“何三笔记”,回复`h3blog`即可获取h3blog.sql文件
-
-![何三笔记公众号](app/main/themes/tend/static/img/qrcode_for_hesanbiji.jpg)
+- Gitee Issues：https://gitee.com/pojoin/h3blog/issues

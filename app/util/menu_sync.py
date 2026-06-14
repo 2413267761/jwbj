@@ -187,12 +187,58 @@ def _clear_menu_cache():
         pass
 
 
+def _ensure_preview_menu(parent_id):
+    """确保「预览网站」菜单指向博客端"""
+    preview_path = '/admin/preview-site/'
+    menu = Menu.query.filter(
+        Menu.deleted == 0,
+        Menu.name == '预览网站',
+        Menu.parent_id == parent_id,
+    ).first()
+    if not menu:
+        menu = Menu.query.filter(Menu.deleted == 0, Menu.name == '预览网站').first()
+    if menu:
+        menu.url = preview_path
+        menu.target = 'menuBlank'
+        if not menu.icon:
+            menu.icon = 'fa fa-external-link'
+        menu.menu_type = menu.menu_type or 'C'
+        menu.visible = 0
+        return False
+    menu = Menu(
+        name='预览网站',
+        parent_id=parent_id,
+        order_num=20,
+        url=preview_path,
+        target='menuBlank',
+        menu_type='C',
+        visible=0,
+        perms='',
+        icon='fa fa-external-link',
+        is_refresh=1,
+    )
+    db.session.add(menu)
+    db.session.flush()
+    return True
+
+
+def _fix_blank_menu_urls():
+    """修正历史「新窗口」菜单的错误链接（如 / 或管理端端口）"""
+    for m in Menu.query.filter(Menu.deleted == 0, Menu.target == 'menuBlank').all():
+        url = (m.url or '').strip()
+        if not url or url in ('/', '#') or (url.startswith('http') and ':5001' in url):
+            m.url = '/admin/preview-site/'
+
+
 def sync_feature_menus():
     """创建或更新扩展功能菜单"""
     parent_id = _cms_parent_id()
     if not parent_id:
         return 0
     created = 0
+    if _ensure_preview_menu(parent_id):
+        created += 1
+    _fix_blank_menu_urls()
     for name, url, perms, icon, order_num, buttons in _FEATURE_MENUS:
         menu, is_new = _ensure_menu(parent_id, name, url, perms, icon, order_num)
         if is_new:

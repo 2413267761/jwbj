@@ -1,7 +1,9 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block body %}
 <body class="gray-bg bp-admin-inner">
     <div class="container-div">
+        {{ hero.list_hero('fa-camera', '生活分享', '审核与管理用户发布的生活动态', 'life') }}
         <div class="row">
             <div class="col-sm-12 search-collapse">
                 <form id="life-share-form">

@@ -1,0 +1,14 @@
+{% extends 'tend/games/_play_base.html' %}
+{% block game_score %}<span>剩余雷</span><strong id="game-score">10</strong>{% endblock %}
+{% block game_stage %}
+<div class="bp-game-board bp-game-mines" id="game-mines"></div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box"><h3 id="overlay-title">游戏结束</h3><p id="overlay-msg"></p>
+    <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button></div>
+</div>
+{% endblock %}
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+<span class="bp-game-control-hint">左键翻开，右键插旗</span>
+{% endblock %}
+{% block game_js %}<script src="{{url_for('main.static',filename='js/games/mines.js')}}?v=20250617c"></script>{% endblock %}

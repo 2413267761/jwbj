@@ -1,0 +1,18 @@
+{% extends 'tend/games/_play_base.html' %}
+{% block game_score %}<span>剩余次数</span><strong id="game-score">8</strong>{% endblock %}
+{% block game_stage %}
+<div class="bp-game-guess-box">
+    <p>我想了一个 <strong>1～100</strong> 的整数，你能猜中吗？</p>
+    <div class="bp-game-guess-hint" id="guess-hint">点击开始游戏</div>
+    <input type="number" id="guess-input" min="1" max="100" placeholder="输入数字" disabled>
+    <button type="button" class="bp-btn bp-btn-primary" id="btn-guess" disabled>猜！</button>
+</div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box"><h3 id="overlay-title">猜对了！</h3><p id="overlay-msg"></p>
+    <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button></div>
+</div>
+{% endblock %}
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+{% endblock %}
+{% block game_js %}<script src="{{url_for('main.static',filename='js/games/guess.js')}}?v=20250617c"></script>{% endblock %}

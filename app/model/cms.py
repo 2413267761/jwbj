@@ -265,7 +265,11 @@ class Article(BaseModel):
 
     @property
     def user(self):
-        """返回作者对象"""
+        """返回作者对象（前台会员优先，兼容后台管理员发稿）"""
+        from app.model import Member
+        m = Member.query.get(self.create_by)
+        if m:
+            return m
         return User.query.get(self.create_by)
 
     @property
@@ -359,12 +363,15 @@ class Article(BaseModel):
         return cs[::-1]
     
     def thumbnail_img(self):
+        from app.util.media_url import resolve_media_url, is_placeholder_media
         thumbnail = self.thumbnail
-        if self.thumbnail is None or self.thumbnail == '':
+        if is_placeholder_media(thumbnail):
+            thumbnail = ''
+        if not thumbnail and self.category and not is_placeholder_media(self.category.img):
             thumbnail = self.category.img
-        if thumbnail is None or thumbnail == '':
-            thumbnail = url_for('static', filename='img/thumbnail.jpg')
-        return thumbnail
+        if is_placeholder_media(thumbnail) or not thumbnail:
+            thumbnail = url_for('main.static', filename='img/banner.jpg')
+        return resolve_media_url(thumbnail)
     
 
 class Comment(db.Model):
@@ -374,8 +381,8 @@ class Comment(db.Model):
     __tablename__ = 'cms_comment'
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
-    user = db.relationship('User',backref=db.backref('comments',lazy='dynamic'), lazy=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, default=0)
+    user = db.relationship('Member',backref=db.backref('comments',lazy='dynamic'), lazy=True)
     article_id = db.Column(db.Integer, db.ForeignKey('cms_article.id'), nullable=False, default=0, comment='关联的文章id')
     article = db.relationship('Article',backref=db.backref('comments',lazy='dynamic',order_by=id.desc()), lazy=True)
     content = db.Column(db.String(1024))

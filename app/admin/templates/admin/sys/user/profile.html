@@ -5,137 +5,138 @@
 <link href="{{url_for('admin.static',filename='ajax/libs/select2/select2-bootstrap.css')}}" rel="stylesheet"/>
 <link href="{{url_for('admin.static',filename='ajax/libs/jquery-ztree/3.5/css/metro/zTreeStyle.css')}}" rel="stylesheet"/>
 <link href="{{url_for('admin.static',filename='ajax/libs/jasny/jasny-bootstrap.min.css')}}?v=3.1.3" rel="stylesheet"/>
-<style type="text/css">.user-info-head{position:relative;display:inline-block;}.user-info-head:hover:after{content:'\f030';position:absolute;left:0;right:0;top:0;bottom:0;color:#eee;background:rgba(0,0,0,0.5);font-family:FontAwesome;font-size:24px;font-style:normal;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;cursor:pointer;line-height:110px;border-radius:50%;}</style>
 {% endblock %}
 {% block body %}
-<body class="gray-bg" style="font: 14px Helvetica Neue, Helvetica, PingFang SC, 微软雅黑, Tahoma, Arial, sans-serif !important;">
+<body class="gray-bg bp-admin-inner">
     <input id="userId" name="userId" type="hidden" value="{{user.id}}" />
-    <section class="section-content">
-    <div class="row">
-        <div class="col-sm-3 pr5">
-            <div class="ibox float-e-margins">
-                <div class="ibox-title ibox-title-gray dashboard-header gray-bg">
-                    <h5>个人资料</h5>
-                </div>
-                <div class="ibox-content">
-                    <div class="text-center">
-                        {% set profile_img = url_for('admin.static',filename='img/profile.jpg') %}
-                        <p class="user-info-head" onclick="avatar()"><img class="img-circle img-lg" src="{{user.avatar}}" onerror="this.src='{{profile_img}}';"></p>
-                        <p><a href="javascript:avatar()">修改头像</a></p>
+    <div class="container-div bp-profile-page">
+        <div class="row">
+            <div class="col-md-4 col-lg-3">
+                <div class="bp-profile-card">
+                    <div class="bp-profile-card-header">
+                        <i class="fa fa-user-circle"></i> 个人资料
                     </div>
-                    <ul class="list-group list-group-striped">
-                        <li class="list-group-item"><i class="fa fa-user"></i>
-                            <b class="font-noraml">用户：</b>
-                            <p class="pull-right">{{user.name}}</p>
-                        </li>
-                        <li class="list-group-item"><i class="fa fa-phone"></i>
-                            <b  class="font-noraml">手机号码：</b>
-                            <p class="pull-right">{{user.mobile}}</p>
-                        </li>
-                        <li class="list-group-item"><i class="fa fa-group"></i>
-                            <b  class="font-noraml">部门：</b>
-                            <p class="pull-right" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;width:120px;">{{user.org.name}}</p>
-                        </li>
-                        <li class="list-group-item"><i class="fa fa-envelope-o"></i>
-                            <b  class="font-noraml">邮箱地址：</b>
-                            <p class="pull-right" title="{{user.email}}">{{user.email}}</p>
-                        </li>
-                        <li class="list-group-item"><i class="fa fa-calendar"></i>
-                            <b  class="font-noraml">创建时间：</b>
-                            <p class="pull-right">{{ user.ctime.strftime("%Y-%m-%d") }}</p>
-                        </li>
-                    </ul>
+                    <div class="bp-profile-card-body">
+                        <div class="bp-profile-avatar-wrap">
+                            {% set profile_img = url_for('admin.static',filename='img/profile.jpg') %}
+                            <div class="bp-profile-avatar" onclick="avatar()" title="点击修改头像">
+                                <img src="{{user.avatar}}" onerror="this.src='{{profile_img}}';" alt="头像">
+                                <span class="bp-profile-avatar-mask"><i class="fa fa-camera"></i></span>
+                            </div>
+                            <button type="button" class="bp-profile-avatar-btn" onclick="avatar()">修改头像</button>
+                        </div>
+                        <ul class="bp-profile-info-list">
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-user"></i> 用户</span>
+                                <span class="bp-profile-info-value">{{ user.name or user.username }}</span>
+                            </li>
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-id-badge"></i> 账号</span>
+                                <span class="bp-profile-info-value">{{ user.username }}</span>
+                            </li>
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-phone"></i> 手机</span>
+                                <span class="bp-profile-info-value">{{ user.mobile or '未填写' }}</span>
+                            </li>
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-sitemap"></i> 部门</span>
+                                <span class="bp-profile-info-value" title="{{ user.org.name if user.org else '' }}">{{ user.org.name if user.org else '默认' }}</span>
+                            </li>
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-envelope-o"></i> 邮箱</span>
+                                <span class="bp-profile-info-value" title="{{ user.email }}">{{ user.email or '未填写' }}</span>
+                            </li>
+                            <li>
+                                <span class="bp-profile-info-label"><i class="fa fa-calendar"></i> 创建</span>
+                                <span class="bp-profile-info-value">{{ user.ctime.strftime('%Y-%m-%d') if user.ctime else '-' }}</span>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </div>
-        
-        <div class="col-sm-9 about">
-            <div class="ibox float-e-margins">
-                <div class="ibox-title ibox-title-gray dashboard-header">
-                    <h5>基本资料</h5>
-                </div>
-                <div class="ibox-content">
-                    <div class="nav-tabs-custom">
-                        <ul class="nav nav-tabs">
-                            <li class="active"><a href="#user_info" data-toggle="tab" aria-expanded="true">基本资料</a></li>
-                            <li><a href="#modify_password" data-toggle="tab" aria-expanded="false">修改密码</a></li>
+
+            <div class="col-md-8 col-lg-9">
+                <div class="bp-profile-card bp-profile-card--main">
+                    <div class="bp-profile-card-header">
+                        <i class="fa fa-edit"></i> 账号设置
+                    </div>
+                    <div class="bp-profile-card-body">
+                        <ul class="bp-profile-tabs nav nav-tabs" role="tablist">
+                            <li class="active"><a href="#user_info" data-toggle="tab" aria-expanded="true"><i class="fa fa-user"></i> 基本资料</a></li>
+                            <li><a href="#modify_password" data-toggle="tab" aria-expanded="false"><i class="fa fa-lock"></i> 修改密码</a></li>
                         </ul>
-                        <div class="tab-content">
-                            <!--用户信息-->
+                        <div class="tab-content bp-profile-tab-content">
                             <div class="tab-pane active" id="user_info">
-                                <form class="form-horizontal" id="form-user-edit">
-                                    <!--隐藏ID-->
+                                <form class="form-horizontal bp-profile-form" id="form-user-edit">
                                     <input name="id" id="id" type="hidden" value="{{user.id}}">
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">用户名称：</label>
+                                        <label class="col-sm-2 control-label">用户名称</label>
                                         <div class="col-sm-10">
                                             <input type="text" class="form-control" name="name" placeholder="请输入用户名称" id="name" value="{{user.name}}">
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">手机号码：</label>
+                                        <label class="col-sm-2 control-label">手机号码</label>
                                         <div class="col-sm-10">
                                             <input type="text" class="form-control" name="mobile" maxlength="11" placeholder="请输入手机号码" id="mobile" value="{{user.mobile}}" readonly>
+                                            <p class="bp-profile-field-hint">手机号暂不支持在此修改</p>
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">邮箱：</label>
+                                        <label class="col-sm-2 control-label">邮箱</label>
                                         <div class="col-sm-10">
                                             <input type="text" maxlength="50" class="form-control" name="email" placeholder="请输入邮箱" id="email" value="{{user.email}}">
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">性别：</label>
+                                        <label class="col-sm-2 control-label">性别</label>
                                         <div class="col-sm-10">
-                                            <div class="radio-box">
-												<input type="radio" id="radio1" name="sex" value="男" {% if user.sex == '男' %}checked="checked" {% endif %}>
-												<label for="radio1">男</label>
-											</div>
-											<div class="radio-box">
-												<input type="radio" id="radio2" name="sex" value="女" {% if user.sex == '女' %}checked="checked" {% endif %}>
-												<label for="radio2">女</label>
-											</div>
+                                            <div class="bp-profile-radio-group">
+                                                <label class="bp-profile-radio">
+                                                    <input type="radio" id="radio1" name="sex" value="男" {% if user.sex == '男' %}checked="checked"{% endif %}>
+                                                    <span>男</span>
+                                                </label>
+                                                <label class="bp-profile-radio">
+                                                    <input type="radio" id="radio2" name="sex" value="女" {% if user.sex == '女' %}checked="checked"{% endif %}>
+                                                    <span>女</span>
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <div class="col-sm-offset-2 col-sm-10">
-                                            <button type="button" class="btn btn-sm btn-primary" onclick="submitUserInfo()"><i class="fa fa-check"></i>保 存</button>&nbsp;
-                                            <button type="button" class="btn btn-sm btn-danger" onclick="closeItem()"><i class="fa fa-reply-all"></i>关 闭 </button>
+                                        <div class="col-sm-offset-2 col-sm-10 bp-profile-actions">
+                                            <button type="button" class="btn btn-primary" onclick="submitUserInfo()"><i class="fa fa-check"></i> 保存</button>
+                                            <button type="button" class="btn btn-default" onclick="closeItem()"><i class="fa fa-times"></i> 关闭</button>
                                         </div>
                                     </div>
                                 </form>
                             </div>
-                            
-                            <!--修改密码-->
+
                             <div class="tab-pane" id="modify_password">
-                                <form class="form-horizontal" id="form-user-resetPwd">
-                                    <!--隐藏ID-->
+                                <form class="form-horizontal bp-profile-form" id="form-user-resetPwd">
                                     <input name="id" id="id" type="hidden" value="{{user.id}}">
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">旧密码：</label>
+                                        <label class="col-sm-2 control-label">旧密码</label>
                                         <div class="col-sm-10">
                                             <input type="password" class="form-control" name="oldPassword" placeholder="请输入旧密码">
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">新密码：</label>
+                                        <label class="col-sm-2 control-label">新密码</label>
                                         <div class="col-sm-10">
-                                            <input type="password" class="form-control" name="newPassword" id="newPassword" placeholder="请输入新密码">
-                                             
-						                        
-						                    
+                                            <input type="password" class="form-control" name="newPassword" id="newPassword" placeholder="请输入新密码（至少 6 位）">
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">确认密码：</label>
+                                        <label class="col-sm-2 control-label">确认密码</label>
                                         <div class="col-sm-10">
-                                            <input type="password" class="form-control" name="confirmPassword" placeholder="请确认密码">
+                                            <input type="password" class="form-control" name="confirmPassword" placeholder="请再次输入新密码">
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <div class="col-sm-offset-2 col-sm-10">
-                                            <button type="button" class="btn btn-sm btn-primary" onclick="submitChangPassword()"><i class="fa fa-check"></i>保 存</button>&nbsp;
-                                            <button type="button" class="btn btn-sm btn-danger" onclick="closeItem()"><i class="fa fa-reply-all"></i>关 闭 </button>
+                                        <div class="col-sm-offset-2 col-sm-10 bp-profile-actions">
+                                            <button type="button" class="btn btn-primary" onclick="submitChangPassword()"><i class="fa fa-check"></i> 保存</button>
+                                            <button type="button" class="btn btn-default" onclick="closeItem()"><i class="fa fa-times"></i> 关闭</button>
                                         </div>
                                     </div>
                                 </form>
@@ -146,7 +147,6 @@
             </div>
         </div>
     </div>
-	</section>
 </body>
 {% endblock %}
 {% block js %}
@@ -156,20 +156,17 @@
 <script src="{{url_for('admin.static',filename='ajax/libs/jasny/jasny-bootstrap.min.js')}}?v=3.1.3"></script>
 <script>
     var ctx = '';
-    /*用户管理-头像*/
     function avatar() {
         var url = "{{url_for('admin.sys.user.profile_avatar')}}";
         top.layer.open({
             type: 2,
             area: [$(window).width() + 'px', $(window).height() + 'px'],
             fix: false,
-            //不固定
             maxmin: true,
             shade: 0.3,
             title: "修改头像",
             content: url,
             btn: ['确定', '关闭'],
-            // 弹层外区域关闭
             shadeClose: true,
             yes: function(index, layero) {
                 var iframeWin = layero.find('iframe')[0];
@@ -181,7 +178,6 @@
         });
     }
 
-    /*用户信息-修改*/
     $("#form-user-edit").validate({
         onkeyup: false,
         rules:{
@@ -193,66 +189,41 @@
                     type: "post",
                     dataType: "json",
                     data: {
-                        'user_id': function() {
-                            return $("#id").val();
-                        },
-                        "username": function() {
-                            return $.common.trim($("#username").val());
-                        }
+                        'user_id': function() { return $("#id").val(); },
+                        "username": function() { return $.common.trim($("#username").val()); }
                     },
-                    dataFilter: function(data, type) {
-                        return $.validate.unique(data);
-                    }
+                    dataFilter: function(data, type) { return $.validate.unique(data); }
                 }
             },
-            email:{
-                required:true,
-                email:true
-            },
+            email:{ required:true, email:true },
             mobile:{
-        		isPhone:true,
+                isPhone:true,
                 remote: {
                     url: "{{url_for('admin.sys.user.check_mobile_unique')}}",
                     type: "post",
                     dataType: "json",
                     data: {
-                        'user_id': function() {
-                            return $("#id").val();
-                        },
-                        "mobile": function () {
-                            return $.common.trim($("#mobile").val());
-                        }
+                        'user_id': function() { return $("#id").val(); },
+                        "mobile": function () { return $.common.trim($("#mobile").val()); }
                     },
-                    dataFilter: function (data, type) {
-                        return $.validate.unique(data);
-                    }
+                    dataFilter: function (data, type) { return $.validate.unique(data); }
                 }
-        	},
+            },
         },
         messages: {
-            "username": {
-                required: "请输入用户名称",
-                remote: "用户已经存在"
-            },
-            "email": {
-                required: "请输入邮箱",
-                remote: "Email已经存在"
-            },
-            "mobile":{
-                required: "请输入手机号码",
-                remote: "手机号码已经存在"
-            }
+            "username": { required: "请输入用户名称", remote: "用户已经存在" },
+            "email": { required: "请输入邮箱", remote: "Email已经存在" },
+            "mobile":{ required: "请输入手机号码", remote: "手机号码已经存在" }
         },
         focusCleanup: true
     });
-    
+
     function submitUserInfo() {
         if ($.validate.form()) {
             $.operate.saveModal("{{url_for('admin.sys.user.edit')}}", $('#form-user-edit').serialize());
         }
     }
-    
-    /*用户管理-修改密码*/
+
     $("#form-user-resetPwd").validate({
         onkeyup: false,
         rules:{
@@ -262,53 +233,22 @@
                     url: "{{url_for('admin.sys.user.check_pwd')}}",
                     type: "get",
                     dataType: "json",
-                    data: {
-                        password: function() {
-                            return $("input[name='oldPassword']").val();
-                        }
-                    }
+                    data: { password: function() { return $("input[name='oldPassword']").val(); } }
                 }
             },
-            newPassword: {
-                required: true,
-                minlength: 6,
-                maxlength: 20
-            },
-            confirmPassword: {
-                required: true,
-                equalTo: "#newPassword"
-            }
+            newPassword: { required: true, minlength: 6, maxlength: 20 },
+            confirmPassword: { required: true, equalTo: "#newPassword" }
         },
         messages: {
-            oldPassword: {
-                required: "请输入原密码",
-                remote: "原密码错误"
-            },
-            newPassword: {
-                required: "请输入新密码",
-                minlength: "密码不能小于6个字符",
-                maxlength: "密码不能大于20个字符"
-            },
-            confirmPassword: {
-                required: "请再次输入新密码",
-                equalTo: "两次密码输入不一致"
-            }
-
+            oldPassword: { required: "请输入原密码", remote: "原密码错误" },
+            newPassword: { required: "请输入新密码", minlength: "密码不能小于6个字符", maxlength: "密码不能大于20个字符" },
+            confirmPassword: { required: "请再次输入新密码", equalTo: "两次密码输入不一致" }
         },
         focusCleanup: true
     });
 
+    $("#form-sys-set").validate({ onkeyup: false, rules:{}, messages: {}, focusCleanup: true });
 
-    $("#form-sys-set").validate({
-        onkeyup: false,
-        rules:{
-        },
-        messages: {
-        },
-        focusCleanup: true
-    });
-
-    
     function submitChangPassword () {
         var chrtype = 0;
         var password = $("#newPassword").val();
@@ -316,6 +256,5 @@
             $.operate.saveModal("{{url_for('admin.sys.user.profile_reset_pwd')}}", $('#form-user-resetPwd').serialize());
         }
     }
-    
 </script>
 {% endblock %}

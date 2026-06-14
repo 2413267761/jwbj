@@ -43,7 +43,7 @@ a {
 
 a:hover {
     text-decoration: none;
-    color: #ea6f5a;
+    color: var(--bp-primary, #06a7ff);
 }
 
 .h1, h1 {
@@ -215,7 +215,7 @@ ul.checklist li {
 }
 
 .nav-item a.active {
-    color: #ea6f5a;
+    color: var(--bp-primary, #06a7ff);
 }
 
 
@@ -377,7 +377,7 @@ ul.checklist li {
 }
 
 .summary-list .cate {
-    color: #ea6f5a;
+    color: var(--bp-primary, #06a7ff);
 }
 
 .summary-list .cate:hover {
@@ -539,7 +539,7 @@ ul.checklist li {
 
 /* 鍏ㄦ枃鎼滅储 */
 .highlighted {
-    color: #ea6f5a;
+    color: var(--bp-primary, #06a7ff);
 }
 
 /*鍙嬫儏閾炬帴寮€濮�*/

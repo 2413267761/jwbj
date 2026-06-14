@@ -1,33 +1,34 @@
 {% extends 'tend/common/base.html' %}
+{% import "tend/macros/_moment_toolbar.html" as mt with context %}
 
 {% block title %}发布视频 - 轻松时刻 - {{config.H3BLOG_TITLE}}{% endblock %}
 
 {% block content %}
-<nav class="bp-breadcrumb">
-    <a href="{{ url_for('main.index') }}">首页</a>
-    <span>/</span>
-    <a href="{{ url_for('main.shorts_feed') }}">轻松时刻</a>
-    <span>/</span>
-    <span>发布</span>
-</nav>
-
-<div class="bp-moment-upload-card">
-    <div class="bp-moment-upload-header">
-        <h2><i class="fa fa-cloud-upload"></i> 发布到轻松时刻</h2>
-        <p>支持 mp4、webm，上传后将展示在轻松时刻推荐流中</p>
+<div class="bp-feature-page">
+<section class="bp-feature-hero bp-feature-hero--moment">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-cloud-upload"></i></div>
+        <div>
+            <h1>发布轻松时刻</h1>
+            <p>支持 mp4、webm，上传后将展示在推荐流中</p>
+        </div>
     </div>
-    <div class="bp-moment-upload-body">
+</section>
+
+{{ mt.moment_toolbar('upload') }}
+
+<div class="bp-feature-form-card bp-moment-upload-card">
+    <div class="bp-feature-form-section">
         <div class="bp-form-group">
-            <label>标题（可选）</label>
+            <label class="bp-form-label">标题（可选）</label>
             <input type="text" class="bp-form-control" id="shorts-title" maxlength="80" placeholder="给视频起个标题">
         </div>
         <div class="bp-form-group">
-            <label>描述（可选）</label>
-            <textarea class="bp-form-control" id="shorts-content" rows="3" maxlength="300"
-                placeholder="说点什么…"></textarea>
+            <label class="bp-form-label">描述（可选）</label>
+            <textarea class="bp-form-control" id="shorts-content" rows="3" maxlength="300" placeholder="说点什么…"></textarea>
         </div>
         <div class="bp-form-group">
-            <label>视频 <span class="text-danger">*</span></label>
+            <label class="bp-form-label">视频 <span class="text-danger">*</span></label>
             <div class="bp-life-upload-row">
                 <label class="bp-btn bp-btn-default bp-life-upload-btn">
                     <i class="fa fa-film"></i> 选择视频
@@ -37,8 +38,8 @@
             </div>
             <div class="bp-life-video-preview" id="shorts-video-preview"></div>
         </div>
-        <div id="shorts-result" class="bp-submit-result" style="display:none;"></div>
-        <div class="bp-life-form-footer">
+        <div id="shorts-result" class="bp-submit-result" hidden></div>
+        <div class="bp-feature-form-footer">
             <a href="{{ url_for('main.shorts_feed') }}" class="bp-btn bp-btn-default">取消</a>
             <button type="button" class="bp-btn bp-btn-primary" id="shorts-submit">
                 <i class="fa fa-send"></i> 发布
@@ -46,9 +47,10 @@
         </div>
     </div>
 </div>
+</div>
 {% endblock %}
 
 {% block js %}
 {{ super() }}
-<script src="{{url_for('main.static',filename='js/shorts_upload.js')}}?v=20250614b"></script>
+<script src="{{url_for('main.static',filename='js/shorts_upload.js')}}?v=20250617a"></script>
 {% endblock %}

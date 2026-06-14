@@ -4,29 +4,27 @@
 {% block title %}发布分享 - {{config.H3BLOG_TITLE}}{% endblock %}
 
 {% block content %}
-<nav class="bp-breadcrumb">
-    <a href="{{ url_for('main.index') }}">首页</a>
-    <span>/</span>
-    <a href="{{ url_for('main.life_index') }}">生活分享</a>
-    <span>/</span>
-    <span>发布</span>
-</nav>
+<div class="bp-feature-page">
+<section class="bp-feature-hero bp-feature-hero--life">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-edit"></i></div>
+        <div>
+            <h1>发布生活分享</h1>
+            <p>支持文字、图片（最多 9 张）和视频</p>
+        </div>
+    </div>
+</section>
 
 {{ lt.life_toolbar('new') }}
 
-<div class="bp-life-form-card">
-    <div class="bp-life-form-header">
-        <h2><i class="fa fa-edit"></i> 发布生活分享</h2>
-        <p>支持文字、图片（最多 9 张）和视频，发布后立即展示</p>
-    </div>
-    <div class="bp-life-form-body">
+<div class="bp-feature-form-card bp-life-form-card">
+    <div class="bp-feature-form-section">
         <div class="bp-form-group">
-            <label>文字内容</label>
-            <textarea class="bp-form-control" id="life-content" rows="5" maxlength="2000"
-                placeholder="说点什么…"></textarea>
+            <label class="bp-form-label">文字内容</label>
+            <textarea class="bp-form-control" id="life-content" rows="5" maxlength="2000" placeholder="说点什么…"></textarea>
         </div>
         <div class="bp-form-group">
-            <label>图片（最多 9 张）</label>
+            <label class="bp-form-label">图片（最多 9 张）</label>
             <div class="bp-life-upload-row">
                 <label class="bp-btn bp-btn-default bp-life-upload-btn">
                     <i class="fa fa-image"></i> 选择图片
@@ -37,7 +35,7 @@
             <div class="bp-life-preview" id="life-image-preview"></div>
         </div>
         <div class="bp-form-group">
-            <label>视频</label>
+            <label class="bp-form-label">视频</label>
             <div class="bp-life-upload-row">
                 <label class="bp-btn bp-btn-default bp-life-upload-btn">
                     <i class="fa fa-film"></i> 上传视频
@@ -53,8 +51,8 @@
                 <span><i class="fa fa-lock"></i> 仅自己可见（不展示在动态广场）</span>
             </label>
         </div>
-        <div id="life-result" class="bp-submit-result" style="display:none;"></div>
-        <div class="bp-life-form-footer">
+        <div id="life-result" class="bp-submit-result" hidden></div>
+        <div class="bp-feature-form-footer">
             <a href="{{ url_for('main.life_index') }}" class="bp-btn bp-btn-default">取消</a>
             <button type="button" class="bp-btn bp-btn-primary" id="life-submit">
                 <i class="fa fa-send"></i> 立即发布
@@ -62,9 +60,10 @@
         </div>
     </div>
 </div>
+</div>
 {% endblock %}
 
 {% block js %}
 {{ super() }}
-<script src="{{url_for('main.static',filename='js/life_share.js')}}?v=20250614"></script>
+<script src="{{url_for('main.static',filename='js/life_share.js')}}?v=20250617a"></script>
 {% endblock %}

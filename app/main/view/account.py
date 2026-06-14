@@ -17,7 +17,7 @@ from app.util import build_template_path, allowed_file, R, request_form_auto_fil
 from app.util.ali_send_msg import SendMsg
 from datetime import datetime, timedelta
 from app.ext import db,cache,csrf
-from app.model import User
+from app.model import Member
 
 def flash_success(msg):
     flash({'success':msg})
@@ -89,7 +89,7 @@ def email_verify():
         if cache.get(email) != yzm.upper():
             flash_error('验证码不正确')
             return redirect(url_for('main.account.email_verify'))
-        u = User.query.filter(User.email == email).first()
+        u = Member.query.filter(Member.email == email).first()
         user = current_user
         if u.id != user.id:
             flash_error('邮箱已存在，如账号忘记密码，请在登录界面找回密码')
@@ -110,7 +110,10 @@ def auto_vip_apy():
             # BasicaGNxIzojcGJrZGYyOnNoYTI1NjoyNjAwMDAkNDkzSUxOZkVOWElSemVUbyQxODFlYTI1ODI2MjY0MmQzODg4ZjAwMDU5ZThiZWUyOTBiY2E0ZjM0YTQxMjJkODNmODljZjM4YjQ2NjJkOGU0
             user_info = auth_decode(token)
             print(user_info)
-            u = User.query.filter(or_(User.username == user_info[0], User.email == user_info[0]),User.deleted == 0).first()
+            u = Member.query.filter(
+                or_(Member.username == user_info[0], Member.email == user_info[0]),
+                Member.deleted == 0,
+            ).first()
             if u and u.password_hash == user_info[1]:
                 print('执行登录')
                 login_user(user=u)
@@ -180,7 +183,7 @@ def password_reset():
         email = request.form.get('email','')
         password = request.form.get('password','')
         yzm = request.form.get('yzm','')
-        user = User.query.filter(User.email == email,User.deleted == 0).first()
+        user = Member.query.filter(Member.email == email, Member.deleted == 0).first()
         if cache.get(email) != yzm:
             flash_error('验证码错误')
             return render_template(build_template_path(tpl_profix + 'password_reset.html'))
@@ -213,3 +216,22 @@ def favorites():
         order = {aid: i for i, aid in enumerate(article_ids)}
         articles.sort(key=lambda a: order.get(a.id, 999))
     return render_template(build_template_path(tpl_profix + 'favorites.html'), articles=articles)
+
+
+@account_bp.route('/history')
+@login_required
+def history():
+    from app.model.extras import ArticleReadHistory
+    from app.model import Article
+    rows = ArticleReadHistory.query.filter_by(user_id=current_user.id).order_by(
+        ArticleReadHistory.last_read_at.desc(),
+    ).limit(30).all()
+    articles = []
+    if rows:
+        order = {r.article_id: i for i, r in enumerate(rows)}
+        articles = Article.query.filter(
+            Article.id.in_([r.article_id for r in rows]),
+            Article.deleted == 0,
+        ).all()
+        articles.sort(key=lambda a: order.get(a.id, 999))
+    return render_template(build_template_path(tpl_profix + 'history.html'), articles=articles)

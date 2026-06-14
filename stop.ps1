@@ -22,6 +22,13 @@ if ($conn) {
     $stopped = $true
 }
 
+$conn = Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($conn) {
+    Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue
+    Write-Host "已停止占用 5001 端口的进程 PID=$($conn.OwningProcess)"
+    $stopped = $true
+}
+
 if (-not $stopped) {
     Write-Host "未发现正在运行的服务"
 }

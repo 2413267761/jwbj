@@ -9,9 +9,10 @@ from app.util.model import query_model
 from app.ext import db
 
 from app.admin import admin
-from app.model import Menu, Role, User, Article, Category, FriendlyLink, Tag
+from app.model import Menu, Role, User, Member, Article, Category, FriendlyLink, Tag
 from app.util import Row
 from app.ext import cache
+from app.util.blog_url import resolve_menu_blank_url, get_blog_public_url
 import json
 from sqlalchemy import func
 
@@ -27,7 +28,7 @@ def reMenus(db_menus, parent_id):
             menu.perms = m.perms
             menu.target = m.target
             menu.menu_type = m.menu_type
-            menu.url = m.url
+            menu.url = resolve_menu_blank_url(m.url) if m.target == 'menuBlank' else m.url
             menu.visible = m.visible
             menu.icon = m.icon
             menu.is_refresh = m.is_refresh
@@ -102,13 +103,21 @@ def unlockscreen():
 
     return R.error(msg='密码不正确请重新输入')
 
+@admin.get('/preview-site/')
+@login_required
+@admin_required
+def preview_site():
+    """侧栏「预览网站」：跳转到博客端"""
+    return redirect(get_blog_public_url() + '/')
+
+
 @admin.get('/dashboard')
 @login_required
 @admin_required
 def dashboard():
     """管理后台首页面板"""
     # 基础统计数据
-    user_count = User.query.count()
+    user_count = Member.query.filter(Member.deleted == 0).count()
     role_count = Role.query.count()
     menu_count = Menu.query.count()
     
@@ -117,7 +126,7 @@ def dashboard():
     category_count = Category.query.count()
     link_count = FriendlyLink.query.count()
     tag_count = Tag.query.count()
-    vip_count = User.query.filter(User.user_type=='vip').count()
+    vip_count = Member.query.filter(Member.user_type == 'vip', Member.deleted == 0).count()
     from app.model import Comment
     comment_count = Comment.query.count()
     pending_comments = Comment.query.filter(Comment.status == 0).count() if hasattr(Comment, 'status') else 0

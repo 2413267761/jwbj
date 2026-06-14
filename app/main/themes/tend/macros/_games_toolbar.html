@@ -1,0 +1,12 @@
+{% macro games_toolbar(active='') %}
+<div class="bp-feature-toolbar">
+    <a class="bp-feature-tool-btn {{'is-active' if active == 'hub' else ''}}" href="{{ url_for('main.games.index') }}">
+        <i class="fa fa-th-large"></i> 游戏大厅
+    </a>
+    {% for g in games %}
+    <a class="bp-feature-tool-btn {{'is-active' if active == g.slug else ''}}" href="{{ url_for('main.games.play', slug=g.slug) }}">
+        <i class="fa {{ g.icon }}"></i> {{ g.name }}
+    </a>
+    {% endfor %}
+</div>
+{% endmacro %}

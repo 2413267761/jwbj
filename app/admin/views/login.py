@@ -50,17 +50,19 @@ def login():
                 return render_template('admin/login.html', loginForm=login_form)
             
             u = User.query.filter_by(username=login_form.username.data.strip()).first()
+            if u is None:
+                login_log.state = 0
+                login_log.msg = '帐号未注册！'
+                flash({'error': '帐号未注册！'})
+                db.session.add(login_log)
+                return render_template('admin/login.html', loginForm=login_form)
             if u.user_type != 'admin':
                 login_log.state = 0
                 login_log.msg = '非管理员账号!'
                 flash({'error': '非管理员账号!'})
                 db.session.add(login_log)
                 return render_template('admin/login.html', loginForm=login_form)
-            if u is None:
-                login_log.state = 0
-                login_log.msg = '帐号未注册！'
-                flash({'error': '帐号未注册！'})
-            elif u is not None and u.verify_password(login_form.password.data.strip()) and u.status == 0:
+            if u.verify_password(login_form.password.data.strip()) and u.status == 0:
                 login_log.msg = '登录成功'
                 login_user(user=u, remember=login_form.remember_me.data)
                 db.session.add(login_log)

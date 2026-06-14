@@ -17,7 +17,7 @@
     <link href="{{url_for('admin.static',filename='css/style.css')}}" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='css/skins.css')}}" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='ruoyi/css/ry-ui.css')}}?v=4.6.1" rel="stylesheet"/>
-    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250616admin3" rel="stylesheet"/>
+    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250618tab" rel="stylesheet"/>
 </head>
 <body class="fixed-sidebar full-height-layout gray-bg bp-admin-frame" style="overflow: hidden">
 <div id="wrapper">
@@ -142,8 +142,8 @@
 <script src="{{url_for('admin.static',filename='ajax/libs/blockUI/jquery.blockUI.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/layer/layer.min.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ruoyi/js/ry-ui.js')}}?v=4.6.1"></script>
-<script src="{{url_for('admin.static',filename='ruoyi/js/common.js')}}?v=4.6.1"></script>
-<script src="{{url_for('admin.static',filename='ruoyi/index.js')}}?v=20201208"></script>
+<script src="{{url_for('admin.static',filename='ruoyi/js/common.js')}}?v=20250618tab"></script>
+<script src="{{url_for('admin.static',filename='ruoyi/index.js')}}?v=20250618preview"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/fullscreen/jquery.fullscreen.js')}}"></script>
 <script>
 window.history.forward(1);
@@ -198,9 +198,10 @@ function toggleMenu() {
 
 /** 刷新时访问路径页签 */
 function applyPath(url) {
-	$('a[href$="' + decodeURI(url) + '"]').click();
-	if (!$('a[href$="' + url + '"]').hasClass("noactive")) {
-	    $('a[href$="' + url + '"]').parent("li").addClass("selected").parents("li").addClass("active").end().parents("ul").addClass("in");
+	var $link = $('a[href$="' + decodeURI(url) + '"]').first();
+	$link.click();
+	if (!$link.hasClass("noactive")) {
+	    $link.parent("li").addClass("selected").parents("li").addClass("active").end().parents("ul").addClass("in");
 	}
 }
 

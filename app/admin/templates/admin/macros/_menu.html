@@ -3,7 +3,7 @@
 {% for menu in menus %}
 	{% if not menu.parent_id %}
 		<li>
-			<a class="{{menu.target}}" href="{{menu.url}}" data-refresh="false">
+			<a class="{{menu.target}}" href="{{menu.url}}" data-refresh="false" title="{{menu.name}}">
                 <i class="{{menu.icon}}"></i>
                 <span class="nav-label">{{menu.name}}</span>
                 {% if menu.children | length > 0 %}
@@ -14,7 +14,7 @@
                 {% for m1 in menu.children %}
                 {% if m1.children | length > 0  and m1.menu_type != 'F' %}
                 <li>
-                    <a {% if m1.menu_type == 'C' %} class="{{m1.target}}" {% endif %} href="{{m1.url}}" data-refresh="false">
+                    <a {% if m1.menu_type == 'C' %} class="{{m1.target}}" {% endif %} href="{{m1.url}}" data-refresh="false" title="{{m1.name}}">
                         <i class="{{m1.icon}}"></i>
                         <span class="nav-label">{{m1.name}}</span>
                         {% if m1.menu_type == 'M'%}
@@ -25,7 +25,7 @@
                         {% for m2 in m1.children %}
                         {% if m2.menu_type != 'F' %}
                         <li>
-                            <a class="{{m2.target}}" href="{{m2.url}}" data-refresh="{{'true' if m2.is_refresh == 0 else 'false'}}">
+                            <a class="{{m2.target}}" href="{{m2.url}}" data-refresh="{{'true' if m2.is_refresh == 0 else 'false'}}" title="{{m2.name}}">
                                 <i class="{{m2.icon}}"></i>
                                 <span class="nav-label">{{m2.name}}</span>
                             </a>
@@ -36,7 +36,7 @@
                 </li>
                 {% else%}
                 <li>
-                    <a class="{{m1.target}}" href="{{m1.url}}" data-refresh="{{'true' if m1.is_refresh == 0 else 'false'}}">{{m1.name}}</a>
+                    <a class="{{m1.target}}" href="{{m1.url}}" data-refresh="{{'true' if m1.is_refresh == 0 else 'false'}}" title="{{m1.name}}">{{m1.name}}</a>
                 </li>
                 {% endif %}
                 {% endfor %}

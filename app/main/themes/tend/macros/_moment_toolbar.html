@@ -1,0 +1,15 @@
+{% macro moment_toolbar(active='') %}
+<div class="bp-feature-toolbar">
+    <a class="bp-feature-tool-btn {{'is-active' if active == 'feed' else ''}}" href="{{ url_for('main.shorts_feed') }}">
+        <i class="fa fa-compass"></i> 推荐
+    </a>
+    <a class="bp-feature-tool-btn {{'is-active' if active == 'mine' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.shorts_mine') }}{% else %}{{ url_for('main.login', next=url_for('main.shorts_mine')) }}{% endif %}">
+        <i class="fa fa-heart"></i> 我的时刻
+    </a>
+    <a class="bp-feature-tool-btn bp-feature-tool-btn--primary {{'is-active' if active == 'upload' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.shorts_upload_page') }}{% else %}{{ url_for('main.login', next=url_for('main.shorts_upload_page')) }}{% endif %}">
+        <i class="fa fa-cloud-upload"></i> 发布视频
+    </a>
+</div>
+{% endmacro %}

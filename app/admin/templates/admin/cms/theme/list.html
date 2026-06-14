@@ -1,17 +1,20 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block css %}
 {{super()}}
 <style>
     .ibox.border-success {
-        border: 2px solid #28a745 !important;
-        box-shadow: 0 0 10px rgba(40, 167, 69, 0.2);
+        border: 2px solid var(--bp-primary) !important;
+        box-shadow: 0 4px 16px rgba(6, 167, 255, 0.2) !important;
+        border-radius: var(--bp-radius-lg) !important;
     }
 </style>
 {% endblock %}
 {% block body %}
 
-<body class="gray-bg">
+<body class="gray-bg bp-admin-inner">
     <div class="container-div">
+        {{ hero.list_hero('fa-paint-brush', '网站主题', '扫描、预览与切换前台博客主题') }}
         <div class="row">
             <div class="col-sm-12 search-collapse">
                 <form id="role-form">

@@ -1,7 +1,9 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block body %}
 <body class="gray-bg bp-admin-inner">
     <div class="container-div">
+        {{ hero.list_hero('fa-balance-scale', '真理区论点', '审核与管理用户发表的论点', 'debate') }}
         <div class="row">
             <div class="col-sm-12 search-collapse">
                 <form id="debate-topic-form">

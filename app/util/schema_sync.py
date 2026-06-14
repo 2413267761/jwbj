@@ -27,6 +27,12 @@ _LIFE_SHARE_COLS = {
     'comment_count': 'INT DEFAULT 0',
 }
 
+_MEMBER_COLS = {
+    'email': "VARCHAR(64) DEFAULT ''",
+    'user_type': "VARCHAR(64) DEFAULT 'member'",
+    'vip_deadline': 'DATETIME DEFAULT NULL',
+}
+
 
 def sync_feature_schema():
     """创建新表并补齐扩展字段"""
@@ -49,4 +55,9 @@ def sync_feature_schema():
         for name, ddl in _LIFE_SHARE_COLS.items():
             if name not in existing:
                 db.session.execute(text(f'ALTER TABLE cms_life_share ADD COLUMN {name} {ddl}'))
+    if insp.has_table('member'):
+        existing = {c['name'] for c in insp.get_columns('member')}
+        for name, ddl in _MEMBER_COLS.items():
+            if name not in existing:
+                db.session.execute(text(f'ALTER TABLE member ADD COLUMN {name} {ddl}'))
     db.session.commit()

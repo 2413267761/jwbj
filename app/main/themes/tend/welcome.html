@@ -1,0 +1,216 @@
+{% extends 'tend/common/base.html' %}
+
+{% import "tend/macros/_brand_logo.html" as logo %}
+
+{% block title %}{{ config.H3BLOG_TITLE }} - 欢迎{% endblock %}
+
+{% block body_class %}bp-no-sidebar bp-welcome-layout{% endblock %}
+
+{% block qq_dock %}{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block aside %}{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block main %}
+
+{% set stats = get_site_stats() %}
+
+<div class="bp-welcome">
+
+    <div class="bp-welcome-bg" aria-hidden="true">
+
+        <span class="bp-welcome-orb bp-welcome-orb--1"></span>
+
+        <span class="bp-welcome-orb bp-welcome-orb--2"></span>
+
+        <span class="bp-welcome-orb bp-welcome-orb--3"></span>
+
+        <div class="bp-welcome-grid"></div>
+
+    </div>
+
+
+
+    <div class="bp-welcome-shell">
+
+        <header class="bp-welcome-top">
+
+            {{ logo.brand_logo('md', none) }}
+
+            <div class="bp-welcome-top-actions">
+
+                <a class="bp-btn bp-btn-outline" href="{{ url_for('main.regist') }}">注册</a>
+
+                <a class="bp-btn bp-btn-primary" href="{{ url_for('main.login', next=url_for('main.index')) }}">登录</a>
+
+            </div>
+
+        </header>
+
+
+
+        <section class="bp-welcome-hero">
+
+            <div class="bp-welcome-hero-copy">
+
+                <span class="bp-welcome-badge"><i class="fa fa-lock"></i> 会员专属空间</span>
+
+                <h1>登录后，开启你的<br><em>阅读之旅</em></h1>
+
+                <p class="bp-welcome-lead">
+
+                    {{ config.H3BLOG_DESCRIPTION or '精选文章、专题栏目、社区互动与 VIP 内容，登录即可进入完整博客首页。' }}
+
+                </p>
+
+                <div class="bp-welcome-cta">
+
+                    <a class="bp-btn bp-btn-primary bp-welcome-cta-main" href="{{ url_for('main.login', next=url_for('main.index')) }}">
+
+                        <i class="fa fa-sign-in"></i> 立即登录
+
+                    </a>
+
+                    <a class="bp-btn bp-btn-outline" href="{{ url_for('main.regist') }}">
+
+                        <i class="fa fa-user-plus"></i> 免费注册
+
+                    </a>
+
+                </div>
+
+                <ul class="bp-welcome-stats">
+
+                    <li><strong>{{ stats.articles }}</strong><span>篇文章</span></li>
+
+                    <li><strong>{{ stats.views }}</strong><span>次阅读</span></li>
+
+                    <li><strong>{{ stats.comments }}</strong><span>条评论</span></li>
+
+                </ul>
+
+            </div>
+
+
+
+            <div class="bp-welcome-preview">
+
+                <div class="bp-welcome-preview-card">
+
+                    <div class="bp-welcome-preview-head">
+
+                        <span></span><span></span><span></span>
+
+                        <em>博客首页预览</em>
+
+                    </div>
+
+                    <div class="bp-welcome-preview-body">
+
+                        <div class="bp-welcome-preview-hero"></div>
+
+                        <div class="bp-welcome-preview-row">
+
+                            <div class="bp-welcome-preview-block"></div>
+
+                            <div class="bp-welcome-preview-block"></div>
+
+                            <div class="bp-welcome-preview-block"></div>
+
+                            <div class="bp-welcome-preview-block"></div>
+
+                        </div>
+
+                        <div class="bp-welcome-preview-list">
+
+                            <div class="bp-welcome-preview-item"></div>
+
+                            <div class="bp-welcome-preview-item"></div>
+
+                            <div class="bp-welcome-preview-item"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="bp-welcome-preview-lock">
+
+                        <i class="fa fa-lock"></i>
+
+                        <p>登录后解锁完整首页</p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <section class="bp-welcome-features">
+
+            <div class="bp-welcome-feature">
+
+                <i class="fa fa-book"></i>
+
+                <h3>精选文章</h3>
+
+                <p>专题栏目、热门推荐与深度阅读</p>
+
+            </div>
+
+            <div class="bp-welcome-feature">
+
+                <i class="fa fa-heart"></i>
+
+                <h3>收藏历史</h3>
+
+                <p>收藏文章、同步阅读记录</p>
+
+            </div>
+
+            <div class="bp-welcome-feature">
+
+                <i class="fa fa-diamond"></i>
+
+                <h3>VIP 内容</h3>
+
+                <p>会员专属文章与高级功能</p>
+
+            </div>
+
+            <div class="bp-welcome-feature">
+
+                <i class="fa fa-comments"></i>
+
+                <h3>社区互动</h3>
+
+                <p>评论、投稿与社区模块</p>
+
+            </div>
+
+        </section>
+
+
+
+        <footer class="bp-welcome-foot">
+
+            <span>&copy; {{ config.H3BLOG_TITLE }}</span>
+
+            <a href="{{ url_for('main.login', next=url_for('main.index')) }}">已有账号？去登录</a>
+
+        </footer>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block qq_dock_js %}{% endblock %}
+

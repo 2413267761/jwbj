@@ -1,0 +1,63 @@
+{% if config.H3BLOG_DEBATE %}
+{% set debate_topics = get_hot_debate_topics(3) %}
+{% if debate_topics %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-comments"></i> 真理区热议</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for t in debate_topics %}
+            <li>
+                <a href="{{ url_for('main.debate_detail', topic_id=t.id) }}" title="{{ t.title }}">
+                    <span>{{ t.title | truncate(20) }}</span>
+                    <span class="bp-count">{{ t.reply_count }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        <a class="bp-widget-more" href="{{ url_for('main.debate_index') }}">进入真理区 →</a>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if config.H3BLOG_LIFE_SHARE %}
+{% set life_items = get_recent_life_shares(3) %}
+{% if life_items %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-camera"></i> 生活动态</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for item in life_items %}
+            <li>
+                <a href="{{ url_for('main.life_detail', item_id=item.id) }}">
+                    <span>{{ (item.content or '生活分享') | truncate(18) }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if config.H3BLOG_SHORT_VIDEO %}
+{% set short_items = get_recent_shorts(3) %}
+{% if short_items %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-play-circle"></i> 轻松时刻</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for item in short_items %}
+            <li>
+                <a href="{{ url_for('main.shorts_feed') }}">
+                    <span>{{ (item.title or '短视频') | truncate(18) }}</span>
+                    <span class="bp-count"><i class="fa fa-eye"></i> {{ item.vc or 0 }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        <a class="bp-widget-more" href="{{ url_for('main.shorts_feed') }}">刷短视频 →</a>
+    </div>
+</div>
+{% endif %}
+{% endif %}

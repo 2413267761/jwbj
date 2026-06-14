@@ -74,7 +74,7 @@ $(window).bind("load resize", function() {
 
 function syncMenuTab(dataId) {
 	if(isLinkage) {
-        var $dataObj = $('a[href$="' + decodeURI(dataId) + '"]');
+        var $dataObj = $('a[href$="' + decodeURI(dataId) + '"]').first();
         if ($dataObj.attr("class") != null && !$dataObj.hasClass("noactive")) {
             $('.nav ul').removeClass("in");
             $dataObj.parents("ul").addClass("in")
@@ -262,11 +262,11 @@ $(function() {
         // 获取标识数据
         var dataUrl = $(this).attr('href'),
         dataIndex = $(this).data('index'),
-        menuName = $.trim($(this).text()),
+        menuName = getMenuItemName($(this)),
         isRefresh = $(this).data("refresh"),
         flag = true;
 
-        var $dataObj = $('a[href$="' + decodeURI(dataUrl) + '"]');
+        var $dataObj = $('a[href$="' + decodeURI(dataUrl) + '"]').first();
         if (!$dataObj.hasClass("noactive")) {
             $('.tab-pane li').removeClass("active");
             $('.nav ul').removeClass("in");
@@ -302,7 +302,7 @@ $(function() {
         });
         // 选项卡菜单不存在
         if (flag) {
-            var str = '<a href="javascript:;" class="active menuTab" data-id="' + dataUrl + '">' + menuName + ' <i class="fa fa-times-circle"></i></a>';
+            var str = buildMenuTabHtml(dataUrl, menuName);
             $('.menuTab').removeClass('active');
 
             // 添加选项卡对应的iframe
@@ -325,6 +325,12 @@ $(function() {
     function menuBlank() {
     	// 新窗口打开外网以http://开头，如http://ruoyi.vip
     	var dataUrl = $(this).attr('href');
+    	if (!dataUrl) {
+    	    return false;
+    	}
+    	if (dataUrl.indexOf('http://') !== 0 && dataUrl.indexOf('https://') !== 0) {
+    	    dataUrl = window.location.origin + (dataUrl.charAt(0) === '/' ? dataUrl : '/' + dataUrl);
+    	}
     	window.open(dataUrl);
     	return false;
     }
@@ -556,7 +562,7 @@ $(function() {
     window.onhashchange = function() {
         var hash = location.hash;
         var url = hash.substring(1, hash.length);
-        $('a[href$="' + url + '"]').click();
+        $('a[href$="' + url + '"]').first().click();
     };
 
     // 右键菜单实现

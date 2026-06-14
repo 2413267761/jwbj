@@ -1,7 +1,9 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block body %}
 <body class="gray-bg bp-admin-inner">
     <div class="container-div">
+        {{ hero.list_hero('fa-play-circle', '轻松时刻', '审核与管理用户上传的短视频', 'moment') }}
         <div class="row">
             <div class="col-sm-12 search-collapse">
                 <form id="short-video-form">

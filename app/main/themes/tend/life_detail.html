@@ -1,17 +1,23 @@
 {% extends 'tend/common/base.html' %}
+{% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+{% import "tend/macros/_debate_toolbar.html" as dt with context %}
+{% import "tend/macros/_life_toolbar.html" as lt with context %}
 
 {% block title %}生活分享详情 - {{config.H3BLOG_TITLE}}{% endblock %}
 
 {% block content %}
+<div class="bp-feature-page">
 <nav class="bp-breadcrumb">
-    <a href="{{ url_for('main.index') }}">首页</a>
-    <span>/</span>
+    <a href="{{ url_for('main.index') }}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
     <a href="{{ url_for('main.life_index') }}">生活分享</a>
-    <span>/</span>
-    <span>详情</span>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">详情</span>
 </nav>
 
-<article class="bp-life-detail" data-life-id="{{ item.id }}">
+{{ lt.life_toolbar('list') }}
+
+<article class="bp-life-card bp-life-detail" data-life-id="{{ item.id }}">
     <div class="bp-life-card-head">
         <img class="bp-life-avatar" src="{{url_for('main.static', filename='img/avatar.png')}}" alt="">
         <div class="bp-life-meta">
@@ -78,13 +84,14 @@
     </div>
     {% else %}
     <p class="bp-life-comment-login">
-        <a href="{{ url_for('main.login', next=request.path) }}">登录</a> 后参与评论
+        <a href="{{ url_for('main.login', next=request.path + '#life-comments') }}">登录</a> 后参与评论
     </p>
     {% endif %}
 </section>
+</div>
 {% endblock %}
 
 {% block js %}
 {{ super() }}
-<script src="{{url_for('main.static',filename='js/life_detail.js')}}?v=20250614"></script>
+<script src="{{url_for('main.static',filename='js/life_detail.js')}}?v=20250617a"></script>
 {% endblock %}

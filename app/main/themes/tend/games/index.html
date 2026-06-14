@@ -1,0 +1,41 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_games_toolbar.html" as gt with context %}
+
+{% block title %}游戏专区 - {{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+
+{% block css %}
+{{ super() }}
+<link href="{{url_for('main.static',filename='css/games.css')}}?v=20250617c" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="bp-feature-page">
+<section class="bp-feature-hero bp-feature-hero--game">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-gamepad"></i></div>
+        <div>
+            <span class="bp-feature-hero-badge"><i class="fa fa-smile-o"></i> 放松一下</span>
+            <h1>游戏专区</h1>
+            <p>纯网页小游戏，无需下载，即开即玩</p>
+        </div>
+    </div>
+    <div class="bp-feature-hero-stats">
+        <div class="bp-feature-stat"><strong>{{ games|length }}</strong><span>款游戏</span></div>
+    </div>
+</section>
+
+{{ gt.games_toolbar('hub') }}
+
+<div class="bp-game-grid">
+    {% for g in games %}
+    <a class="bp-game-card" href="{{ url_for('main.games.play', slug=g.slug) }}">
+        <div class="bp-game-card-icon"><i class="fa {{ g.icon }}"></i></div>
+        <h3>{{ g.name }}</h3>
+        <p>{{ g.desc }}</p>
+        <span class="bp-game-card-play">开始游戏 <i class="fa fa-play"></i></span>
+    </a>
+    {% endfor %}
+</div>
+</div>
+{% endblock %}

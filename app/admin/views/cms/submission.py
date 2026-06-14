@@ -1,7 +1,7 @@
 """投稿审核"""
 from datetime import datetime
 
-from flask import render_template, request, jsonify, Blueprint
+from flask import render_template, request, jsonify, Blueprint, url_for
 from flask_login.utils import login_required
 
 from app.util.permission import admin_perm
@@ -9,7 +9,8 @@ from app.util import R
 from app.ext import db
 
 from app.admin.views.cms import cms_bp
-from app.model import Article, User, Category
+from app.model import Article, Category
+from app.util.user_resolve import member_username_map
 
 bp = Blueprint('submission', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/submission')
@@ -48,11 +49,8 @@ def list_data():
     total = q.count()
     rows = q.order_by(Article.ctime.desc(), Article.id.desc()).offset((page - 1) * size).limit(size).all()
 
-    user_map = {}
     uids = {a.create_by for a in rows if a.create_by}
-    if uids:
-        for u in User.query.filter(User.id.in_(uids)).all():
-            user_map[u.id] = u.username
+    user_map = member_username_map(uids)
 
     cat_map = {}
     cids = {a.category_id for a in rows if a.category_id}
@@ -87,6 +85,7 @@ def approve():
         return R.error(msg='请选择投稿')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     articles = _base_query().filter(Article.id.in_(id_list)).all()
+    from app.main.view.features import notify_user
     for a in articles:
         a.review_status = 1
         a.state = 1
@@ -95,6 +94,12 @@ def approve():
             a.publish_time = datetime.now()
         if not a.name:
             a.name = str(a.id)
+        if a.create_by:
+            notify_user(
+                a.create_by, '投稿已通过',
+                f'《{a.title}》已发布',
+                url_for('main.article', name=a.name),
+            )
     db.session.commit()
     return R.success(msg=f'已通过 {len(articles)} 篇')
 
@@ -109,10 +114,17 @@ def reject():
         return R.error(msg='请选择投稿')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     articles = _base_query().filter(Article.id.in_(id_list)).all()
+    from app.main.view.features import notify_user
     for a in articles:
         a.review_status = 2
         a.state = 0
         a.reject_reason = reason
+        if a.create_by:
+            notify_user(
+                a.create_by, '投稿未通过',
+                reason or '请修改后重新提交',
+                url_for('main.submit_mine'),
+            )
     db.session.commit()
     return R.success(msg=f'已拒绝 {len(articles)} 篇')
 

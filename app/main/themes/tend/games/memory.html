@@ -1,0 +1,25 @@
+{% extends 'tend/games/_play_base.html' %}
+
+{% block game_score %}
+<span id="game-score-label">步数</span><strong id="game-score">0</strong>
+{% endblock %}
+
+{% block game_stage %}
+<div class="bp-game-memory" id="game-memory"></div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box">
+        <h3>恭喜过关！</h3>
+        <p>共用了 <strong id="overlay-moves">0</strong> 步</p>
+        <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-restart-top"><i class="fa fa-refresh"></i> 重新开始</button>
+<span class="bp-game-control-hint">点击翻牌，配对相同图案</span>
+{% endblock %}
+
+{% block game_js %}
+<script src="{{url_for('main.static',filename='js/games/memory.js')}}?v=20250617b"></script>
+{% endblock %}

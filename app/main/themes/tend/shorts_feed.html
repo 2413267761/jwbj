@@ -1,4 +1,5 @@
 {% extends 'tend/common/base.html' %}
+{% import "tend/macros/_moment_toolbar.html" as mt with context %}
 {% import "tend/macros/_moment_card.html" as moment with context %}
 
 {% block title %}轻松时刻 - {{config.H3BLOG_TITLE}}{% endblock %}
@@ -6,54 +7,28 @@
 {% block aside %}{% endblock %}
 
 {% block content %}
+<div class="bp-feature-page">
 {% if not shorts_enabled %}
 <div class="bp-card"><div class="bp-card-body">轻松时刻功能暂未开放。</div></div>
 {% else %}
 
-<section class="bp-moment-hero">
-    <div class="bp-moment-hero-bg"></div>
-    <div class="bp-moment-hero-inner">
-        <div class="bp-moment-hero-text">
-            <span class="bp-moment-hero-badge"><i class="fa fa-leaf"></i> 放松一下</span>
+{% set stats = get_shorts_stats() %}
+<section class="bp-feature-hero bp-feature-hero--moment">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-play-circle"></i></div>
+        <div>
+            <span class="bp-feature-hero-badge"><i class="fa fa-leaf"></i> 放松一下</span>
             <h1>轻松时刻</h1>
-            <p>像 B 站一样浏览精彩短片，点击卡片即可全屏播放。</p>
-            <div class="bp-moment-hero-stats">
-                <div class="bp-moment-stat"><strong>{{ total_count or 0 }}</strong><span>支视频</span></div>
-                <div class="bp-moment-stat"><strong>{{ total_views or 0 }}</strong><span>次播放</span></div>
-            </div>
-        </div>
-        <div class="bp-moment-hero-actions">
-            {% if current_user.is_authenticated %}
-            <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary">
-                <i class="fa fa-cloud-upload"></i> 发布视频
-            </a>
-            <a href="{{ url_for('main.shorts_mine') }}" class="bp-moment-btn bp-moment-btn--ghost">
-                <i class="fa fa-user-circle"></i> 我的时刻
-            </a>
-            {% else %}
-            <a href="{{ url_for('main.login', next=url_for('main.shorts_feed')) }}" class="bp-moment-btn bp-moment-btn--primary">
-                <i class="fa fa-sign-in"></i> 登录后发布
-            </a>
-            {% endif %}
+            <p>像 B 站一样浏览精彩短片，点击卡片即可全屏播放</p>
         </div>
     </div>
-    <div class="bp-moment-hero-deco bp-moment-hero-deco--1"></div>
-    <div class="bp-moment-hero-deco bp-moment-hero-deco--2"></div>
+    <div class="bp-feature-hero-stats">
+        <div class="bp-feature-stat"><strong>{{ stats.videos }}</strong><span>支视频</span></div>
+        <div class="bp-feature-stat"><strong>{{ stats.views }}</strong><span>次播放</span></div>
+    </div>
 </section>
 
-<div class="bp-moment-toolbar">
-    <div class="bp-moment-tabs">
-        <button type="button" class="bp-moment-tab is-active" data-tab="all"><i class="fa fa-compass"></i> 推荐</button>
-        {% if current_user.is_authenticated %}
-        <a href="{{ url_for('main.shorts_mine') }}" class="bp-moment-tab"><i class="fa fa-heart"></i> 我的</a>
-        {% endif %}
-    </div>
-    {% if current_user.is_authenticated %}
-    <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-upload-link">
-        <i class="fa fa-plus-circle"></i> 上传
-    </a>
-    {% endif %}
-</div>
+{{ mt.moment_toolbar('feed') }}
 
 <div class="bp-moment-grid-wrap">
     <div class="bp-moment-grid" id="moment-grid" data-feed-url="{{ feed_url }}">
@@ -62,20 +37,20 @@
         {{ moment.moment_card(item) }}
         {% endfor %}
         {% else %}
-        <div class="bp-moment-empty">
-            <div class="bp-moment-empty-icon"><i class="fa fa-film"></i></div>
+        <div class="bp-feature-empty bp-feature-empty--wide">
+            <div class="bp-feature-empty-icon"><i class="fa fa-film"></i></div>
             <h3>还没有轻松时刻</h3>
             <p>成为第一个分享美好瞬间的人吧</p>
             {% if current_user.is_authenticated %}
-            <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary">发布第一条</a>
+            <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-btn bp-btn-primary">发布第一条</a>
             {% else %}
-            <a href="{{ url_for('main.login', next=url_for('main.shorts_upload_page')) }}" class="bp-moment-btn bp-moment-btn--primary">登录后发布</a>
+            <a href="{{ url_for('main.login', next=url_for('main.shorts_upload_page')) }}" class="bp-btn bp-btn-primary">登录后发布</a>
             {% endif %}
         </div>
         {% endif %}
     </div>
     <div class="bp-moment-loadmore" id="moment-loadmore" {% if not items or items|length < 24 %}style="display:none"{% endif %}>
-        <button type="button" class="bp-moment-btn bp-moment-btn--ghost" id="moment-load-btn">加载更多</button>
+        <button type="button" class="bp-btn bp-btn-default" id="moment-load-btn">加载更多</button>
     </div>
 </div>
 
@@ -134,6 +109,7 @@
 </div>
 
 {% endif %}
+</div>
 {% endblock %}
 
 {% block js %}
@@ -145,6 +121,6 @@
         loginUrl: "{{ url_for('main.login', next=url_for('main.shorts_feed')) }}"
     };
 </script>
-<script src="{{url_for('main.static',filename='js/shorts_feed.js')}}?v=20250614c"></script>
+<script src="{{url_for('main.static',filename='js/shorts_feed.js')}}?v=20250617a"></script>
 {% endif %}
 {% endblock %}

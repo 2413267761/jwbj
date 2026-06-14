@@ -5,11 +5,24 @@ from app.ext import db
 from app.model.common import BaseModel
 
 
+class ArticleReadHistory(db.Model):
+    """文章阅读历史"""
+    __tablename__ = 'cms_article_read_history'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    article_id = db.Column(db.Integer, db.ForeignKey('cms_article.id'), nullable=False, index=True)
+    last_read_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+    __table_args__ = (
+        db.UniqueConstraint('user_id', 'article_id', name='uq_user_article_read'),
+    )
+
+
 class ArticleFavorite(db.Model):
     """文章收藏"""
     __tablename__ = 'cms_article_favorite'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
     article_id = db.Column(db.Integer, db.ForeignKey('cms_article.id'), nullable=False, index=True)
     ctime = db.Column(db.DateTime, default=datetime.now)
 
@@ -22,12 +35,106 @@ class UserNotification(db.Model):
     """站内通知"""
     __tablename__ = 'cms_user_notification'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
     title = db.Column(db.String(120), default='')
     content = db.Column(db.String(500), default='')
     link = db.Column(db.String(300), default='')
     is_read = db.Column(db.Integer, default=0)
     ctime = db.Column(db.DateTime, default=datetime.now)
+
+
+class UserMessage(db.Model):
+    """会员私信"""
+    __tablename__ = 'cms_user_message'
+    id = db.Column(db.Integer, primary_key=True)
+    from_user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    to_user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    content = db.Column(db.String(500), nullable=False, default='')
+    is_read = db.Column(db.Integer, default=0)
+    ctime = db.Column(db.DateTime, default=datetime.now)
+
+    sender = db.relationship('Member', foreign_keys=[from_user_id], lazy=True)
+    receiver = db.relationship('Member', foreign_keys=[to_user_id], lazy=True)
+
+
+class FriendLink(db.Model):
+    """好友关系（user_lo_id < user_hi_id）"""
+    __tablename__ = 'cms_friend_link'
+    id = db.Column(db.Integer, primary_key=True)
+    user_lo_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    user_hi_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    ctime = db.Column(db.DateTime, default=datetime.now)
+
+    __table_args__ = (
+        db.UniqueConstraint('user_lo_id', 'user_hi_id', name='uq_friend_pair'),
+    )
+
+
+class FriendRequest(db.Model):
+    """好友申请"""
+    __tablename__ = 'cms_friend_request'
+    id = db.Column(db.Integer, primary_key=True)
+    from_user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    to_user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    message = db.Column(db.String(120), default='')
+    status = db.Column(db.Integer, default=0, comment='0待处理 1已同意 2已拒绝')
+    ctime = db.Column(db.DateTime, default=datetime.now)
+    utime = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+    sender = db.relationship('Member', foreign_keys=[from_user_id], lazy=True)
+    receiver = db.relationship('Member', foreign_keys=[to_user_id], lazy=True)
+
+    __table_args__ = (
+        db.UniqueConstraint('from_user_id', 'to_user_id', name='uq_friend_request_pair'),
+    )
+
+
+class ChatGroup(db.Model):
+    """群聊"""
+    __tablename__ = 'cms_chat_group'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(60), nullable=False, default='')
+    owner_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    avatar = db.Column(db.String(200), default='')
+    notice = db.Column(db.String(200), default='')
+    ctime = db.Column(db.DateTime, default=datetime.now)
+
+    owner = db.relationship('Member', foreign_keys=[owner_id], lazy=True)
+
+
+class ChatGroupMember(db.Model):
+    """群成员"""
+    __tablename__ = 'cms_chat_group_member'
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.Integer, db.ForeignKey('cms_chat_group.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    role = db.Column(db.Integer, default=0, comment='0成员 1管理员 2群主')
+    last_read_id = db.Column(db.Integer, default=0, comment='已读消息id')
+    ctime = db.Column(db.DateTime, default=datetime.now)
+
+    group = db.relationship(
+        'ChatGroup',
+        backref=db.backref('members', lazy='dynamic'),
+        lazy=True,
+    )
+    user = db.relationship('Member', lazy=True)
+
+    __table_args__ = (
+        db.UniqueConstraint('group_id', 'user_id', name='uq_chat_group_member'),
+    )
+
+
+class GroupMessage(db.Model):
+    """群消息"""
+    __tablename__ = 'cms_group_message'
+    id = db.Column(db.Integer, primary_key=True)
+    group_id = db.Column(db.Integer, db.ForeignKey('cms_chat_group.id'), nullable=False, index=True)
+    from_user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
+    content = db.Column(db.String(500), nullable=False, default='')
+    ctime = db.Column(db.DateTime, default=datetime.now)
+
+    group = db.relationship('ChatGroup', lazy=True)
+    sender = db.relationship('Member', lazy=True)
 
 
 class ArticleVersion(db.Model):
@@ -55,9 +162,9 @@ class DebateTopic(BaseModel):
     vc = db.Column(db.Integer, default=0, comment='浏览量')
 
     creator = db.relationship(
-        'User',
+        'Member',
         foreign_keys='DebateTopic.create_by',
-        primaryjoin='User.id==DebateTopic.create_by',
+        primaryjoin='Member.id==DebateTopic.create_by',
         lazy=True,
     )
 
@@ -72,8 +179,8 @@ class DebateReply(db.Model):
         backref=db.backref('debate_replies', lazy='dynamic', order_by='DebateReply.id.desc()'),
         lazy=True,
     )
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
-    user = db.relationship('User', backref=db.backref('debate_replies', lazy='dynamic'), lazy=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, default=0)
+    user = db.relationship('Member', backref=db.backref('debate_replies', lazy='dynamic'), lazy=True)
     content = db.Column(db.String(2048), default='')
     status = db.Column(db.Integer, default=1, comment='0待审 1通过 2拒绝')
     reply_id = db.Column(db.Integer, db.ForeignKey('cms_debate_reply.id'), default=None, comment='回复的评论id')
@@ -96,9 +203,9 @@ class LifeShare(BaseModel):
     comment_count = db.Column(db.Integer, default=0, comment='评论数')
 
     creator = db.relationship(
-        'User',
+        'Member',
         foreign_keys='LifeShare.create_by',
-        primaryjoin='User.id==LifeShare.create_by',
+        primaryjoin='Member.id==LifeShare.create_by',
         lazy=True,
     )
 
@@ -115,7 +222,7 @@ class LifeShareLike(db.Model):
     """生活分享点赞"""
     __tablename__ = 'cms_life_share_like'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
     life_id = db.Column(db.Integer, db.ForeignKey('cms_life_share.id'), nullable=False, index=True)
     ctime = db.Column(db.DateTime, default=datetime.now)
 
@@ -129,11 +236,11 @@ class LifeShareComment(db.Model):
     __tablename__ = 'cms_life_share_comment'
     id = db.Column(db.Integer, primary_key=True)
     life_id = db.Column(db.Integer, db.ForeignKey('cms_life_share.id'), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, default=0)
     content = db.Column(db.String(500), default='')
     ctime = db.Column(db.DateTime, default=datetime.now)
 
-    user = db.relationship('User', backref=db.backref('life_comments', lazy='dynamic'), lazy=True)
+    user = db.relationship('Member', backref=db.backref('life_comments', lazy='dynamic'), lazy=True)
     life = db.relationship(
         'LifeShare',
         backref=db.backref('comments', lazy='dynamic', order_by='LifeShareComment.id.asc()'),
@@ -154,9 +261,9 @@ class ShortVideo(BaseModel):
     like_count = db.Column(db.Integer, default=0, comment='点赞数')
 
     creator = db.relationship(
-        'User',
+        'Member',
         foreign_keys='ShortVideo.create_by',
-        primaryjoin='User.id==ShortVideo.create_by',
+        primaryjoin='Member.id==ShortVideo.create_by',
         lazy=True,
     )
 
@@ -165,7 +272,7 @@ class ShortVideoLike(db.Model):
     """短视频点赞"""
     __tablename__ = 'cms_short_video_like'
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, index=True)
     video_id = db.Column(db.Integer, db.ForeignKey('cms_short_video.id'), nullable=False, index=True)
     ctime = db.Column(db.DateTime, default=datetime.now)
 
@@ -179,11 +286,11 @@ class ShortVideoComment(db.Model):
     __tablename__ = 'cms_short_video_comment'
     id = db.Column(db.Integer, primary_key=True)
     video_id = db.Column(db.Integer, db.ForeignKey('cms_short_video.id'), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, default=0)
     content = db.Column(db.String(500), default='')
     ctime = db.Column(db.DateTime, default=datetime.now)
 
-    user = db.relationship('User', backref=db.backref('short_video_comments', lazy='dynamic'), lazy=True)
+    user = db.relationship('Member', backref=db.backref('short_video_comments', lazy='dynamic'), lazy=True)
     video = db.relationship(
         'ShortVideo',
         backref=db.backref('comments', lazy='dynamic', order_by='ShortVideoComment.id.asc()'),
@@ -196,13 +303,13 @@ class ShortVideoDanmaku(db.Model):
     __tablename__ = 'cms_short_video_danmaku'
     id = db.Column(db.Integer, primary_key=True)
     video_id = db.Column(db.Integer, db.ForeignKey('cms_short_video.id'), nullable=False, index=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, default=0)
+    user_id = db.Column(db.Integer, db.ForeignKey('member.id'), nullable=False, default=0)
     content = db.Column(db.String(100), default='')
     time_sec = db.Column(db.Float, default=0, comment='出现时间(秒)')
     color = db.Column(db.String(16), default='#ffffff')
     ctime = db.Column(db.DateTime, default=datetime.now)
 
-    user = db.relationship('User', backref=db.backref('short_video_danmaku', lazy='dynamic'), lazy=True)
+    user = db.relationship('Member', backref=db.backref('short_video_danmaku', lazy='dynamic'), lazy=True)
     video = db.relationship(
         'ShortVideo',
         backref=db.backref('danmaku_list', lazy='dynamic', order_by='ShortVideoDanmaku.time_sec.asc()'),

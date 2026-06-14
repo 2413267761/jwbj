@@ -23,10 +23,20 @@ $(function () {
         $notifyBtn.on('click', function () {
             $.get('/notifications/', function (res) {
                 if (res.code !== 1) return;
-                var html = '<ul style="list-style:none;padding:12px;margin:0;max-height:320px;overflow:auto;">';
+                var html = '<ul class="bp-notify-list">';
                 (res.items || []).forEach(function (n) {
-                    html += '<li style="padding:8px 0;border-bottom:1px solid #eee;"><strong>' + n.title + '</strong><br><small>' + n.content + '</small></li>';
+                    var link = n.link ? (' href="' + n.link + '"') : '';
+                    html += '<li class="bp-notify-item">';
+                    if (n.link) {
+                        html += '<a' + link + '><strong>' + n.title + '</strong><br><small>' + n.content + '</small></a>';
+                    } else {
+                        html += '<strong>' + n.title + '</strong><br><small>' + n.content + '</small>';
+                    }
+                    html += '</li>';
                 });
+                if (!res.items || !res.items.length) {
+                    html += '<li class="bp-notify-empty">暂无通知</li>';
+                }
                 html += '</ul>';
                 if (window.layer) {
                     layer.open({ type: 1, title: '通知', area: ['400px', 'auto'], content: html });
@@ -71,6 +81,22 @@ $(function () {
         $(this).children('a.dropdown-toggle').attr('aria-expanded', 'false');
         $(this).children('div.dropdown-menu').removeClass('show')
     })
+
+    // 顶栏用户菜单：消除头像与下拉间隙，支持点击展开
+    const $userMenu = $('.bp-user-menu');
+    $userMenu.on('click', '.bp-user-avatar', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $parent = $(this).closest('.bp-user-menu');
+        $userMenu.not($parent).removeClass('is-open');
+        $parent.toggleClass('is-open');
+    });
+    $userMenu.on('click', function (e) {
+        e.stopPropagation();
+    });
+    $(document).on('click', function () {
+        $userMenu.removeClass('is-open');
+    });
 });
 
 //锚点平滑移动到指定位置

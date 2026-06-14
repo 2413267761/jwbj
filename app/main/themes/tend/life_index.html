@@ -5,14 +5,26 @@
 
 {% block title %}生活分享 - {{config.H3BLOG_TITLE}}{% endblock %}
 
+{% block aside %}
+<aside class="bp-content-aside">
+    {% include 'tend/common/community_widgets.html' %}
+    {% include 'tend/common/widgets.html' %}
+</aside>
+{% endblock %}
+
 {% block content %}
-<div class="bp-life-hero">
-    <div class="bp-life-hero-main">
-        <div class="bp-life-hero-icon"><i class="fa fa-camera-retro"></i></div>
+<div class="bp-feature-page">
+{% set stats = get_life_stats() %}
+<div class="bp-feature-hero bp-feature-hero--life">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-camera-retro"></i></div>
         <div>
             <h1>生活分享</h1>
             <p>记录日常点滴，分享图片、视频与心情</p>
         </div>
+    </div>
+    <div class="bp-feature-hero-stats">
+        <div class="bp-feature-stat"><strong>{{ stats.posts }}</strong><span>条动态</span></div>
     </div>
 </div>
 
@@ -25,8 +37,8 @@
 {{ life_macros.life_feed(items) }}
 {{ page_macros.pagination_widget(pagination, 'main.life_index') }}
 {% else %}
-<div class="bp-life-empty">
-    <div class="bp-life-empty-icon"><i class="fa fa-picture-o"></i></div>
+<div class="bp-feature-empty">
+    <div class="bp-feature-empty-icon"><i class="fa fa-picture-o"></i></div>
     <h3>还没有动态</h3>
     <p>发布第一条生活分享吧</p>
     {% if current_user.is_authenticated %}
@@ -37,4 +49,5 @@
 </div>
 {% endif %}
 {% endif %}
+</div>
 {% endblock %}

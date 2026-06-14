@@ -62,33 +62,46 @@ sitemap = Sitemap()
 
 @login_manager.user_loader
 def load_user(user_id):
-    from flask import request
     from app.model import User, Member
-    temp = user_id.split('.')
+    app_mode = current_app.config.get('H3BLOG_APP_MODE', 'full')
+    parts = user_id.split('.')
     try:
-        uid = temp[1]
-        # return User.query.get(int(uid))
-        if temp[0] == 'admin' and request.blueprint.startswith('admin'):
-            return User.query.filter(User.id==int(uid),User.user_type=='admin').first()
-        elif temp[0] == 'member' and request.blueprint.startswith('mobile'):
-            return User.query.filter(User.id==int(uid),User.user_type !='admin').first()
-        elif request.blueprint.startswith('main'):
-            return User.query.get(int(uid))
-        else:
-            return None
-    except:
+        prefix, uid = parts[0], int(parts[1])
+        if prefix == 'admin':
+            if app_mode == 'blog':
+                return None
+            return User.query.filter(
+                User.id == uid, User.user_type == 'admin', User.deleted == 0
+            ).first()
+        if prefix == 'member':
+            if app_mode == 'admin':
+                return None
+            return Member.query.filter(Member.id == uid, Member.deleted == 0).first()
         return None
-    
+    except Exception:
+        return None
+
 
 @login_manager.request_loader
 def request_loader(request):
-    from app.model import User # type: ignore
+    from app.model import User, Member
+    app_mode = current_app.config.get('H3BLOG_APP_MODE', 'full')
     token = request.headers.get(current_app.config.get('H3BLOG_AUTHORIZATION_HEADER'))
-    if token:
-        user_info = auth_decode(token)
-        if len(user_info) == 2:
-            return User.query.filter(User.username == user_info[0], User.password_hash == user_info[1]).first()
-    return None
+    if not token:
+        return None
+    user_info = auth_decode(token)
+    if len(user_info) != 2:
+        return None
+    Model = Member if app_mode in ('blog', 'full') else User
+    if app_mode == 'admin':
+        return User.query.filter(
+            User.username == user_info[0],
+            User.password_hash == user_info[1],
+            User.user_type == 'admin',
+        ).first()
+    return Model.query.filter(
+        Model.username == user_info[0], Model.password_hash == user_info[1]
+    ).first()
 
 login_manager.session_protection = 'strong'
 login_manager.login_view = 'admin.login'

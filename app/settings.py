@@ -51,6 +51,7 @@ class BaseConfig(object):
     H3BLOG_AUTHORIZATION_HEADER = 'Authorization' # app认证头部标识
     H3BLOG_TITLE = os.getenv('H3BLOG_TITLE','佳伟笔记')
     H3BLOG_DOMAIN = os.getenv('H3BLOG_DOMAIN','www.h3blog.com')
+    H3BLOG_BLOG_URL = os.getenv('H3BLOG_BLOG_URL', 'http://127.0.0.1:5000').rstrip('/')
     H3BLOG_KEYWORDS = os.getenv('H3BLOG_KEYWORDS','佳伟笔记')
     H3BLOG_DESCRIPTION = os.getenv('H3BLOG_DESCRIPTION','佳伟笔记')
     H3BLOG_EMAIL = os.getenv('H3BLOG_EMAIL','')
@@ -151,6 +152,11 @@ class BaseConfig(object):
     CACHE_DEFAULT_TIMEOUT = 300 # 缓存时间
     APP_DEBUG = os.getenv('APP_DEBUG', 'False') == 'True'
 
+    # 应用模式：blog=博客前台 admin=后台管理 full=合并（兼容旧版）
+    H3BLOG_APP_MODE = os.getenv('H3BLOG_APP_MODE', 'full')
+    H3BLOG_BLOG_PORT = int(os.getenv('H3BLOG_BLOG_PORT', '5000'))
+    H3BLOG_ADMIN_PORT = int(os.getenv('H3BLOG_ADMIN_PORT', '5001'))
+    H3BLOG_ADMIN_URL = os.getenv('H3BLOG_ADMIN_URL', 'http://127.0.0.1:5001')
 
 
     

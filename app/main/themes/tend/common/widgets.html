@@ -2,8 +2,38 @@
 {% include 'tend/common/ai_chat_widget.html' %}
 {% endif %}
 
+{% set stats = get_site_stats() %}
+<div class="bp-widget bp-widget-stats">
+    <div class="bp-widget-header"><i class="fa fa-bar-chart"></i> 站点数据</div>
+    <div class="bp-widget-body">
+        <div class="bp-mini-stats">
+            <div><strong>{{ stats.articles }}</strong><span>文章</span></div>
+            <div><strong>{{ stats.views }}</strong><span>阅读</span></div>
+            <div><strong>{{ stats.comments }}</strong><span>评论</span></div>
+        </div>
+    </div>
+</div>
+
 <div class="bp-widget">
-    <div class="bp-widget-header"><i class="fa fa-fire"></i>热门标签</div>
+    <div class="bp-widget-header"><i class="fa fa-fire"></i> 热门文章</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for a in get_articles(is_hot=True, hot_num=1, per_page=8) %}
+            <li>
+                <a href="{{url_for('main.article',name=a.name)}}" title="{{a.title}}">
+                    <span>{{a.title | truncate(22, killwords=True, leeway=0)}}</span>
+                    <span class="bp-count"><i class="fa fa-eye"></i> {{ a.vc }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+{% include 'tend/common/community_widgets.html' %}
+
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-tags"></i> 热门标签</div>
     <div class="bp-widget-body">
         <div class="bp-tag-cloud">
             {% for t in get_tags()[:20] %}
@@ -14,7 +44,7 @@
 </div>
 
 <div class="bp-widget">
-    <div class="bp-widget-header"><i class="fa fa-clock-o"></i>最新文章</div>
+    <div class="bp-widget-header"><i class="fa fa-clock-o"></i> 最新文章</div>
     <div class="bp-widget-body">
         <ul class="bp-widget-list">
             {% for a in get_articles(per_page=8) %}
@@ -28,10 +58,31 @@
     </div>
 </div>
 
+{% if current_user.is_authenticated %}
+{% set history_articles = get_user_read_history(5) %}
+{% if history_articles %}
+<div class="bp-widget">
+    <div class="bp-widget-header"><i class="fa fa-history"></i> 继续阅读</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list">
+            {% for a in history_articles %}
+            <li>
+                <a href="{{url_for('main.article',name=a.name)}}">
+                    <span>{{a.title | truncate(20)}}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        <a class="bp-widget-more" href="{{ url_for('main.account.history') }}">全部历史 →</a>
+    </div>
+</div>
+{% endif %}
+{% endif %}
+
 {% set categories = get_categorys_by_parent() %}
 {% if categories %}
 <div class="bp-widget">
-    <div class="bp-widget-header"><i class="fa fa-folder-open"></i>文章分类</div>
+    <div class="bp-widget-header"><i class="fa fa-folder-open"></i> 文章分类</div>
     <div class="bp-widget-body">
         <ul class="bp-widget-list">
             {% for c in categories %}
@@ -50,7 +101,7 @@
 {% set links = get_friendlylinks() %}
 {% if links %}
 <div class="bp-widget">
-    <div class="bp-widget-header"><i class="fa fa-link"></i>友情链接</div>
+    <div class="bp-widget-header"><i class="fa fa-link"></i> 友情链接</div>
     <div class="bp-widget-body">
         <div class="bp-tag-cloud">
             {% for f_link in links %}

@@ -1,0 +1,37 @@
+{% extends 'tend/games/_play_base.html' %}
+
+{% block game_score %}
+<span id="game-score-label">阳光</span><strong id="game-score">150</strong>
+<span id="game-wave-label">波次</span><strong id="game-wave">1/5</strong>
+{% endblock %}
+
+{% block game_stage %}
+<canvas id="game-canvas" class="bp-game-canvas bp-game-canvas--wide bp-game-canvas--pvz" width="560" height="360"></canvas>
+<div class="bp-game-pvz-bar" id="pvz-plant-bar">
+    <button type="button" class="bp-game-pvz-plant is-selected" data-plant="pea" data-cost="100" title="豌豆射手 100阳光">
+        <span>🌱</span><small>100</small>
+    </button>
+    <button type="button" class="bp-game-pvz-plant" data-plant="sun" data-cost="50" title="向日葵 50阳光">
+        <span>🌻</span><small>50</small>
+    </button>
+    <button type="button" class="bp-game-pvz-plant" data-plant="nut" data-cost="50" title="坚果墙 50阳光">
+        <span>🥜</span><small>50</small>
+    </button>
+</div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box">
+        <h3 id="overlay-title">游戏结束</h3>
+        <p id="overlay-msg"></p>
+        <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+<span class="bp-game-control-hint">点击草地格子种植，抵御 5 波僵尸</span>
+{% endblock %}
+
+{% block game_js %}
+<script src="{{url_for('main.static',filename='js/games/pvz.js')}}?v=20250617b"></script>
+{% endblock %}

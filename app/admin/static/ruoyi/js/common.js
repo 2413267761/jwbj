@@ -3,6 +3,30 @@
  * Copyright (c) 2019 ruoyi 
  */
 
+/** 从侧栏菜单项读取页签标题（避免 .text() 拼进重复文案） */
+function getMenuItemName($el) {
+    var $label = $el.find('.nav-label').first();
+    if ($label.length) {
+        return $.trim($label.text());
+    }
+    var title = $el.attr('title');
+    if (typeof $.common !== 'undefined' && $.common.isNotEmpty(title)) {
+        return $.trim(title);
+    }
+    if (title) {
+        return $.trim(title);
+    }
+    return $.trim($el.clone().children('i').remove().end().text());
+}
+
+/** 构建页签 HTML */
+function buildMenuTabHtml(dataUrl, menuName, extraClass, panelUrl) {
+    var cls = 'active menuTab' + (extraClass ? ' ' + extraClass : '');
+    var panelAttr = panelUrl ? ' data-panel="' + panelUrl + '"' : '';
+    return '<a href="javascript:;" class="' + cls + '" data-id="' + dataUrl + '"' + panelAttr + '>' +
+        '<span class="menu-tab-title">' + menuName + '</span> <i class="fa fa-times-circle"></i></a>';
+}
+
  var startLayDate;
  var endLayDate;
 $(function() {
@@ -298,7 +322,7 @@ function createMenuItem(dataUrl, menuName, isRefresh) {
     });
     // 选项卡菜单不存在
     if (flag) {
-        var str = '<a href="javascript:;" class="active menuTab noactive" data-id="' + dataUrl + '" data-panel="' + panelUrl + '">' + menuName + ' <i class="fa fa-times-circle"></i></a>';
+        var str = buildMenuTabHtml(dataUrl, menuName, 'noactive', panelUrl);
         $('.menuTab', topWindow).removeClass('active');
 
         // 添加选项卡对应的iframe

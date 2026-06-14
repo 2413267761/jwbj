@@ -8,7 +8,7 @@ from . import api
 from app.util.permission import admin_perm
 from app.util import R, build_mcode
 from app.util.ali_send_msg import SendMsg
-from app.model import User, LoginLog, Role
+from app.model import Member, LoginLog, Role, Org
 from app.ext import db
 from app.util.ip_util import get_real_ip, get_ip_city
 from app.util.auth import create_authorization
@@ -49,7 +49,9 @@ def login():
         state = 1,
     )
 
-    u = User.query.filter(or_(User.username == username, User.email == username),User.deleted == 0).first()
+    u = Member.query.filter(
+        or_(Member.username == username, Member.email == username), Member.deleted == 0
+    ).first()
     if u is None:
         login_log.state = 0
         login_log.msg = '用户未注册'
@@ -105,7 +107,9 @@ def login_v1():
         state = 1,
     )
 
-    u = User.query.filter(or_(User.username == username, User.email == username),User.deleted == 0).first()
+    u = Member.query.filter(
+        or_(Member.username == username, Member.email == username), Member.deleted == 0
+    ).first()
     if u is None:
         login_log.state = 0
         login_log.msg = '用户未注册'
@@ -142,7 +146,7 @@ def login_v1():
             'avatar': u.avatar,
             'email': u.email,
             'vip_deadline': u.vip_deadline if u.vip_deadline else '',
-            'is_vip': u.user_type == '3' and (u.vip_deadline > datetime.now() if u.vip_deadline else False)
+            'is_vip': u.user_type == 'vip' and (u.vip_deadline > datetime.now() if u.vip_deadline else False)
         }
         token = create_authorization(username, u.password_hash)
         d['token'] = token
@@ -161,7 +165,7 @@ def user_info():
         'avatar': u.avatar,
         'email': u.email,
         'vip_deadline': u.vip_deadline if u.vip_deadline else '',
-        'is_vip': u.user_type == '3' and (u.vip_deadline > datetime.now() if u.vip_deadline else False)
+        'is_vip': u.user_type == 'vip' and (u.vip_deadline > datetime.now() if u.vip_deadline else False)
     }
     token = create_authorization(u.username, u.password_hash)
     d['token'] = token
@@ -186,19 +190,22 @@ def regist():
     print(email,cache.get(email), yzm)
     if cache.get(email) != yzm:
         return R.error(msg='验证码不正确')
-    user = User.query.filter(User.email == email).first()
+    user = Member.query.filter(Member.email == email).first()
     if user:
         return R.error(msg='email已注册')
-    user = User.query.filter(User.username == username).first()
+    user = Member.query.filter(Member.username == username).first()
     if user:
         return R.error(msg='账号已存在')
-    user = User()
+    user = Member()
     user.username = username
     user.password = password
     user.email = email
-    user.user_type = 2
-    user.status = 0 #状态停用，发送邮件激活
-    user.org_id = 5 # 设置会员归属部门
+    user.user_type = 'member'
+    user.status = 0
+    user.org_id = None
+    org = Org.query.filter(Org.deleted == 0).order_by(Org.id.asc()).first()
+    if org:
+        user.org_id = org.id
     user.avatar = '/cstatics/img/avatar.png'
     db.session.add(user)
     db.session.commit()

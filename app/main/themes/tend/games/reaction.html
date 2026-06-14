@@ -1,0 +1,11 @@
+{% extends 'tend/games/_play_base.html' %}
+{% block game_score %}<span>最佳</span><strong id="game-best">-</strong>{% endblock %}
+{% block game_stage %}
+<div class="bp-game-reaction-pad is-idle" id="reaction-pad">点击开始测试</div>
+<p class="bp-game-hint" id="reaction-result" style="text-align:center;font-size:18px;"></p>
+{% endblock %}
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+<span class="bp-game-control-hint">变绿后尽快点击</span>
+{% endblock %}
+{% block game_js %}<script src="{{url_for('main.static',filename='js/games/reaction.js')}}?v=20250617c"></script>{% endblock %}

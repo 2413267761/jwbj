@@ -1,0 +1,245 @@
+{# QQ 风格左侧社交栏 #}
+
+<div class="bp-qq-dock" id="bp-qq-dock" data-login="{{ '1' if current_user.is_authenticated else '0' }}"
+     data-login-url="{{ url_for('main.login', next=request.path) }}"
+     data-me-id="{{ current_user.id if current_user.is_authenticated else '' }}"
+     data-me-username="{{ current_user.username if current_user.is_authenticated else '' }}">
+
+    <div class="bp-qq-dock-rail">
+
+        {% if current_user.is_authenticated %}
+
+        <button type="button" class="bp-qq-rail-btn bp-qq-rail-me" id="bp-qq-rail-me" title="{{ current_user.nickname or current_user.username }}">
+
+            <img src="{{ current_user.avatar or url_for('main.static', filename='img/avatar.png') }}" alt="">
+
+            <span class="bp-qq-rail-dot"></span>
+
+        </button>
+
+        {% else %}
+
+        <a class="bp-qq-rail-btn" href="{{ url_for('main.login', next=request.path) }}" title="登录后使用">
+
+            <i class="fa fa-user-circle"></i>
+
+        </a>
+
+        {% endif %}
+
+        <button type="button" class="bp-qq-rail-btn" id="bp-qq-rail-friends" title="联系人">
+
+            <i class="fa fa-users"></i>
+
+            <span class="bp-qq-rail-badge" id="bp-qq-req-badge" hidden>0</span>
+
+        </button>
+
+        <button type="button" class="bp-qq-rail-btn" id="bp-qq-rail-msg" title="消息" {% if not current_user.is_authenticated %}disabled{% endif %}>
+
+            <i class="fa fa-commenting-o"></i>
+
+            <span class="bp-qq-rail-badge" id="bp-qq-msg-badge" hidden>0</span>
+
+        </button>
+
+        <button type="button" class="bp-qq-rail-btn bp-qq-rail-toggle" id="bp-qq-rail-toggle" title="展开/收起">
+
+            <i class="fa fa-angle-right"></i>
+
+        </button>
+
+    </div>
+
+
+
+    <div class="bp-qq-panel" id="bp-qq-panel" hidden>
+
+        <div class="bp-qq-panel-head">
+
+            <h3 id="bp-qq-panel-title">消息</h3>
+
+            <button type="button" class="bp-qq-panel-close" id="bp-qq-panel-close" aria-label="关闭"><i class="fa fa-times"></i></button>
+
+        </div>
+
+        <div class="bp-qq-tabs" id="bp-qq-tabs">
+
+            <button type="button" class="bp-qq-tab is-active" data-tab="chats">消息</button>
+
+            <button type="button" class="bp-qq-tab" data-tab="friends">好友</button>
+
+            <button type="button" class="bp-qq-tab" data-tab="groups">群聊</button>
+
+            <button type="button" class="bp-qq-tab" data-tab="add">添加<span class="bp-qq-tab-badge" id="bp-qq-add-tab-badge" hidden>0</span></button>
+
+        </div>
+
+
+
+        <div class="bp-qq-tab-pane is-active" id="bp-qq-pane-chats">
+
+            <div class="bp-qq-panel-body" id="bp-qq-chat-list">
+
+                <div class="bp-qq-loading">加载中…</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="bp-qq-tab-pane" id="bp-qq-pane-friends" hidden>
+
+            <div class="bp-qq-friend-requests-wrap" id="bp-qq-friend-requests-wrap" hidden>
+                <div class="bp-qq-section-title">好友申请 <span class="bp-qq-req-count" id="bp-qq-req-count"></span></div>
+                <div class="bp-qq-panel-body bp-qq-requests-body" id="bp-qq-friend-requests"></div>
+            </div>
+
+            <div class="bp-qq-panel-search">
+
+                <i class="fa fa-search"></i>
+
+                <input type="text" id="bp-qq-search" placeholder="搜索好友…" autocomplete="off">
+
+            </div>
+
+            <div class="bp-qq-panel-body" id="bp-qq-friend-list">
+
+                <div class="bp-qq-loading">加载中…</div>
+
+            </div>
+
+            <div class="bp-qq-panel-foot">
+
+                <span id="bp-qq-online-text">在线 0 人</span>
+                <span id="bp-qq-me-label" class="bp-qq-me-label"></span>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="bp-qq-tab-pane" id="bp-qq-pane-groups" hidden>
+
+            <div class="bp-qq-panel-actions">
+
+                <button type="button" class="bp-qq-action-btn" id="bp-qq-create-group"><i class="fa fa-plus"></i> 创建群聊</button>
+
+            </div>
+
+            <div class="bp-qq-panel-body" id="bp-qq-group-list">
+
+                <div class="bp-qq-empty">暂无群聊</div>
+
+            </div>
+
+        </div>
+
+
+
+        <div class="bp-qq-tab-pane" id="bp-qq-pane-add" hidden>
+
+            <div class="bp-qq-section-title">新朋友 <span class="bp-qq-req-count" id="bp-qq-add-req-count"></span></div>
+
+            <div class="bp-qq-panel-body bp-qq-requests-body" id="bp-qq-request-list">
+
+                <div class="bp-qq-loading">加载中…</div>
+
+            </div>
+
+            <div class="bp-qq-section-title bp-qq-section-sub">搜索账号</div>
+
+            <div class="bp-qq-panel-search">
+
+                <i class="fa fa-search"></i>
+
+                <input type="text" id="bp-qq-add-search" placeholder="输入账号搜索…" autocomplete="off">
+
+            </div>
+
+            <div class="bp-qq-panel-body" id="bp-qq-add-results">
+
+                <div class="bp-qq-empty">输入会员账号添加好友</div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="bp-qq-chat" id="bp-qq-chat" hidden>
+
+        <div class="bp-qq-chat-head">
+
+            <button type="button" class="bp-qq-chat-back" id="bp-qq-chat-back"><i class="fa fa-angle-left"></i></button>
+
+            <img id="bp-qq-chat-avatar" src="" alt="">
+
+            <div>
+
+                <strong id="bp-qq-chat-name"></strong>
+
+                <span id="bp-qq-chat-status">离线</span>
+
+            </div>
+
+            <button type="button" class="bp-qq-panel-close" id="bp-qq-chat-close"><i class="fa fa-times"></i></button>
+
+        </div>
+
+        <div class="bp-qq-chat-msgs" id="bp-qq-chat-msgs"></div>
+
+        <div class="bp-qq-chat-input">
+
+            <input type="text" id="bp-qq-chat-text" maxlength="500" placeholder="输入消息，回车发送…" disabled>
+
+            <button type="button" class="bp-btn bp-btn-primary bp-btn-sm" id="bp-qq-chat-send" disabled>发送</button>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="bp-qq-modal" id="bp-qq-modal" hidden>
+
+        <div class="bp-qq-modal-box">
+
+            <div class="bp-qq-modal-head">
+
+                <strong id="bp-qq-modal-title">创建群聊</strong>
+
+                <button type="button" class="bp-qq-panel-close" id="bp-qq-modal-close"><i class="fa fa-times"></i></button>
+
+            </div>
+
+            <div class="bp-qq-modal-body">
+
+                <label class="bp-qq-field-label">群名称</label>
+
+                <input type="text" id="bp-qq-group-name" maxlength="60" placeholder="给群聊起个名字">
+
+                <label class="bp-qq-field-label">邀请好友</label>
+
+                <div class="bp-qq-check-list" id="bp-qq-group-members"></div>
+
+            </div>
+
+            <div class="bp-qq-modal-foot">
+
+                <button type="button" class="bp-btn bp-btn-sm" id="bp-qq-modal-cancel">取消</button>
+
+                <button type="button" class="bp-btn bp-btn-primary bp-btn-sm" id="bp-qq-modal-confirm">创建</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+

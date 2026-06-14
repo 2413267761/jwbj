@@ -1,18 +1,21 @@
-<div class="panel panel-default" id="admin-ai-panel">
-    <div class="panel-heading">
-        <h3 class="panel-title"><i class="fa fa-magic"></i> DeepSeek 写作助手</h3>
-    </div>
-    <div class="panel-body">
-        <p class="text-muted" style="font-size:12px;margin-bottom:10px;">基于当前标题与正文生成内容</p>
-        <button type="button" class="btn btn-primary btn-sm btn-block" data-admin-ai="summary">生成摘要</button>
-        <button type="button" class="btn btn-info btn-sm btn-block" data-admin-ai="tags">推荐标签</button>
-        <button type="button" class="btn btn-success btn-sm btn-block" data-admin-ai="polish">润色正文</button>
-        <button type="button" class="btn btn-warning btn-sm btn-block" data-admin-ai="title">标题建议</button>
-        <button type="button" class="btn btn-default btn-sm btn-block" data-admin-ai="seo">SEO 建议</button>
-        <hr style="margin:10px 0;">
-        <input type="text" class="form-control input-sm" id="ai-draft-topic" placeholder="输入主题，一键生成草稿">
-        <button type="button" class="btn btn-danger btn-sm btn-block" data-admin-ai="draft" style="margin-top:8px;">AI 生成草稿</button>
-        <button type="button" class="btn btn-default btn-sm btn-block" id="btn-preview-link" style="margin-top:8px;">获取预览链接</button>
-        <button type="button" class="btn btn-default btn-sm btn-block" id="btn-versions" style="margin-top:4px;">版本历史</button>
+<div class="bp-side-panel" id="admin-ai-panel">
+    <div class="bp-side-panel-header"><i class="fa fa-magic"></i> AI 写作助手</div>
+    <div class="bp-side-panel-body bp-ai-panel-body">
+        <p class="bp-ai-panel-desc">基于标题与正文智能辅助创作</p>
+        <div class="bp-ai-btn-grid">
+            <button type="button" class="btn btn-primary btn-sm" data-admin-ai="summary"><i class="fa fa-align-left"></i> 生成摘要</button>
+            <button type="button" class="btn btn-info btn-sm" data-admin-ai="tags"><i class="fa fa-tags"></i> 推荐标签</button>
+            <button type="button" class="btn btn-success btn-sm" data-admin-ai="polish"><i class="fa fa-pencil"></i> 润色正文</button>
+            <button type="button" class="btn btn-warning btn-sm" data-admin-ai="title"><i class="fa fa-header"></i> 标题建议</button>
+            <button type="button" class="btn btn-default btn-sm" data-admin-ai="seo"><i class="fa fa-search"></i> SEO 建议</button>
+        </div>
+        <div class="bp-ai-draft-box">
+            <input type="text" class="form-control input-sm" id="ai-draft-topic" placeholder="输入主题，一键生成草稿">
+            <button type="button" class="btn btn-danger btn-sm btn-block" data-admin-ai="draft"><i class="fa fa-bolt"></i> AI 生成草稿</button>
+        </div>
+        <div class="bp-ai-extra-btns">
+            <button type="button" class="btn btn-default btn-sm btn-block" id="btn-preview-link"><i class="fa fa-link"></i> 获取预览链接</button>
+            <button type="button" class="btn btn-default btn-sm btn-block" id="btn-versions"><i class="fa fa-history"></i> 版本历史</button>
+        </div>
     </div>
 </div>

@@ -265,9 +265,13 @@ class OptLog(db.Model):
     deleted = db.Column(db.Integer, nullable=False, default=0, comment='删除标记') # 0=未删除 1= 删除
 
 class Member(BaseUser):
+    """博客前台会员（与后台 User 表独立）"""
     __tablename__ = 'member'
+    email = db.Column(db.String(64), unique=True, index=True, default='', comment='电子邮箱')
     status = db.Column(db.Integer, nullable=False, default=0, comment = '0正常 1停用')
     name = db.Column(db.String(64), nullable=False, default='', comment='姓名')
+    user_type = db.Column(db.String(64), default='member', comment='member=普通会员 vip=VIP会员')
+    vip_deadline = db.Column(db.DateTime, default=None, comment='VIP到期时间')
     org_id = db.Column(db.Integer, db.ForeignKey('org.id'))
     org = relationship('Org')
 
@@ -276,6 +280,11 @@ class Member(BaseUser):
 
     def is_admin(self):
         return False
+
+    def user_type_name(self):
+        if self.user_type == 'vip':
+            return 'VIP会员'
+        return '普通会员'
 
     def to_dict(self):
         d = {i.name: getattr(self, i.name) for i in self.__table__.columns}

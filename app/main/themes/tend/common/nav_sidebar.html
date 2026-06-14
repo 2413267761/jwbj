@@ -44,6 +44,9 @@
             <i class="fa fa-coffee"></i><span>轻松时刻</span>
         </a>
         {% endif %}
+        <a class="bp-nav-item {{'active' if '/games' in request.path else ''}}" href="{{ url_for('main.games.index') }}">
+            <i class="fa fa-gamepad"></i><span>游戏专区</span>
+        </a>
         <a class="bp-nav-item {{'active' if '/tool' in request.path else ''}}" href="{{url_for('main.tool.index')}}">
             <i class="fa fa-wrench"></i><span>在线工具</span>
         </a>

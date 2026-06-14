@@ -1,0 +1,45 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_games_toolbar.html" as gt with context %}
+
+{% block title %}{{ game.name }} - 游戏专区 - {{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+
+{% block css %}
+{{ super() }}
+<link href="{{url_for('main.static',filename='css/games.css')}}?v=20250617c" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="bp-feature-page">
+<section class="bp-feature-hero bp-feature-hero--game bp-feature-hero--compact">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa {{ game.icon }}"></i></div>
+        <div>
+            <h1>{{ game.name }}</h1>
+            <p>{{ game.desc }}</p>
+        </div>
+    </div>
+    <div class="bp-game-score-panel">
+        {% block game_score %}<span id="game-score-label">得分</span><strong id="game-score">0</strong>{% endblock %}
+    </div>
+</section>
+
+{{ gt.games_toolbar(game.slug) }}
+
+<div class="bp-game-stage-wrap">
+    {% block game_stage %}{% endblock %}
+    <div class="bp-game-controls">
+        {% block game_controls %}{% endblock %}
+        <button type="button" class="bp-btn bp-btn-default" id="btn-end-game" hidden><i class="fa fa-stop-circle"></i> 结束游戏</button>
+        <a href="{{ url_for('main.games.index') }}" class="bp-btn bp-btn-default"><i class="fa fa-arrow-left"></i> 返回大厅</a>
+    </div>
+    <p class="bp-game-hint" id="game-hint"></p>
+</div>
+</div>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="{{url_for('main.static',filename='js/games/game-common.js')}}?v=20250617d"></script>
+{% block game_js %}{% endblock %}
+{% endblock %}

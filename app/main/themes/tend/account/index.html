@@ -3,7 +3,7 @@
 <div class="bp-profile-hero">
     <img class="bp-profile-avatar" src="{{current_user.avatar or url_for('main.static', filename='img/avatar.png')}}" alt="{{current_user.name}}">
     <h2>欢迎，{{current_user.name or current_user.username}}</h2>
-    <p>{{current_user.user_type_name()}}{% if current_user.user_type == '3' %} · 到期 {{current_user.vip_deadline}}{% endif %}</p>
+    <p>{{current_user.user_type_name()}}{% if current_user.user_type == 'vip' %} · 到期 {{current_user.vip_deadline}}{% endif %}</p>
 </div>
 <div class="bp-info-list">
     <div class="bp-info-item">
@@ -25,7 +25,7 @@
     <div class="bp-info-item">
         <span class="bp-info-label">会员等级</span>
         <span class="bp-info-value">
-            {% if current_user.user_type == '3' %}
+            {% if current_user.user_type == 'vip' %}
             <span class="bp-vip-badge"><i class="fa fa-diamond"></i> VIP</span>
             {% else %}
             <span class="bp-tag">{{current_user.user_type_name()}}</span>

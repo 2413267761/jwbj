@@ -269,7 +269,8 @@ def upload(form_name:str, folder:str = '', rename=True, upload_type='') -> str:
                     os.makedirs(file_folder)
                 url_fileanme = folder + '/' + filename
             file.save(os.path.join(file_folder,filename))
-            url_path = url_for('admin.uploaded_file',filename= url_fileanme)
+            from app.util.media_url import uploaded_file_url
+            url_path = uploaded_file_url(url_fileanme)
         elif upload_type == 'aliyun-oss':
             auth = oss2.Auth(current_app.config['ALIYUN_ACCESSKEY_ID'], current_app.config['ALIYUN_ACCESSKEY_SECRET'])
             bucket = oss2.Bucket(auth, current_app.config['ALIYUN_STATIC_ENDPOINT'], current_app.config['ALIYUN_STATIC_BUCKET_NAME'])
@@ -463,7 +464,8 @@ def download_file(url, filename):
             upload_file_path = upload_path.joinpath(filename)
             with open(upload_file_path,mode='wb') as f:
                 f.write(req.content)
-            url_path = url_for('admin.uploaded_file',filename=filename)
+            from app.util.media_url import uploaded_file_url
+            url_path = uploaded_file_url(filename)
         elif upload_type == 'qiniu':
             try:
                 qiniu_cdn_url = current_app.config.get('QINIU_CDN_URL')

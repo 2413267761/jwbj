@@ -5,10 +5,28 @@
 {% block title %}搜索-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block content %}
 {{ crumb_macros.breadcrumb([{'label': '搜索结果'}]) }}
+
+<form class="bp-search-bar mb-3" method="get" action="{{ url_for('main.search') }}">
+    <div class="bp-search-row">
+        <input type="text" name="q" class="bp-search-input" value="{{ kw or '' }}" placeholder="搜索文章标题、摘要、内容…">
+        <select name="category" class="bp-search-select">
+            <option value="">全部分类</option>
+            {% for c in categories %}
+            <option value="{{ c.name }}" {{ 'selected' if category_name == c.name else '' }}>{{ c.title }}</option>
+            {% endfor %}
+        </select>
+        <select name="sort" class="bp-search-select">
+            <option value="time" {{ 'selected' if sort != 'views' else '' }}>按时间</option>
+            <option value="views" {{ 'selected' if sort == 'views' else '' }}>按阅读量</option>
+        </select>
+        <button type="submit" class="bp-btn bp-btn-primary"><i class="fa fa-search"></i> 搜索</button>
+    </div>
+</form>
+
 <div class="bp-card mb-3">
     <div class="bp-card-body">
-        <span style="color:var(--bp-text-secondary);font-size:14px;">
-            搜索 <strong style="color:var(--bp-primary);">"{{ kw or request.values.get('q','') }}"</strong> 共找到 {{pagelist.total}} 篇相关文章
+        <span class="bp-search-meta">
+            搜索 <strong>"{{ kw or request.values.get('q','') }}"</strong> 共找到 {{pagelist.total}} 篇相关文章
         </span>
     </div>
 </div>
@@ -40,5 +58,5 @@
 </div>
 {% endif %}
 {{ article_macros.article_list(pagelist.items) }}
-{{ page_macros.pagination_widget(pagelist, '.search', q=request.values.get('q','')) }}
+{{ page_macros.pagination_widget(pagelist, '.search', q=kw, category=category_name, sort=sort) }}
 {% endblock %}

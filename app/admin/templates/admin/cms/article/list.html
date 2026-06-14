@@ -1,4 +1,5 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block css %}
 {{super()}}
 <link href="{{url_for('admin.static',filename='ajax/libs/jquery-layout/jquery.layout-latest.css')}}" rel="stylesheet" />
@@ -7,7 +8,7 @@
 {% endblock %}
 {% block body %}
 
-<body class="gray-bg">
+<body class="gray-bg bp-admin-inner">
     <div class="ui-layout-west">
         <div class="box box-main">
             <div class="box-header">
@@ -34,6 +35,7 @@
     </div>
     <div class="ui-layout-center">
         <div class="container-div">
+            {{ hero.list_hero('fa-list-alt', '文章列表', '按栏目筛选、搜索与管理博客文章') }}
             <div class="row">
                 <div class="col-sm-12 search-collapse">
                     <form id="role-form">
@@ -113,6 +115,7 @@
 <script
     src="{{url_for('admin.static',filename='ajax/libs/bootstrap-table/extensions/editable/bootstrap-table-editable.min.js')}}"></script>
 <script>
+    var blogPublicUrl = "{{ blog_public_url }}";
     var editFlag = "{{check_perms('cms:article:edit')}}";
     var removeFlag = "{{check_perms('cms:article:remove')}}";
     var state_datas = {{ get_dict_data('cms_article_state') | tojson | safe}};
@@ -280,7 +283,7 @@
                     title: '预览',
                     align: 'center',
                     formatter: function (value, row, index) {
-                        let html = "<a href='/article/" + row.name + "?preview=yes' target='_blank'><i class='fa fa-external-link fa-fw'></i>预览</a>"
+                        let html = "<a href='" + blogPublicUrl + "/article/" + row.name + "?preview=yes' target='_blank'><i class='fa fa-external-link fa-fw'></i>预览</a>"
                         return html;
                     }
                 },

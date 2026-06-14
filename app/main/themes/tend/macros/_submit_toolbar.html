@@ -1,0 +1,11 @@
+{% macro submit_toolbar(active='') %}
+<div class="bp-feature-toolbar">
+    <a class="bp-feature-tool-btn {{'is-active' if active == 'submit' else ''}}" href="{{ url_for('main.submit_page') }}">
+        <i class="fa fa-pencil-square-o"></i> 发布文章
+    </a>
+    <a class="bp-feature-tool-btn {{'is-active' if active == 'mine' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.submit_mine') }}{% else %}{{ url_for('main.login', next=url_for('main.submit_mine')) }}{% endif %}">
+        <i class="fa fa-list-alt"></i> 我的投稿
+    </a>
+</div>
+{% endmacro %}

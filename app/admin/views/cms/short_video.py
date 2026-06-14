@@ -10,7 +10,7 @@ from app.util import R
 from app.ext import db
 from app.admin.views.cms import cms_bp
 from app.model.extras import ShortVideo
-from app.model import User
+from app.util.user_resolve import member_username_map
 
 bp = Blueprint('short_video', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/short_video')
@@ -46,11 +46,8 @@ def list_data():
     total = q.count()
     rows = q.order_by(ShortVideo.ctime.desc(), ShortVideo.id.desc()).offset((page - 1) * size).limit(size).all()
 
-    user_map = {}
     uids = {r.create_by for r in rows if r.create_by}
-    if uids:
-        for u in User.query.filter(User.id.in_(uids)).all():
-            user_map[u.id] = u.username
+    user_map = member_username_map(uids)
 
     data = []
     for r in rows:
@@ -94,9 +91,16 @@ def approve():
     if not ids:
         return R.error(msg='请选择记录')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
-    ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).update(
-        {'state': 1}, synchronize_session=False,
-    )
+    from flask import url_for
+    from app.main.view.features import notify_user
+    items = ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).all()
+    for item in items:
+        item.state = 1
+        if item.create_by:
+            notify_user(
+                item.create_by, '轻松时刻已通过', item.title or '短视频',
+                url_for('main.shorts_feed'),
+            )
     db.session.commit()
     return R.success(msg=f'已通过 {len(id_list)} 条')
 
@@ -109,9 +113,13 @@ def reject():
     if not ids:
         return R.error(msg='请选择记录')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
-    ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).update(
-        {'state': 0}, synchronize_session=False,
-    )
+    from flask import url_for
+    from app.main.view.features import notify_user
+    items = ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).all()
+    for item in items:
+        item.state = 0
+        if item.create_by:
+            notify_user(item.create_by, '轻松时刻未通过', item.title or '短视频', url_for('main.shorts_feed'))
     db.session.commit()
     return R.success(msg=f'已拒绝 {len(id_list)} 条')
 

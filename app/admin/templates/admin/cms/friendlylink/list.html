@@ -1,8 +1,10 @@
 {% extends 'admin/common/base.html' %}
+{% import "admin/macros/_list_hero.html" as hero with context %}
 {% block body %}
 
-<body class="gray-bg">
+<body class="gray-bg bp-admin-inner">
     <div class="container-div">
+        {{ hero.list_hero('fa-handshake-o', '友情链接', '管理站点底部或侧栏友链') }}
         <div class="row">
             <div class="col-sm-12 search-collapse">
                 <form id="role-form">

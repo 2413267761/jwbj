@@ -1,304 +1,144 @@
 {% extends 'admin/common/base.html' %}
 {% block body %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-lg-12">
-            <h1 class="page-header">控制面板</h1>
-        </div>
+<body class="gray-bg bp-admin-inner">
+<div class="container-div">
+<div class="bp-dashboard">
+    <div class="bp-dashboard-header">
+        <h1>控制面板</h1>
+        <p>欢迎回来，{{ current_user.name or current_user.username }}</p>
     </div>
 
-    <!-- 统计面板 -->
-    <div class="row">
-        <div class="col-lg-3 col-md-6">
-            <div class="panel panel-primary">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-file-text fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{ stats.article_count }}</div>
-                            <div>文章总数</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="">
-                    <div class="panel-footer">
-                        <span class="pull-left">查看详情</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
+    <div class="bp-dash-stats">
+        <a class="bp-dash-stat bp-dash-stat--primary" href="{{ url_for('admin.cms.article.index') }}">
+            <div class="bp-dash-stat-icon"><i class="fa fa-file-text"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.article_count }}</span>
+                <span class="bp-dash-stat-label">文章总数</span>
+            </div>
+        </a>
+        <a class="bp-dash-stat bp-dash-stat--green" href="{{ url_for('admin.cms.category.index') }}">
+            <div class="bp-dash-stat-icon"><i class="fa fa-folder-open"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.category_count }}</span>
+                <span class="bp-dash-stat-label">栏目数量</span>
+            </div>
+        </a>
+        <a class="bp-dash-stat bp-dash-stat--orange" href="{{ url_for('admin.cms.tag.index') }}">
+            <div class="bp-dash-stat-icon"><i class="fa fa-tags"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.tag_count }}</span>
+                <span class="bp-dash-stat-label">标签数量</span>
+            </div>
+        </a>
+        <a class="bp-dash-stat bp-dash-stat--purple" href="{{ url_for('admin.sys.user.users') }}">
+            <div class="bp-dash-stat-icon"><i class="fa fa-user-plus"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.vip_count }}</span>
+                <span class="bp-dash-stat-label">VIP 会员</span>
+            </div>
+        </a>
+        <div class="bp-dash-stat bp-dash-stat--blue">
+            <div class="bp-dash-stat-icon"><i class="fa fa-eye"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.total_views }}</span>
+                <span class="bp-dash-stat-label">总阅读量</span>
             </div>
         </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="panel panel-green">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-folder-open fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{ stats.category_count }}</div>
-                            <div>栏目数量</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="">
-                    <div class="panel-footer">
-                        <span class="pull-left">查看详情</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="panel panel-yellow">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-tags fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{ stats.tag_count }}</div>
-                            <div>标签数量</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="">
-                    <div class="panel-footer">
-                        <span class="pull-left">查看详情</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
-            </div>
-        </div>
-        <div class="col-lg-3 col-md-6">
-            <div class="panel panel-red">
-                <div class="panel-heading">
-                    <div class="row">
-                        <div class="col-xs-3">
-                            <i class="fa fa-user-plus fa-5x"></i>
-                        </div>
-                        <div class="col-xs-9 text-right">
-                            <div class="huge">{{ stats.vip_count }}</div>
-                            <div>VIP会员</div>
-                        </div>
-                    </div>
-                </div>
-                <a href="">
-                    <div class="panel-footer">
-                        <span class="pull-left">查看详情</span>
-                        <span class="pull-right"><i class="fa fa-arrow-circle-right"></i></span>
-                        <div class="clearfix"></div>
-                    </div>
-                </a>
+        <div class="bp-dash-stat bp-dash-stat--red">
+            <div class="bp-dash-stat-icon"><i class="fa fa-comment"></i></div>
+            <div class="bp-dash-stat-body">
+                <span class="bp-dash-stat-num">{{ stats.comment_count }}</span>
+                <span class="bp-dash-stat-label">评论总数{% if stats.pending_comments %} <small>({{ stats.pending_comments }} 待审)</small>{% endif %}</span>
             </div>
         </div>
     </div>
 
-    <!-- 最近文章和分类统计 -->
     <div class="row">
         <div class="col-lg-8">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa fa-clock-o fa-fw"></i> 最近发布的文章
-                </div>
-                <div class="panel-body">
-                    <div class="list-group">
+            <div class="bp-dash-card">
+                <div class="bp-dash-card-header"><i class="fa fa-clock-o"></i> 最近发布</div>
+                <div class="bp-dash-card-body">
+                    <ul class="bp-dash-list">
                         {% for article in recent_articles %}
-                        <a href="#" class="list-group-item">
-                            <i class="fa fa-file-text fa-fw"></i> {{ article.title }}
-                            <span class="pull-right text-muted small">
-                                <em>{{ article.ctime.strftime('%Y-%m-%d %H:%M') }}</em>
-                            </span>
-                        </a>
+                        <li>
+                            <a href="{{ url_for('admin.cms.article.edit', id=article.id) }}">
+                                <span class="bp-dash-list-title">{{ article.title }}</span>
+                                <span class="bp-dash-list-meta">{{ article.ctime.strftime('%Y-%m-%d %H:%M') if article.ctime else '' }}</span>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="bp-dash-empty">暂无文章</li>
                         {% endfor %}
-                    </div>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="bp-dash-card">
+                <div class="bp-dash-card-header"><i class="fa fa-fire"></i> 热门文章</div>
+                <div class="bp-dash-card-body">
+                    <ul class="bp-dash-list">
+                        {% for article in hot_articles %}
+                        <li>
+                            <a href="{{ url_for('admin.cms.article.edit', id=article.id) }}">
+                                <span class="bp-dash-list-title">{{ article.title }}</span>
+                                <span class="bp-dash-list-meta"><i class="fa fa-eye"></i> {{ article.vc }}</span>
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
                 </div>
             </div>
         </div>
+
         <div class="col-lg-4">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa fa-bar-chart-o fa-fw"></i> 文章分类统计
-                </div>
-                <div class="panel-body">
-                    <div class="list-group">
+            <div class="bp-dash-card">
+                <div class="bp-dash-card-header"><i class="fa fa-bar-chart"></i> 分类统计</div>
+                <div class="bp-dash-card-body">
+                    <ul class="bp-dash-list">
                         {% for category in category_stats %}
-                        <a href="#" class="list-group-item">
-                            <i class="fa fa-folder fa-fw"></i> {{ category.name }}
-                            <span class="pull-right text-muted small">
-                                <em>{{ category.count }}篇</em>
-                            </span>
-                        </a>
+                        <li>
+                            <span class="bp-dash-list-title"><i class="fa fa-folder"></i> {{ category.name }}</span>
+                            <span class="bp-dash-list-meta">{{ category.count }} 篇</span>
+                        </li>
                         {% endfor %}
-                    </div>
+                    </ul>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- 标签云和系统信息 -->
-    <div class="row">
-        <div class="col-lg-4">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa fa-tags fa-fw"></i> 标签云
-                </div>
-                <div class="panel-body">
-                    <div class="tag-cloud">
+            <div class="bp-dash-card">
+                <div class="bp-dash-card-header"><i class="fa fa-tags"></i> 标签云</div>
+                <div class="bp-dash-card-body">
+                    <div class="bp-dash-tags">
                         {% for tag in tag_stats %}
-                        <a href="#" class="label label-info tag-item" data-count="{{ tag.count }}">
-                            {{ tag.name }} ({{ tag.count }})
-                        </a>
+                        <span class="bp-dash-tag" data-count="{{ tag.count }}">{{ tag.name }} ({{ tag.count }})</span>
                         {% endfor %}
                     </div>
                 </div>
             </div>
 
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa fa-link fa-fw"></i> 友情链接
-                </div>
-                <div class="panel-body">
-                    <p class="text-muted">共有 {{ stats.link_count }} 个友情链接</p>
-                    <a href="" class="btn btn-default btn-block">
-                        <i class="fa fa-plus fa-fw"></i> 管理友情链接
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-8">
-            <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa fa-info-circle fa-fw"></i> 系统信息
-                </div>
-                <div class="panel-body">
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="table-responsive">
-                                <table class="table table-bordered table-hover">
-                                    <tbody>
-                                        <tr>
-                                            <td width="30%"><strong>操作系统</strong></td>
-                                            <td>{{ system_info.os_name }} {{ system_info.os_version }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>服务器名</strong></td>
-                                            <td>{{ system_info.hostname }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Python版本</strong></td>
-                                            <td>{{ system_info.python_version }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>当前用户</strong></td>
-                                            <td>{{ current_user.username }}</td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>登录时间</strong></td>
-                                            <td>{{ current_user.last_seen.strftime('%Y-%m-%d %H:%M:%S') if
-                                                current_user.last_seen else '首次登录' }}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+            <div class="bp-dash-card">
+                <div class="bp-dash-card-header"><i class="fa fa-info-circle"></i> 系统信息</div>
+                <div class="bp-dash-card-body">
+                    <table class="bp-dash-info-table">
+                        <tr><td>操作系统</td><td>{{ system_info.os_name }} {{ system_info.os_version }}</td></tr>
+                        <tr><td>服务器</td><td>{{ system_info.hostname }}</td></tr>
+                        <tr><td>Python</td><td>{{ system_info.python_version }}</td></tr>
+                        <tr><td>当前用户</td><td>{{ current_user.username }}</td></tr>
+                        <tr><td>登录时间</td><td>{{ current_user.last_seen.strftime('%Y-%m-%d %H:%M') if current_user.last_seen else '首次登录' }}</td></tr>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
 </div>
-<!-- 自定义样式 -->
-<style>
-    .huge {
-        font-size: 40px;
-    }
-
-    .panel-green {
-        border-color: #5cb85c;
-    }
-
-    .panel-green>.panel-heading {
-        border-color: #5cb85c;
-        color: white;
-        background-color: #5cb85c;
-    }
-
-    .panel-green>a {
-        color: #5cb85c;
-    }
-
-    .panel-green>a:hover {
-        color: #3d8b3d;
-    }
-
-    .panel-red {
-        border-color: #d9534f;
-    }
-
-    .panel-red>.panel-heading {
-        border-color: #d9534f;
-        color: white;
-        background-color: #d9534f;
-    }
-
-    .panel-red>a {
-        color: #d9534f;
-    }
-
-    .panel-red>a:hover {
-        color: #b52b27;
-    }
-
-    .panel-yellow {
-        border-color: #f0ad4e;
-    }
-
-    .panel-yellow>.panel-heading {
-        border-color: #f0ad4e;
-        color: white;
-        background-color: #f0ad4e;
-    }
-
-    .panel-yellow>a {
-        color: #f0ad4e;
-    }
-
-    .panel-yellow>a:hover {
-        color: #df8a13;
-    }
-
-    .tag-cloud {
-        padding: 10px;
-        text-align: center;
-    }
-
-    .tag-cloud .label {
-        display: inline-block;
-        margin: 5px;
-        padding: 5px 10px;
-    }
-
-    .tag-cloud .tag-item {
-        font-size: 12px;
-    }
-</style>
-
-<script src="{{url_for('admin.static',filename='js/jquery.min.js')}}"></script>
+</div>
 <script>
-    $(document).ready(function () {
-        // 动态设置标签大小
-        $('.tag-item').each(function () {
-            var count = $(this).data('count');
-            $(this).css('font-size', (12 + count * 2) + 'px');
-        });
+$(function () {
+    $('.bp-dash-tag').each(function () {
+        var count = $(this).data('count') || 1;
+        $(this).css('font-size', (12 + Math.min(count, 8) * 1.5) + 'px');
     });
+});
 </script>
-
+</body>
 {% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'tend/games/_play_base.html' %}
+
+{% block game_score %}
+<span id="game-score-label">年龄</span><strong id="game-age">0</strong>
+<span id="game-happy-label">快乐</span><strong id="game-happy">50</strong>
+{% endblock %}
+
+{% block game_stage %}
+<div class="bp-game-life" id="game-life">
+    <div class="bp-game-life-stats" id="life-stats"></div>
+    <div class="bp-game-life-log" id="life-log"></div>
+    <div class="bp-game-life-actions">
+        <button type="button" class="bp-btn bp-btn-primary" id="btn-next-year" disabled><i class="fa fa-forward"></i> 下一年</button>
+        <button type="button" class="bp-btn bp-btn-default" id="btn-new-life"><i class="fa fa-refresh"></i> 重开人生</button>
+    </div>
+</div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box">
+        <h3 id="overlay-title">人生落幕</h3>
+        <p id="overlay-msg"></p>
+        <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">重开人生</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block game_controls %}
+<span class="bp-game-control-hint">随机天赋开局，每年点击「下一年」经历不同事件</span>
+{% endblock %}
+
+{% block game_js %}
+<script src="{{url_for('main.static',filename='js/games/life.js')}}?v=20250617b"></script>
+{% endblock %}

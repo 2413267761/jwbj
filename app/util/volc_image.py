@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime
 
 import requests
-from flask import current_app, url_for
+from flask import current_app
 
 VISUAL_REQ_KEY = 'high_aes_general_v30l_zt2i'
 VISUAL_HOST = 'visual.volcengineapi.com'
@@ -199,7 +199,8 @@ def save_image_to_uploads(image_data: str | dict, *, folder: str = 'material') -
         return False, '封面图片保存失败'
 
     rel = f'{folder}/{filename}'
-    return True, url_for('admin.uploaded_file', filename=rel)
+    from app.util.media_url import uploaded_file_url
+    return True, uploaded_file_url(rel)
 
 
 def build_cover_prompt(title: str, summary: str = '', content: str = '') -> str:

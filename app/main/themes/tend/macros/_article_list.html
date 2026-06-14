@@ -8,8 +8,9 @@
         <div class="bp-article-info">
             <div class="bp-article-meta">
                 <span class="bp-author">
-                    <img src="{{url_for('main.static', filename='img/avatar.png')}}" alt="作者">
-                    <span>佳伟</span>
+                    {% set author = a.user %}
+                    <img src="{{ (author.avatar if author and author.avatar else url_for('main.static', filename='img/avatar.png')) | media_url }}" alt="作者">
+                    <span>{{ author.name if author and author.name else (author.username if author else '匿名') }}</span>
                 </span>
                 <span>{{a.publish_time|pretty_date}}</span>
                 {% for tag in a.tags.all() %}

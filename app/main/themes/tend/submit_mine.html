@@ -1,18 +1,22 @@
 {% extends 'tend/common/base.html' %}
+{% import "tend/macros/_submit_toolbar.html" as st with context %}
+
 {% block title %}我的投稿 - {{config.H3BLOG_TITLE}}{% endblock %}
 {% block aside %}{% endblock %}
-{% block content %}
-<div class="bp-breadcrumb">
-    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
-    <span class="bp-breadcrumb-sep">/</span>
-    <a href="{{url_for('main.submit_page')}}">发布文章</a>
-    <span class="bp-breadcrumb-sep">/</span>
-    <span class="bp-breadcrumb-current">我的投稿</span>
-</div>
 
-<div class="bp-page-header">
-    <h1><i class="fa fa-list-alt"></i> 我的投稿</h1>
-</div>
+{% block content %}
+<div class="bp-feature-page">
+<section class="bp-feature-hero bp-feature-hero--submit">
+    <div class="bp-feature-hero-main">
+        <div class="bp-feature-hero-icon"><i class="fa fa-inbox"></i></div>
+        <div>
+            <h1>我的投稿</h1>
+            <p>查看投稿审核状态与发布进度</p>
+        </div>
+    </div>
+</section>
+
+{{ st.submit_toolbar('mine') }}
 
 {% if request.args.get('submitted') %}
 <div class="bp-submit-result is-success mb-3" style="display:block;">
@@ -21,45 +25,38 @@
 </div>
 {% endif %}
 
-<div class="bp-card">
-    <div class="bp-card-body" style="padding:0;">
-        {% if items %}
-        <table class="bp-submit-table">
-            <thead>
-                <tr>
-                    <th>标题</th>
-                    <th>状态</th>
-                    <th>提交时间</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for a in items %}
-                <tr>
-                    <td>{{a.title}}</td>
-                    <td>
-                        {% if a.review_status == 2 %}
-                        <span class="bp-badge bp-badge-danger">已拒绝</span>
-                        {% elif a.state == 1 %}
-                        <span class="bp-badge bp-badge-ok">已发布</span>
-                        {% elif a.review_status == 0 %}
-                        <span class="bp-badge bp-badge-warn">待审核</span>
-                        {% else %}
-                        <span class="bp-badge">处理中</span>
-                        {% endif %}
-                    </td>
-                    <td>{{a.ctime.strftime('%Y-%m-%d %H:%M') if a.ctime else ''}}</td>
-                </tr>
-                {% if a.review_status == 2 and a.reject_reason %}
-                <tr class="bp-submit-reject-row">
-                    <td colspan="3"><small class="text-muted">拒绝原因：{{a.reject_reason}}</small></td>
-                </tr>
-                {% endif %}
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p class="bp-empty-tip">暂无投稿记录，<a href="{{url_for('main.submit_page')}}">去写一篇</a></p>
+{% if items %}
+<div class="bp-submit-mine-list">
+    {% for a in items %}
+    <div class="bp-submit-mine-item">
+        <div class="bp-submit-mine-main">
+            <h3>{{ a.title }}</h3>
+            <span class="bp-submit-mine-time">{{ a.ctime.strftime('%Y-%m-%d %H:%M') if a.ctime else '' }}</span>
+        </div>
+        <div class="bp-submit-mine-status">
+            {% if a.review_status == 2 %}
+            <span class="bp-badge bp-badge-danger">已拒绝</span>
+            {% elif a.state == 1 %}
+            <span class="bp-badge bp-badge-ok">已发布</span>
+            {% elif a.review_status == 0 %}
+            <span class="bp-badge bp-badge-warn">待审核</span>
+            {% else %}
+            <span class="bp-badge">处理中</span>
+            {% endif %}
+        </div>
+        {% if a.review_status == 2 and a.reject_reason %}
+        <p class="bp-submit-mine-reason"><i class="fa fa-info-circle"></i> {{ a.reject_reason }}</p>
         {% endif %}
     </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bp-feature-empty">
+    <div class="bp-feature-empty-icon"><i class="fa fa-inbox"></i></div>
+    <h3>暂无投稿记录</h3>
+    <p>分享你的第一篇文章吧</p>
+    <a href="{{url_for('main.submit_page')}}" class="bp-btn bp-btn-primary"><i class="fa fa-pencil"></i> 去投稿</a>
+</div>
+{% endif %}
 </div>
 {% endblock %}

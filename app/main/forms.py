@@ -5,7 +5,7 @@ from flask_wtf import FlaskForm
 from flask_login import current_user
 from wtforms import StringField,PasswordField, BooleanField, SubmitField, IntegerField
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError
-from app.model import User, InvitationCode
+from app.model import Member, InvitationCode
 
 class LoginForm(FlaskForm):
     username = StringField('帐号', validators=[DataRequired()])
@@ -23,11 +23,11 @@ class RegistForm(FlaskForm):
     submit = SubmitField('注 册')
 
     def validate_username(self, field):
-        if User.query.filter_by(username=field.data).first():
+        if Member.query.filter_by(username=field.data).first():
             raise ValidationError('用户名已被注册！')
 
     def validate_email(self, field):
-        if User.query.filter_by(email=field.data).first():
+        if Member.query.filter_by(email=field.data).first():
             raise ValidationError('邮箱已被注册！')
 
 class InviteRegistForm(RegistForm):

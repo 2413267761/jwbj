@@ -1,0 +1,27 @@
+{% extends 'tend/games/_play_base.html' %}
+
+{% block game_score %}
+<span id="game-score-label">最高分</span><strong id="game-score">0</strong>
+{% endblock %}
+
+{% block game_stage %}
+<div class="bp-game-2048" id="game-2048">
+    <div class="bp-game-2048-grid" id="grid-2048"></div>
+    <div class="bp-game-overlay" id="game-overlay" hidden>
+        <div class="bp-game-overlay-box">
+            <h3 id="overlay-title">游戏结束</h3>
+            <p id="overlay-msg"></p>
+            <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-new-game"><i class="fa fa-refresh"></i> 新游戏</button>
+<span class="bp-game-control-hint">方向键或滑动操作</span>
+{% endblock %}
+
+{% block game_js %}
+<script src="{{url_for('main.static',filename='js/games/2048.js')}}?v=20250617b"></script>
+{% endblock %}

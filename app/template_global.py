@@ -16,10 +16,15 @@ from app.util.subject_cover import (
     get_subject_cover_svg_url,
 )
 from app import util
+from app.util.media_url import resolve_media_url
 from app.model import Article,Category, Tag, Banner
 
 def register_template_filter(app: Flask):
     '''注册模板过滤器'''
+
+    @app.template_filter('media_url')
+    def media_url_filter(url):
+        return resolve_media_url(url)
 
     @app.template_filter()
     def seconds_hms(sconds: int) -> str:
@@ -75,7 +80,6 @@ def register_template_global(app: Flask):
         """网站运行时间"""
         start_time = start_time_str or '2020-02-20'
         start_time = start_time_str if len(start_time_str.strip())>0 else '2020-02-20'
-        print(start_time)
         delta = (datetime.now() - datetime.strptime(start_time, '%Y-%m-%d'))
         seconds = delta.days * 24 * 60 * 60 + delta.seconds
         years, secs = divmod(seconds ,(365 * 24 * 60 * 60))
@@ -308,6 +312,90 @@ def register_template_global(app: Flask):
         return DebateTopic.query.filter(
             DebateTopic.deleted == 0, DebateTopic.state == 1,
         ).order_by(DebateTopic.reply_count.desc(), DebateTopic.vc.desc()).limit(limit).all()
+
+    @app.template_global()
+    def get_site_stats():
+        """站点公开统计"""
+        from sqlalchemy import func
+        from app.ext import db
+        from app.model import Comment
+        from app.model.extras import DebateTopic, LifeShare, ShortVideo
+
+        article_count = Article.query.filter(Article.state == 1, Article.deleted == 0).count()
+        total_views = db.session.query(func.coalesce(func.sum(Article.vc), 0)).filter(
+            Article.deleted == 0,
+        ).scalar() or 0
+        tag_count = Tag.query.filter(Tag.deleted == 0).count()
+        comment_count = Comment.query.count()
+        stats = {
+            'articles': article_count,
+            'views': int(total_views),
+            'tags': tag_count,
+            'comments': comment_count,
+        }
+        if app.config.get('H3BLOG_DEBATE'):
+            stats['debates'] = DebateTopic.query.filter(
+                DebateTopic.deleted == 0, DebateTopic.state == 1,
+            ).count()
+        if app.config.get('H3BLOG_LIFE_SHARE'):
+            stats['life_shares'] = LifeShare.query.filter(
+                LifeShare.deleted == 0, LifeShare.state == 1,
+            ).count()
+        if app.config.get('H3BLOG_SHORT_VIDEO'):
+            stats['shorts'] = ShortVideo.query.filter(
+                ShortVideo.deleted == 0, ShortVideo.state == 1,
+            ).count()
+        return stats
+
+    @app.template_global()
+    def get_recent_life_shares(limit=4):
+        from app.model.extras import LifeShare
+        return LifeShare.query.filter(
+            LifeShare.deleted == 0, LifeShare.state == 1,
+        ).order_by(LifeShare.id.desc()).limit(limit).all()
+
+    @app.template_global()
+    def get_recent_shorts(limit=4):
+        from app.model.extras import ShortVideo
+        return ShortVideo.query.filter(
+            ShortVideo.deleted == 0, ShortVideo.state == 1,
+        ).order_by(ShortVideo.id.desc()).limit(limit).all()
+
+    @app.template_global()
+    def get_life_stats():
+        from app.model.extras import LifeShare
+        q = LifeShare.query.filter(LifeShare.deleted == 0, LifeShare.state == 1, LifeShare.visibility == 1)
+        return {'posts': q.count()}
+
+    @app.template_global()
+    def get_shorts_stats():
+        from sqlalchemy import func
+        from app.ext import db
+        from app.model.extras import ShortVideo
+        q = ShortVideo.query.filter(ShortVideo.deleted == 0, ShortVideo.state == 1)
+        views = db.session.query(func.coalesce(func.sum(ShortVideo.vc), 0)).filter(
+            ShortVideo.deleted == 0, ShortVideo.state == 1,
+        ).scalar() or 0
+        return {'videos': q.count(), 'views': int(views)}
+
+    @app.template_global()
+    def get_user_read_history(limit=20):
+        """当前用户阅读历史"""
+        if not current_user.is_authenticated:
+            return []
+        from app.model.extras import ArticleReadHistory
+        rows = ArticleReadHistory.query.filter_by(user_id=current_user.id).order_by(
+            ArticleReadHistory.last_read_at.desc(),
+        ).limit(limit).all()
+        if not rows:
+            return []
+        order = {r.article_id: i for i, r in enumerate(rows)}
+        articles = Article.query.filter(
+            Article.id.in_([r.article_id for r in rows]),
+            Article.deleted == 0,
+        ).all()
+        articles.sort(key=lambda a: order.get(a.id, 999))
+        return articles
 
 
 if __name__ == '__main__':

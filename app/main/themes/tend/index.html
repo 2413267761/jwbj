@@ -5,9 +5,66 @@
 {% block content %}
 {{flash_macros.flash_msg()}}
 
-<div class="bp-page-header" style="margin-bottom:20px;">
-    <h1 style="font-size:22px;">发现精彩内容</h1>
-    <p class="bp-page-desc">探索最新文章与热门话题</p>
+{% set stats = get_site_stats() %}
+<div class="bp-home-hero">
+    <div class="bp-home-hero-text">
+        <h1>发现精彩内容</h1>
+        <p>探索最新文章、热门话题与社区动态</p>
+    </div>
+    <div class="bp-stat-grid">
+        <div class="bp-stat-item">
+            <span class="bp-stat-num">{{ stats.articles }}</span>
+            <span class="bp-stat-label">文章</span>
+        </div>
+        <div class="bp-stat-item">
+            <span class="bp-stat-num">{{ stats.views }}</span>
+            <span class="bp-stat-label">阅读</span>
+        </div>
+        <div class="bp-stat-item">
+            <span class="bp-stat-num">{{ stats.tags }}</span>
+            <span class="bp-stat-label">标签</span>
+        </div>
+        <div class="bp-stat-item">
+            <span class="bp-stat-num">{{ stats.comments }}</span>
+            <span class="bp-stat-label">评论</span>
+        </div>
+    </div>
+</div>
+
+<div class="bp-feature-cards">
+    {% if config.H3BLOG_DEBATE %}
+    <a class="bp-feature-card" href="{{ url_for('main.debate_index') }}">
+        <i class="fa fa-comments"></i>
+        <span>真理区</span>
+        <small>观点辩论</small>
+    </a>
+    {% endif %}
+    {% if config.H3BLOG_LIFE_SHARE %}
+    <a class="bp-feature-card" href="{{ url_for('main.life_index') }}">
+        <i class="fa fa-camera"></i>
+        <span>生活分享</span>
+        <small>日常点滴</small>
+    </a>
+    {% endif %}
+    {% if config.H3BLOG_SHORT_VIDEO %}
+    <a class="bp-feature-card" href="{{ url_for('main.shorts_feed') }}">
+        <i class="fa fa-play-circle"></i>
+        <span>轻松时刻</span>
+        <small>短视频</small>
+    </a>
+    {% endif %}
+    {% if config.H3BLOG_ARTICLE_SUBMIT %}
+    <a class="bp-feature-card" href="{{ url_for('main.submit_page') }}">
+        <i class="fa fa-pencil"></i>
+        <span>投稿</span>
+        <small>分享文章</small>
+    </a>
+    {% endif %}
+    <a class="bp-feature-card" href="{{ url_for('main.games.index') }}">
+        <i class="fa fa-gamepad"></i>
+        <span>游戏专区</span>
+        <small>网页小游戏</small>
+    </a>
 </div>
 
 {% set banners = get_banners() %}
@@ -22,8 +79,8 @@
         {% for r in banners %}
         <div class="carousel-item {{'active' if loop.first else ''}}">
             <a href="{{r.url}}">
-                <img src="{{r.img}}" alt="{{r.title}}">
-                <div class="carousel-caption d-none d-md-block"><h5>{{r.title}}</h5></div>
+                <img src="{{ r.img | media_url }}" alt="{{ r.name }}">
+                <div class="carousel-caption d-none d-md-block"><h5>{{ r.name }}</h5></div>
             </a>
         </div>
         {% endfor %}
@@ -41,7 +98,7 @@
 </div>
 
 {% set st = request.args.get('st','time') %}
-{% set articles = get_articles(page=request.args.get('page',1), is_page=true, is_hot=(st == 'hot'), per_page=15) %}
+{% set articles = get_articles(page=request.args.get('page',1), is_page=true, is_hot=(st == 'hot'), hot_num=1, per_page=15) %}
 {{ article_macros.article_list(articles.items) }}
 {{ page_macros.pagination_widget(articles, '.index', st=request.args.get('st','time')) }}
 {% endblock %}

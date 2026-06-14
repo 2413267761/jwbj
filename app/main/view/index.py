@@ -1,12 +1,12 @@
 from datetime import datetime, timedelta
 import json
-from flask import render_template, current_app, redirect,g, request,abort, jsonify
+from flask import render_template, current_app, redirect,g, request,abort, jsonify, send_from_directory
 from flask.helpers import url_for
 from flask_login import current_user, login_required
 from jinja2 import TemplateNotFound
 from app.ext import sitemap
-from app.model.common import PayLog, User
-from app.model import VipPrice
+from app.model.common import PayLog
+from app.model import VipPrice, Member
 from app.util.ajax_result import R
 from app.util.ali_face_pay import AliFacePay
 from app.util.common import get_bing_img_url
@@ -41,8 +41,18 @@ def before_request():
 def favicon():
     return main_bp.send_static_file('img/favicon.ico')
 
+
+@main_bp.route('/uploads/<path:filename>')
+@main_bp.route('/admin/uploads/<path:filename>')
+def uploaded_file(filename):
+    """博客端提供本地上传文件（与后台 /admin/uploads 路径兼容）"""
+    return send_from_directory(current_app.config['H3BLOG_UPLOAD_PATH'], filename)
+
+
 @main_bp.route('/', methods=['GET'])
 def index():
+    if not current_user.is_authenticated:
+        return render_template(build_template_path('welcome.html'))
     return render_template(build_template_path('index.html'))
 
 @main_bp.route('/category/<c>/', methods=['GET', 'POST'])
@@ -83,6 +93,19 @@ def article(name):
             article.vc = article.vc + 1
     db.session.commit()
 
+    if current_user.is_authenticated and not is_preview:
+        from app.model.extras import ArticleReadHistory
+        row = ArticleReadHistory.query.filter_by(
+            user_id=current_user.id, article_id=article.id,
+        ).first()
+        if row:
+            row.last_read_at = datetime.now()
+        else:
+            db.session.add(ArticleReadHistory(
+                user_id=current_user.id, article_id=article.id,
+            ))
+        db.session.commit()
+
     category = article.category
     tpl_name = _article_detail_template(category)
     related_articles = get_related_articles(article)
@@ -106,15 +129,50 @@ def article(name):
 
 @main_bp.route('/search', methods=['GET', 'POST'])
 def search():
-    kw = request.values.get('q','')
+    kw = request.values.get('q', '').strip()
     page = request.args.get('page', 1, type=int)
-    pagelist = Article.query.filter(or_(Article.content_html.like('%%%s%%' % kw), Article.title.like('%%%s%%' % kw)), Article.state == 1, Article.deleted == 0).order_by(Article.publish_time.desc()). \
-        paginate(page=page, per_page=current_app.config['H3BLOG_POST_PER_PAGE'], error_out=False)
+    sort = request.args.get('sort', 'time')
+    category_name = request.args.get('category', '').strip()
+
+    query = Article.query.filter(
+        Article.state == 1, Article.deleted == 0,
+    )
+    if kw:
+        query = query.filter(or_(
+            Article.title.like(f'%{kw}%'),
+            Article.summary.like(f'%{kw}%'),
+            Article.content_html.like(f'%{kw}%'),
+        ))
+    if category_name:
+        cat = Category.query.filter_by(name=category_name, deleted=0).first()
+        if cat:
+            query = query.filter(Article.category_id.in_(cat._children_ids()))
+    if sort == 'views':
+        query = query.order_by(Article.vc.desc(), Article.publish_time.desc())
+    else:
+        query = query.order_by(Article.publish_time.desc())
+
+    pagelist = query.paginate(
+        page=page,
+        per_page=current_app.config['H3BLOG_POST_PER_PAGE'],
+        error_out=False,
+    )
     ai_search_tip = None
     if page == 1 and kw:
         from .ai_chat import enhance_search_tip
         ai_search_tip = enhance_search_tip(kw)
-    return render_template(build_template_path('search_result.html'), pagelist=pagelist, ai_search_tip=ai_search_tip, kw=kw)
+    categories = Category.query.filter(
+        Category.deleted == 0, Category.visible == 1, Category.parent_id == None,
+    ).order_by(Category.order_num.asc()).all()
+    return render_template(
+        build_template_path('search_result.html'),
+        pagelist=pagelist,
+        ai_search_tip=ai_search_tip,
+        kw=kw,
+        sort=sort,
+        category_name=category_name,
+        categories=categories,
+    )
 
 
 @main_bp.route('/tag/<t>/', methods=['GET'])
@@ -175,21 +233,38 @@ def site_map():
     """
     sitemap生成
     """
-    articles = Article.query.filter(Article.state == 1, Article.deleted == 0).all()
-    categories = Category.query.all()
     import datetime
     now = datetime.datetime.now()
-    #首页
-    yield 'main.index',{},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',1.0
+    now_str = now.strftime('%Y-%m-%dT%H:%M:%S')
 
-    #分类
-    for category in categories:
-        yield 'main.category',{'c':category.name},now.strftime('%Y-%m-%dT%H:%M:%S'),'always',0.9
+    yield 'main.index', {}, now_str, 'daily', 1.0
+    yield 'main.archives', {}, now_str, 'weekly', 0.8
+    yield 'main.tags_page', {}, now_str, 'weekly', 0.7
+    yield 'main.subject', {}, now_str, 'weekly', 0.8
 
-    #文章
-    for a in articles:
-        #posts.post是文章视图的endpoint,后面是其参数
-        yield 'main.article',{'name':a.name}
+    for category in Category.query.filter(Category.deleted == 0).all():
+        yield 'main.category', {'c': category.name}, now_str, 'weekly', 0.9
+
+    for tag in Tag.query.filter(Tag.deleted == 0).all():
+        yield 'main.tag', {'t': tag.code}, now_str, 'weekly', 0.6
+
+    for a in Article.query.filter(Article.state == 1, Article.deleted == 0).all():
+        yield 'main.article', {'name': a.name}
+
+    if current_app.config.get('H3BLOG_DEBATE'):
+        from app.model.extras import DebateTopic
+        for t in DebateTopic.query.filter(DebateTopic.deleted == 0, DebateTopic.state == 1).all():
+            yield 'main.debate_detail', {'topic_id': t.id}
+
+    if current_app.config.get('H3BLOG_LIFE_SHARE'):
+        from app.model.extras import LifeShare
+        for item in LifeShare.query.filter(LifeShare.deleted == 0, LifeShare.state == 1).all():
+            yield 'main.life_detail', {'item_id': item.id}
+
+    if current_app.config.get('H3BLOG_SHORT_VIDEO'):
+        yield 'main.shorts_feed', {}, now_str, 'daily', 0.7
+
+    yield 'main.games.index', {}, now_str, 'weekly', 0.6
 
 
 @main_bp.route('/robots.txt')
@@ -273,17 +348,15 @@ def alipay_nofity():
                 if log.action_type == '开通VIP':
                     vipprice = VipPrice.query.get(log.ref_id)
                     days = int(vipprice.days)
-                    user = User.query.get(log.create_by)
-                    if user.user_type == 'vip':
-                        if user.vip_deadline > datetime.now():
-                            user.vip_deadline = user.vip_deadline + timedelta(days=days)
+                    member = Member.query.get(log.create_by)
+                    if member.user_type == 'vip':
+                        if member.vip_deadline and member.vip_deadline > datetime.now():
+                            member.vip_deadline = member.vip_deadline + timedelta(days=days)
                         else:
-                            user.vip_deadline = datetime.now() + timedelta(days=days)
+                            member.vip_deadline = datetime.now() + timedelta(days=days)
                     else:
-                        user.user_type = 'vip' 
-                        current_date = datetime.now()
-                        next_year = current_date + timedelta(days=days)
-                        user.vip_deadline =  next_year
+                        member.user_type = 'vip'
+                        member.vip_deadline = datetime.now() + timedelta(days=days)
             pass
         return 'success'
 

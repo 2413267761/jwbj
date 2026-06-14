@@ -7,7 +7,7 @@ from app.util.model import query_model
 from app.ext import db
 
 from app.admin.views.cms import cms_bp
-from app.model import Comment, Article, User
+from app.model import Comment, Article, Member
 
 bp = Blueprint('comment', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/comment')
@@ -42,7 +42,7 @@ def search_query(query):
         query = query.filter(Comment.article_id == int(value))
     value = request.values.get('username', '').strip()
     if value:
-        user_ids = [u.id for u in User.query.filter(User.username.like(f'%{value}%')).all()]
+        user_ids = [u.id for u in Member.query.filter(Member.username.like(f'%{value}%')).all()]
         if user_ids:
             query = query.filter(Comment.user_id.in_(user_ids))
         else:

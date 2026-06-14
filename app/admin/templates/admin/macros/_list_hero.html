@@ -1,0 +1,11 @@
+{% macro list_hero(icon, title, desc='', variant='') %}
+<div class="bp-admin-list-hero{% if variant %} bp-admin-list-hero--{{ variant }}{% endif %}">
+    <div class="bp-admin-list-hero-main">
+        <div class="bp-admin-list-hero-icon"><i class="fa {{ icon }}"></i></div>
+        <div>
+            <h1>{{ title }}</h1>
+            {% if desc %}<p>{{ desc }}</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endmacro %}

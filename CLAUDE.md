@@ -21,20 +21,52 @@ source venv/bin/activate
 ```
 
 ### Running the Application
-```bash
-# Set environment (Windows PowerShell)
+
+博客前台与后台管理已拆分为**两个独立进程、两个端口、两套用户表**。推荐开发时分别启动：
+
+```powershell
+# Windows PowerShell — 博客端（端口 5000，会员表 member）
+$env:FLASK_APP="wsgi_blog:app"
 $env:FLASK_ENV="development"
+flask run --host=127.0.0.1 --port=5000
 
-# Start Flask development server
-flask run
-
-# Alternative: use python
-python -m flask run
+# 另开终端 — 管理端（端口 5001，管理员表 user）
+$env:FLASK_APP="wsgi_admin:app"
+$env:FLASK_ENV="development"
+flask run --host=127.0.0.1 --port=5001
 ```
 
-The app will be available at:
-- Blog frontend: http://127.0.0.1:5000
-- Admin backend: http://127.0.0.1:5000/admin (default: admin/123456)
+或直接双击：`run_blog.bat`、`run_admin.bat`
+
+**一键同时启动双端**（推荐）：
+```powershell
+.\run.ps1
+# 或双击 run.bat — 会打开两个终端窗口分别跑 5000 / 5001
+```
+停止全部：`.\stop.ps1`
+
+```bash
+# Linux/Mac — 博客端
+export FLASK_APP=wsgi_blog:app
+export FLASK_ENV=development
+flask run --host=127.0.0.1 --port=5000
+
+# 管理端
+export FLASK_APP=wsgi_admin:app
+flask run --host=127.0.0.1 --port=5001
+```
+
+访问地址：
+- **博客前台**：http://127.0.0.1:5000（会员注册/登录）
+- **后台管理**：http://127.0.0.1:5001/admin（管理员登录，默认 `admin` / `123456`）
+
+**兼容旧版单进程**（前后台同端口）：
+```bash
+flask run   # 或 FLASK_APP=wsgi:app，模式为 full
+# 博客 http://127.0.0.1:5000  后台 http://127.0.0.1:5000/admin
+```
+
+环境变量模板见项目根目录 `.env.example`（复制为 `.env` 使用）。
 
 ### Database Commands
 ```bash
@@ -43,22 +75,51 @@ flask initdb
 
 # Drop and recreate all tables
 flask initdb --drop
+
+# Sync feature tables/menus
+flask sync-features
+
+# Migrate legacy member accounts from user table to member table
+flask migrate-members
 ```
 
 ### Production Deployment
-Use Gunicorn with the provided config:
+
+双端生产部署（推荐）：
+```bash
+gunicorn -b 0.0.0.0:5000 wsgi_blog:app
+gunicorn -b 0.0.0.0:5001 wsgi_admin:app
+```
+
+合并单进程（兼容旧版）：
 ```bash
 gunicorn -c gunicorn.py wsgi:app
 ```
 
+### Dual-App Mode (`H3BLOG_APP_MODE`)
+
+| 模式 | 入口 | 注册蓝图 | 用户表 | Session Cookie |
+|------|------|----------|--------|----------------|
+| `blog` | `wsgi_blog.py` | `main` + `api` | `member` | `h3blog_session` |
+| `admin` | `wsgi_admin.py` | `admin` | `user`（仅 admin） | `h3admin_session` |
+| `full` | `wsgi.py` | 全部 | 两套均可用 | 默认 Flask |
+
+工厂函数：`create_app(config_name=None, app_mode='blog'|'admin'|'full')`
+
+会员数据迁移（将旧 `user` 表中的前台账号迁入 `member` 表，保留 id）：
+```bash
+flask migrate-members
+```
+启动时也会自动尝试迁移尚未同步的会员记录。
+
 ## Architecture
 
 ### Application Structure
-- **Factory Pattern**: `app/__init__.py` - `create_app()` initializes the Flask application
-- **Blueprints**: Three main blueprints registered in `register_blueprints()`
-  - `main` - Frontend blog (template path: `app/main/themes/`)
-  - `admin` - Backend management (url prefix: `/admin`)
-  - `api` - REST API (url prefix: `/api`)
+- **Factory Pattern**: `app/__init__.py` - `create_app(app_mode='blog'|'admin'|'full')` initializes the Flask application
+- **Blueprints** (按 `app_mode` 条件注册):
+  - `main` - Frontend blog (template path: `app/main/themes/`) — `blog` / `full`
+  - `admin` - Backend management (url prefix: `/admin`) — `admin` / `full`
+  - `api` - REST API (url prefix: `/api`) — `blog` / `full`
 
 ### Key Directories
 - `app/admin/` - Admin blueprint with system management (users, roles, menus) and CMS (articles, categories, tags)
@@ -132,7 +193,12 @@ h3blog/
 ├── .venv/                        # Python virtual environment
 ├── data-dev.db                   # SQLite development database
 ├── gunicorn.py                   # Gunicorn config for production
-├── wsgi.py                       # WSGI entry point
+├── wsgi.py                       # WSGI entry (full 合并模式)
+├── wsgi_blog.py                  # WSGI entry (博客端)
+├── wsgi_admin.py                 # WSGI entry (管理端)
+├── run_blog.bat                  # Windows 启动博客端
+├── run_admin.bat                 # Windows 启动管理端
+├── .env.example                  # 环境变量模板
 └── CLAUDE.md                     # This file
 ```
 
@@ -470,8 +536,10 @@ Result: Complete article management module with list, add, edit, delete, export,
 
 ### User Authentication
 - Flask-Login with custom user loader in `app/ext/__init__.py`
-- User IDs prefixed: `admin.{id}` for admins, `member.{id}` for members
-- Token-based auth via `Authorization` header (Basic auth encoding)
+- **博客端** (`blog`)：`Member` 表，`get_id()` 返回 `member.{id}`
+- **管理端** (`admin`)：`User` 表且 `user_type='admin'`，`get_id()` 返回 `admin.{id}`
+- 两端 Session Cookie 名称不同，同机多端口不会串登录态
+- Token-based auth via `Authorization` header (Basic auth encoding)，博客 API 使用 `Member`
 
 ### Template Globals
 - Registered in `app/template_global.py`
@@ -479,7 +547,8 @@ Result: Complete article management module with list, add, edit, delete, export,
 - Helper for template development documented in `模板开发参考文档.md`
 
 ## Default Credentials
-- Admin: username `admin`, password `123456`
+- **后台管理员**（`user` 表，管理端 5001）：username `admin`, password `123456`
+- **博客会员**（`member` 表，博客端 5000）：在 http://127.0.0.1:5000/regist 自助注册
 
 ## Common Tasks
 

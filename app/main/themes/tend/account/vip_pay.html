@@ -10,13 +10,13 @@
     <h1>开通 VIP 会员</h1>
     <p class="bp-page-desc">
         当前状态：
-        {% if current_user.user_type == '3' %}
+        {% if current_user.user_type == 'vip' %}
         <span class="bp-vip-badge"><i class="fa fa-diamond"></i> {{current_user.user_type_name()}}</span>
         {% else %}
         <span class="bp-tag">{{current_user.user_type_name()}}</span>
         {% endif %}
     </p>
-    {% if current_user.user_type == '3' %}
+    {% if current_user.user_type == 'vip' %}
     <p class="bp-hint">到期时间：{{current_user.vip_deadline}}</p>
     {% endif %}
 </div>

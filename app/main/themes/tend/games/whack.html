@@ -1,0 +1,32 @@
+{% extends 'tend/games/_play_base.html' %}
+
+{% block game_score %}
+<span id="game-score-label">得分</span><strong id="game-score">0</strong>
+<span class="bp-game-timer" id="game-timer">60</span>
+{% endblock %}
+
+{% block game_stage %}
+<div class="bp-game-whack" id="game-whack">
+    {% for i in range(9) %}
+    <div class="bp-game-whack-hole" data-hole="{{ i }}">
+        <button type="button" class="bp-game-whack-mole" aria-label="地鼠"></button>
+    </div>
+    {% endfor %}
+</div>
+<div class="bp-game-overlay" id="game-overlay" hidden>
+    <div class="bp-game-overlay-box">
+        <h3 id="overlay-title">时间到！</h3>
+        <p>最终得分：<strong id="overlay-score">0</strong></p>
+        <button type="button" class="bp-btn bp-btn-primary" id="btn-restart">再来一局</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+<span class="bp-game-control-hint">快速点击冒出来的地鼠</span>
+{% endblock %}
+
+{% block game_js %}
+<script src="{{url_for('main.static',filename='js/games/whack.js')}}?v=20250617b"></script>
+{% endblock %}

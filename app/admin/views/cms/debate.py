@@ -7,7 +7,7 @@ from app.util import R
 from app.ext import db
 from app.admin.views.cms import cms_bp
 from app.model.extras import DebateTopic, DebateReply
-from app.model import User
+from app.util.user_resolve import member_username_map
 
 bp = Blueprint('debate', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/debate')
@@ -47,11 +47,8 @@ def topic_list():
     total = q.count()
     rows = q.order_by(DebateTopic.ctime.desc(), DebateTopic.id.desc()).offset((page - 1) * size).limit(size).all()
 
-    user_map = {}
     uids = {t.create_by for t in rows if t.create_by}
-    if uids:
-        for u in User.query.filter(User.id.in_(uids)).all():
-            user_map[u.id] = u.username
+    user_map = member_username_map(uids)
 
     data = []
     for t in rows:
@@ -95,10 +92,19 @@ def approve_topic():
     if not ids:
         return R.error(msg='请选择论点')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
-    DebateTopic.query.filter(
+    from flask import url_for
+    from app.main.view.features import notify_user
+    topics = DebateTopic.query.filter(
         DebateTopic.id.in_(id_list),
         DebateTopic.deleted == 0,
-    ).update({'state': 1}, synchronize_session=False)
+    ).all()
+    for t in topics:
+        t.state = 1
+        if t.create_by:
+            notify_user(
+                t.create_by, '论点已通过', t.title,
+                url_for('main.debate_detail', topic_id=t.id),
+            )
     db.session.commit()
     return R.success(msg=f'已通过 {len(id_list)} 条')
 
@@ -111,10 +117,16 @@ def reject_topic():
     if not ids:
         return R.error(msg='请选择论点')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
-    DebateTopic.query.filter(
+    from flask import url_for
+    from app.main.view.features import notify_user
+    topics = DebateTopic.query.filter(
         DebateTopic.id.in_(id_list),
         DebateTopic.deleted == 0,
-    ).update({'state': 0}, synchronize_session=False)
+    ).all()
+    for t in topics:
+        t.state = 0
+        if t.create_by:
+            notify_user(t.create_by, '论点未通过', t.title, url_for('main.debate_mine'))
     db.session.commit()
     return R.success(msg=f'已拒绝 {len(id_list)} 条')
 
@@ -164,11 +176,8 @@ def reply_list():
         for t in DebateTopic.query.filter(DebateTopic.id.in_(tids)).all():
             topic_map[t.id] = t.title
 
-    user_map = {}
     uids = {r.user_id for r in rows if r.user_id}
-    if uids:
-        for u in User.query.filter(User.id.in_(uids)).all():
-            user_map[u.id] = u.username
+    user_map = member_username_map(uids)
 
     import re
     data = []

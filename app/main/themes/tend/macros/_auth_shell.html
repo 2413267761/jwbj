@@ -1,0 +1,47 @@
+{# 登录/注册页共用外壳 #}
+{% import "tend/macros/_brand_logo.html" as logo %}
+
+{% macro auth_shell(title, subtitle='', icon='fa-sign-in') %}
+<div class="bp-auth-scene">
+    <div class="bp-auth-scene-bg" aria-hidden="true">
+        <span class="bp-auth-orb bp-auth-orb--1"></span>
+        <span class="bp-auth-orb bp-auth-orb--2"></span>
+        <span class="bp-auth-orb bp-auth-orb--3"></span>
+    </div>
+    <div class="bp-auth-shell">
+        <aside class="bp-auth-brand">
+            <div class="bp-auth-brand-inner">
+                {{ logo.brand_logo('lg', url_for('main.index')) }}
+                <p class="bp-auth-tagline">{{ config.H3BLOG_DESCRIPTION or '记录灵感，分享知识，连接同好' }}</p>
+                <ul class="bp-auth-features">
+                    <li><i class="fa fa-book"></i><span>精选文章与专题</span></li>
+                    <li><i class="fa fa-diamond"></i><span>VIP 专属内容</span></li>
+                    <li><i class="fa fa-heart"></i><span>收藏与阅读历史</span></li>
+                    <li><i class="fa fa-comments"></i><span>社区互动讨论</span></li>
+                </ul>
+                {% set stats = get_site_stats() %}
+                <div class="bp-auth-stats">
+                    <div><strong>{{ stats.articles }}</strong><span>文章</span></div>
+                    <div><strong>{{ stats.views }}</strong><span>阅读</span></div>
+                    <div><strong>{{ stats.comments }}</strong><span>评论</span></div>
+                </div>
+            </div>
+        </aside>
+        <div class="bp-auth-panel">
+            <div class="bp-auth-card bp-auth-card--elevated">
+                <div class="bp-auth-card-head">
+                    <span class="bp-auth-card-icon"><i class="fa {{ icon }}"></i></span>
+                    <div>
+                        <h1>{{ title }}</h1>
+                        {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+                    </div>
+                </div>
+                <div class="bp-auth-body">
+                    {{ caller() }}
+                </div>
+            </div>
+            <a class="bp-auth-back" href="{{ url_for('main.index') }}"><i class="fa fa-arrow-left"></i> 返回首页</a>
+        </div>
+    </div>
+</div>
+{% endmacro %}

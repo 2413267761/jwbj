@@ -1,0 +1,15 @@
+{% extends 'tend/games/_play_base.html' %}
+{% block game_score %}<span>连胜</span><strong id="game-score">0</strong>{% endblock %}
+{% block game_stage %}
+<div class="bp-game-rps-choices">
+    <button type="button" class="bp-game-rps-btn" data-pick="rock" title="石头">✊</button>
+    <button type="button" class="bp-game-rps-btn" data-pick="scissors" title="剪刀">✌️</button>
+    <button type="button" class="bp-game-rps-btn" data-pick="paper" title="布">✋</button>
+</div>
+<p class="bp-game-rps-result" id="rps-result">选择出拳吧</p>
+{% endblock %}
+{% block game_controls %}
+<button type="button" class="bp-btn bp-btn-primary" id="btn-start"><i class="fa fa-play"></i> 开始</button>
+<span class="bp-game-control-hint">连胜越高越有挑战</span>
+{% endblock %}
+{% block game_js %}<script src="{{url_for('main.static',filename='js/games/rps.js')}}?v=20250617c"></script>{% endblock %}

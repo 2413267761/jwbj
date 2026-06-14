@@ -128,7 +128,7 @@ def notify_user(user_id: int, title: str, content: str, link: str = '') -> None:
 @login_required
 def baidu_push_hook():
     """后台触发百度推送（需管理员）"""
-    if not current_user.is_authenticated or current_user.user_type != 'admin':
+    if not current_user.is_authenticated or not getattr(current_user, 'is_admin', lambda: False)():
         return jsonify(code=0, msg='无权限')
     limit = request.json.get('limit', 20) if request.is_json else 20
     articles = Article.query.filter(

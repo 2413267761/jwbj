@@ -8,7 +8,7 @@
         <!-- 避免IE使用兼容模式 -->
  	    <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <title>{% block title %}系统{% endblock %}</title>
-        <link rel="shortcut icon" href="{{url_for('main.static',filename='img/favicon.ico')}}" type="image/x-icon"/>
+        <link rel="shortcut icon" href="{{url_for('admin.static',filename='img/favicon.ico')}}" type="image/x-icon"/>
         {% block css %}
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="{{url_for('admin.static',filename='css/bootstrap.min.css')}}" rel="stylesheet"/>
@@ -19,7 +19,7 @@
         <link href="{{url_for('admin.static',filename='css/style.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='css/skins.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='ruoyi/css/ry-ui.css')}}?v=4.6.1" rel="stylesheet"/>
-        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250616admin3" rel="stylesheet"/>
+        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250617admin3" rel="stylesheet"/>
         {% endblock %}
         
     </head>

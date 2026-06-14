@@ -1,0 +1,17 @@
+.venv
+venv
+__pycache__
+*.pyc
+.git
+.gitignore
+data-dev.db
+data.db
+*.log
+logs/*
+uploads/*
+.cursor
+agent-transcripts
+*.md
+!README.md
+.env
+.env.*

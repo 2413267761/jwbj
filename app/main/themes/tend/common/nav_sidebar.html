@@ -24,6 +24,26 @@
             <i class="fa fa-magic"></i><span>AI 创作台</span>
         </a>
         {% endif %}
+        {% if config.H3BLOG_ARTICLE_SUBMIT %}
+        <a class="bp-nav-item {{'active' if '/submit' in request.path else ''}}" href="/submit/">
+            <i class="fa fa-pencil-square-o"></i><span>发布文章</span>
+        </a>
+        {% endif %}
+        {% if config.H3BLOG_DEBATE %}
+        <a class="bp-nav-item {{'active' if '/debate' in request.path else ''}}" href="/debate/">
+            <i class="fa fa-balance-scale"></i><span>真理区</span>
+        </a>
+        {% endif %}
+        {% if config.H3BLOG_LIFE_SHARE %}
+        <a class="bp-nav-item {{'active' if '/life' in request.path else ''}}" href="/life/">
+            <i class="fa fa-camera-retro"></i><span>生活分享</span>
+        </a>
+        {% endif %}
+        {% if config.H3BLOG_SHORT_VIDEO %}
+        <a class="bp-nav-item {{'active' if request.path.startswith('/shorts') else ''}}" href="{{ url_for('main.shorts_feed') }}">
+            <i class="fa fa-coffee"></i><span>轻松时刻</span>
+        </a>
+        {% endif %}
         <a class="bp-nav-item {{'active' if '/tool' in request.path else ''}}" href="{{url_for('main.tool.index')}}">
             <i class="fa fa-wrench"></i><span>在线工具</span>
         </a>

@@ -1,0 +1,40 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_patination.html" as page_macros %}
+{% import "tend/macros/_life_feed.html" as life_macros %}
+{% import "tend/macros/_life_toolbar.html" as lt with context %}
+
+{% block title %}生活分享 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block content %}
+<div class="bp-life-hero">
+    <div class="bp-life-hero-main">
+        <div class="bp-life-hero-icon"><i class="fa fa-camera-retro"></i></div>
+        <div>
+            <h1>生活分享</h1>
+            <p>记录日常点滴，分享图片、视频与心情</p>
+        </div>
+    </div>
+</div>
+
+{{ lt.life_toolbar('list') }}
+
+{% if not life_enabled %}
+<div class="bp-card"><div class="bp-card-body">生活分享功能暂未开放。</div></div>
+{% else %}
+{% if items %}
+{{ life_macros.life_feed(items) }}
+{{ page_macros.pagination_widget(pagination, 'main.life_index') }}
+{% else %}
+<div class="bp-life-empty">
+    <div class="bp-life-empty-icon"><i class="fa fa-picture-o"></i></div>
+    <h3>还没有动态</h3>
+    <p>发布第一条生活分享吧</p>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('main.life_new') }}" class="bp-btn bp-btn-primary"><i class="fa fa-plus-circle"></i> 发布分享</a>
+    {% else %}
+    <a href="{{ url_for('main.login', next=url_for('main.life_new')) }}" class="bp-btn bp-btn-primary">登录后发布</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

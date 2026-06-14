@@ -1,0 +1,15 @@
+{% macro life_toolbar(active='') %}
+<div class="bp-life-toolbar">
+    <a class="bp-life-tool-btn {{'is-active' if active == 'list' else ''}}" href="{{ url_for('main.life_index') }}">
+        <i class="fa fa-th-large"></i> 动态广场
+    </a>
+    <a class="bp-life-tool-btn {{'is-active' if active == 'mine' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.life_mine') }}{% else %}{{ url_for('main.login', next=url_for('main.life_mine')) }}{% endif %}">
+        <i class="fa fa-user-circle-o"></i> 我的动态
+    </a>
+    <a class="bp-life-tool-btn bp-life-tool-btn--primary {{'is-active' if active == 'new' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.life_new') }}{% else %}{{ url_for('main.login', next=url_for('main.life_new')) }}{% endif %}">
+        <i class="fa fa-camera"></i> 发布分享
+    </a>
+</div>
+{% endmacro %}

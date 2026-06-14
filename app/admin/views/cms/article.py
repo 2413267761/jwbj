@@ -22,6 +22,18 @@ cms_bp.register_blueprint(bp, url_prefix='/article')
 tpl_prefix = 'admin/cms/article/'
 model_name = '文章管理'
 
+_LIST_SKIP_FIELDS = frozenset({'content', 'content_html', 'toc', 'h_content'})
+
+
+def _article_list_row(article: Article) -> dict:
+    """列表接口精简字段，避免返回全文导致响应过大"""
+    cat = article.category
+    row = {col.name: getattr(article, col.name) for col in article.__table__.columns
+           if col.name not in _LIST_SKIP_FIELDS}
+    row['category'] = {'title': cat.title, 'id': cat.id} if cat else None
+    return row
+
+
 @bp.route('/',methods=['GET'])
 @login_required
 @admin_perm(model_name, '查看列表', permission='cms:article:view')
@@ -38,8 +50,13 @@ def list():
     """
     获取列表
     """
-    list = query_model(Article, search_query, need_scope=True)
-    return jsonify(list)
+    page = query_model(Article, search_query, need_scope=True)
+    return jsonify({
+        'code': 0,
+        'msg': '',
+        'total': page.total,
+        'rows': [_article_list_row(a) for a in page.items],
+    })
 
 def search_query(query):
     query = query.filter(Article.deleted == 0)
@@ -162,6 +179,9 @@ def edit():
 
         if type(o.publish_time) == str:
             o.publish_time = datetime.strptime(o.publish_time, '%Y-%m-%d %H:%M:%S')
+        if getattr(o, 'is_submission', 0) == 1 and int(o.state or 0) == 1:
+            o.review_status = 1
+            o.reject_reason = ''
         name = o.name
         if o.id is None or o.id == '':
             o.id = None
@@ -286,8 +306,14 @@ def change_state():
     a = Article.query.get(id)
     if a:
         a.state = state
-        if a.state ==1 and a.publish_time is None:
+        if a.state == 1 and a.publish_time is None:
             a.publish_time = datetime.now()
+        if getattr(a, 'is_submission', 0) == 1:
+            if a.state == 1:
+                a.review_status = 1
+                a.reject_reason = ''
+            elif a.state == 0 and a.review_status == 1:
+                pass
         db.session.commit()
         return R.success(msg='操作成功')
     return R.error(msg='操作失败')

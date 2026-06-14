@@ -1,0 +1,65 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}我的投稿 - {{config.H3BLOG_TITLE}}{% endblock %}
+{% block aside %}{% endblock %}
+{% block content %}
+<div class="bp-breadcrumb">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <a href="{{url_for('main.submit_page')}}">发布文章</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">我的投稿</span>
+</div>
+
+<div class="bp-page-header">
+    <h1><i class="fa fa-list-alt"></i> 我的投稿</h1>
+</div>
+
+{% if request.args.get('submitted') %}
+<div class="bp-submit-result is-success mb-3" style="display:block;">
+    <i class="fa fa-check-circle"></i> 投稿已提交成功，请等待管理员审核。
+    <a href="{{url_for('main.submit_page')}}" class="bp-btn bp-btn-sm bp-btn-default" style="margin-left:8px;">继续投稿</a>
+</div>
+{% endif %}
+
+<div class="bp-card">
+    <div class="bp-card-body" style="padding:0;">
+        {% if items %}
+        <table class="bp-submit-table">
+            <thead>
+                <tr>
+                    <th>标题</th>
+                    <th>状态</th>
+                    <th>提交时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in items %}
+                <tr>
+                    <td>{{a.title}}</td>
+                    <td>
+                        {% if a.review_status == 2 %}
+                        <span class="bp-badge bp-badge-danger">已拒绝</span>
+                        {% elif a.state == 1 %}
+                        <span class="bp-badge bp-badge-ok">已发布</span>
+                        {% elif a.review_status == 0 %}
+                        <span class="bp-badge bp-badge-warn">待审核</span>
+                        {% else %}
+                        <span class="bp-badge">处理中</span>
+                        {% endif %}
+                    </td>
+                    <td>{{a.ctime.strftime('%Y-%m-%d %H:%M') if a.ctime else ''}}</td>
+                </tr>
+                {% if a.review_status == 2 and a.reject_reason %}
+                <tr class="bp-submit-reject-row">
+                    <td colspan="3"><small class="text-muted">拒绝原因：{{a.reject_reason}}</small></td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="bp-empty-tip">暂无投稿记录，<a href="{{url_for('main.submit_page')}}">去写一篇</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

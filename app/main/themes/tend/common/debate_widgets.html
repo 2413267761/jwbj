@@ -1,0 +1,29 @@
+{% if config.H3BLOG_DEBATE %}
+<div class="bp-widget bp-debate-widget">
+    <div class="bp-widget-header"><i class="fa fa-balance-scale"></i> 热门辩论</div>
+    <div class="bp-widget-body">
+        <ul class="bp-widget-list bp-debate-hot-list">
+            {% for t in get_hot_debate_topics(6) %}
+            <li>
+                <a href="/debate/{{t.id}}/" title="{{t.title}}">
+                    <span>{{t.title|truncate(24, killwords=True)}}</span>
+                    <span class="bp-count">{{t.reply_count or 0}}辩</span>
+                </a>
+            </li>
+            {% else %}
+            <li class="bp-debate-widget-empty">暂无热门论点</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<div class="bp-widget bp-debate-widget">
+    <div class="bp-widget-header"><i class="fa fa-lightbulb-o"></i> 辩论指南</div>
+    <div class="bp-widget-body bp-debate-tips">
+        <p><i class="fa fa-check-circle"></i> 点击论点进入详情页参与辩论</p>
+        <p><i class="fa fa-check-circle"></i> 「我的论点」查看你发表的内容</p>
+        <p><i class="fa fa-check-circle"></i> 支持 Markdown 格式发言</p>
+        <p><i class="fa fa-check-circle"></i> 理性讨论，尊重不同观点</p>
+    </div>
+</div>
+{% endif %}

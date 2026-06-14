@@ -211,9 +211,19 @@
                     checkbox: true
                 },
                 {
+                    title: '序号',
+                    align: 'center',
+                    formatter: function (value, row, index) {
+                        var opt = $('#bootstrap-table').bootstrapTable('getOptions');
+                        var page = opt.pageNumber || 1;
+                        var size = opt.pageSize || 10;
+                        return (page - 1) * size + index + 1;
+                    }
+                },
+                {
                     field: 'id',
                     title: 'ID',
-                    visible: true
+                    visible: false
                 },
                 {
                     field: 'title',

@@ -1,0 +1,95 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+{% import "tend/macros/_debate_toolbar.html" as dt with context %}
+
+{% block title %}{{topic.title}} - 真理区 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}
+<aside class="bp-content-aside">
+    {% include 'tend/common/debate_widgets.html' %}
+</aside>
+{% endblock %}
+
+{% block content %}
+
+{{ crumb_macros.breadcrumb([
+    {'label': '真理区', 'url': '/debate/'},
+    {'label': topic.title|truncate(30)}
+]) }}
+
+{{ dt.debate_toolbar() }}
+
+{% if is_owner %}
+<div class="bp-debate-owner-badge"><i class="fa fa-star"></i> 这是你发表的论点</div>
+{% endif %}
+
+<article class="bp-article-detail bp-debate-detail">
+    <h1>{{topic.title}}</h1>
+    <div class="bp-article-detail-meta">
+        <span class="bp-author" style="display:inline-flex;align-items:center;gap:6px;">
+            <img src="{{url_for('main.static',filename='img/avatar.png')}}" alt="" style="width:22px;height:22px;border-radius:50%;">
+            {{topic.author or '匿名'}}
+        </span>
+        <span>&middot;</span>
+        <span>{{topic.ctime.strftime('%Y年%m月%d日 %H:%M') if topic.ctime else ''}}</span>
+        <span>&middot;</span>
+        <span><i class="fa fa-eye"></i> {{topic.vc or 0}} 阅读</span>
+        <span>&middot;</span>
+        <span><i class="fa fa-comments-o"></i> <span id="debate-reply-count">{{topic.reply_count or 0}}</span> 条辩论</span>
+    </div>
+    {% if topic.content_html %}
+    <div class="bp-article-body article-body">{{topic.content_html|safe}}</div>
+    {% endif %}
+</article>
+
+<div class="bp-comments bp-debate-comments" id="debate-write">
+    <div class="bp-comments-header">
+        <i class="fa fa-comments-o"></i> 参与辩论
+        <span class="bp-debate-comments-tip">在此论点下发表你的观点</span>
+    </div>
+
+    <div id="debate-editor">
+        {% if current_user.is_authenticated %}
+        <div class="bp-comment-editor">
+            <span class="bp-debate-rep-hint hidden" id="debate-rep-to"></span>
+            <textarea id="debate-reply-form" rows="5" placeholder="写下你的辩论观点，支持 Markdown…"></textarea>
+            <div class="bp-comment-editor-footer">
+                <button type="button" class="bp-btn bp-btn-default hidden" id="debate-no-rep">取消回复</button>
+                <button type="button" class="bp-btn bp-btn-primary" id="debate-push-reply" data-topic-id="{{topic.id}}">
+                    <i class="fa fa-paper-plane"></i> 发表评论
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="bp-comment-login-hint">
+            登录后即可参与辩论 —
+            <a href="{{url_for('main.login', next=request.path + '#debate-write')}}">登录</a> 或
+            <a href="{{url_for('main.regist')}}">注册</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="bp-comment-list" id="debate-reply-list">
+        {% import 'tend/macros/_debate_reply_item.html' as dr with context %}
+        {% for r in replies %}
+        {{ dr.debate_reply_item(r, reply_moderate) }}
+        {% endfor %}
+        {% if not replies %}
+        <div class="bp-debate-no-reply" id="debate-no-reply-tip">
+            <i class="fa fa-comment-o"></i>
+            <p>暂无辩论，来做第一个发言的人吧</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{{super()}}
+<script>
+    window.DEBATE_TOPIC_ID = {{topic.id}};
+    window.DEBATE_REPLY_MODERATE = {{ 'true' if reply_moderate else 'false' }};
+</script>
+<script src="{{url_for('main.static',filename='js/debate.js')}}"></script>
+{% endblock %}

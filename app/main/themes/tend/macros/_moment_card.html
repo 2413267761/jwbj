@@ -1,0 +1,28 @@
+{% macro moment_card(item) %}
+<article class="bp-moment-card" data-id="{{ item.id }}"
+    data-video="{{ item.video_url }}"
+    data-title="{{ (item.title or item.content or '')|e }}"
+    data-desc="{{ (item.content or '')|e }}"
+    data-author="{{ (item.author or '用户')|e }}"
+    data-likes="{{ item.like_count or 0 }}"
+    data-views="{{ item.vc or 0 }}"
+    {% if item.cover_url %}data-cover="{{ item.cover_url }}"{% endif %}>
+    <div class="bp-moment-card-cover">
+        {% if item.cover_url %}
+        <img src="{{ item.cover_url }}" alt="" loading="lazy">
+        {% else %}
+        <video src="{{ item.video_url }}" muted preload="metadata" playsinline></video>
+        {% endif %}
+        <div class="bp-moment-card-shade"></div>
+        <span class="bp-moment-card-play"><i class="fa fa-play"></i></span>
+    </div>
+    <div class="bp-moment-card-body">
+        <h3 class="bp-moment-card-title">{{ item.title or item.content or '未命名视频' }}</h3>
+        <div class="bp-moment-card-meta">
+            <span class="bp-moment-card-author"><i class="fa fa-user-circle-o"></i> {{ item.author or '用户' }}</span>
+            <span><i class="fa fa-play-circle-o"></i> {{ item.vc or 0 }}</span>
+            <span><i class="fa fa-heart-o"></i> {{ item.like_count or 0 }}</span>
+        </div>
+    </div>
+</article>
+{% endmacro %}

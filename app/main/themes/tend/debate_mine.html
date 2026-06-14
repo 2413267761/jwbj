@@ -1,0 +1,41 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_debate_toolbar.html" as dt with context %}
+{% import "tend/macros/_debate_list.html" as debate_macros %}
+{% import "tend/macros/_patination.html" as page_macros %}
+{% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+
+{% block title %}我的论点 - 真理区 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}
+<aside class="bp-content-aside">
+    {% include 'tend/common/debate_widgets.html' %}
+</aside>
+{% endblock %}
+
+{% block content %}
+
+{{ crumb_macros.breadcrumb([
+    {'label': '真理区', 'url': '/debate/'},
+    {'label': '我的论点'}
+]) }}
+
+{{ dt.debate_toolbar('mine') }}
+
+<div class="bp-debate-mine-header">
+    <h2 style="margin:0;font-size:18px;"><i class="fa fa-user-circle" style="color:#06a7ff;"></i> 我的论点</h2>
+    <p class="bp-page-desc" style="margin:6px 0 0;">这里只展示你发表的论点</p>
+</div>
+
+{% if topics %}
+{{ debate_macros.debate_list(topics) }}
+{{ page_macros.pagination_widget(pagination, 'main.debate_mine') }}
+{% else %}
+<div class="bp-debate-empty-card bp-debate-mine-empty">
+    <div class="bp-debate-empty-icon"><i class="fa fa-user-circle-o"></i></div>
+    <h3>你还没有发表论点</h3>
+    <p>分享你的观点，开启一场辩论</p>
+    <a href="{{url_for('main.debate_new')}}" class="bp-btn bp-btn-primary"><i class="fa fa-plus-circle"></i> 发表论点</a>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -19,4 +19,4 @@ Write-Host "后台管理 -> http://127.0.0.1:5000/admin"
 Write-Host "健康检查 -> http://127.0.0.1:5000/health"
 Write-Host "按 Ctrl+C 停止服务`n"
 
-& ".\.venv\Scripts\python.exe" -c "from wsgi import app; app.run(host='127.0.0.1', port=5000, use_reloader=False)"
+& ".\.venv\Scripts\python.exe" run_dev.py

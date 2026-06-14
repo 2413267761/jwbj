@@ -1,0 +1,30 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_patination.html" as page_macros %}
+{% import "tend/macros/_life_feed.html" as life_macros %}
+{% import "tend/macros/_life_toolbar.html" as lt with context %}
+
+{% block title %}我的动态 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block content %}
+<nav class="bp-breadcrumb">
+    <a href="{{ url_for('main.index') }}">首页</a>
+    <span>/</span>
+    <a href="{{ url_for('main.life_index') }}">生活分享</a>
+    <span>/</span>
+    <span>我的动态</span>
+</nav>
+
+{{ lt.life_toolbar('mine') }}
+
+{% if items %}
+{{ life_macros.life_feed(items, show_private=true) }}
+{{ page_macros.pagination_widget(pagination, 'main.life_mine') }}
+{% else %}
+<div class="bp-life-empty">
+    <div class="bp-life-empty-icon"><i class="fa fa-user-circle-o"></i></div>
+    <h3>还没有动态</h3>
+    <p>去发布第一条生活分享吧</p>
+    <a href="{{ url_for('main.life_new') }}" class="bp-btn bp-btn-primary"><i class="fa fa-plus-circle"></i> 发布分享</a>
+</div>
+{% endif %}
+{% endblock %}

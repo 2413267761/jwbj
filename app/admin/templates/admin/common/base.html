@@ -19,12 +19,12 @@
         <link href="{{url_for('admin.static',filename='css/style.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='css/skins.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='ruoyi/css/ry-ui.css')}}?v=4.6.1" rel="stylesheet"/>
-        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}" rel="stylesheet"/>
+        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250616admin3" rel="stylesheet"/>
         {% endblock %}
         
     </head>
     {% block body %}
-    <body class="white-bg">
+    <body class="white-bg bp-admin-inner">
         {% block content %}
         {% endblock %}
     </body>
@@ -54,5 +54,6 @@
     <script src="{{url_for('admin.static',filename='ajax/libs/layui/layui.js')}}"></script>
     <script src="{{url_for('admin.static',filename='ruoyi/js/common.js')}}?v=4.6.1"></script>
     <script src="{{url_for('admin.static',filename='ruoyi/js/ry-ui.js')}}?v=4.6.1"></script>
+    <script src="{{url_for('admin.static',filename='js/bp-list-actions.js')}}?v=20250613a"></script>
     {% endblock %}
 </html>

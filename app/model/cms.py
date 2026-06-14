@@ -239,6 +239,9 @@ class Article(BaseModel):
     ai_summary = Column(String(300), default='', comment='AI一句话摘要')
     preview_token = Column(String(64), default='', comment='预览令牌')
     like_count = Column(Integer, default=0, comment='点赞数')
+    is_submission = Column(Integer, default=0, comment='0=后台创建 1=用户投稿')
+    review_status = Column(Integer, default=-1, comment='-1=无需审核 0=待审 1=通过 2=拒绝')
+    reject_reason = Column(String(300), default='', comment='拒绝原因')
 
     def to_dict(self):
         d = {i.name: getattr(self, i.name) for i in self.__table__.columns}

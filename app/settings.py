@@ -61,12 +61,19 @@ class BaseConfig(object):
     H3BLOG_REGISTER_INVITECODE = _parse_bool(os.getenv('H3BLOG_REGISTER_INVITECODE'), False)
     H3BLOG_COMMENT = _parse_bool(os.getenv('H3BLOG_COMMENT'), False)
     H3BLOG_COMMENT_MODERATE = _parse_bool(os.getenv('H3BLOG_COMMENT_MODERATE'), True)
+
+    H3BLOG_ARTICLE_SUBMIT = _parse_bool(os.getenv('H3BLOG_ARTICLE_SUBMIT'), True)
+    H3BLOG_ARTICLE_SUBMIT_MODERATE = _parse_bool(os.getenv('H3BLOG_ARTICLE_SUBMIT_MODERATE'), True)
+    H3BLOG_DEBATE = _parse_bool(os.getenv('H3BLOG_DEBATE'), True)
+    H3BLOG_DEBATE_MODERATE = _parse_bool(os.getenv('H3BLOG_DEBATE_MODERATE'), False)
+    H3BLOG_LIFE_SHARE = _parse_bool(os.getenv('H3BLOG_LIFE_SHARE'), True)
+    H3BLOG_SHORT_VIDEO = _parse_bool(os.getenv('H3BLOG_SHORT_VIDEO'), True)
     H3BLOG_EDITOR = os.getenv('H3BLOG_EDITOR', 'markdown') # 默认编辑器
     H3BLOG_TEMPLATE = os.getenv('H3BLOG_TEMPLATE', 'tend') # 前端模板
 
     H3BLOG_UPLOAD_TYPE = os.getenv('H3BLOG_UPLOAD_TYPE','') # 默认本地上传
     H3BLOG_UPLOAD_PATH = os.path.join(basedir, 'uploads')
-    H3BLOG_ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp','doc','docx','xls','xlsx','ppt','pptx', 'pdf','mp3', 'mp4']
+    H3BLOG_ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp','doc','docx','xls','xlsx','ppt','pptx', 'pdf','mp3', 'mp4', 'webm']
     H3BLOG_TONGJI_SCRIPT = os.getenv('H3BLOG_TONGJI_SCRIPT','') #统计代码
     H3BLOG_EXTEND_META = os.getenv('H3BLOG_EXTEND_META', '') # 扩展META
     H3BLOG_ROBOTS = os.getenv('H3BLOG_ROBOTS', 'User-agent: *\nAllow: /') # 网站robots定义

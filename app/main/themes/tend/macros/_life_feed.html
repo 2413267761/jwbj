@@ -1,0 +1,44 @@
+{% macro life_feed(items, show_private=false) %}
+<div class="bp-life-feed">
+    {% for item in items %}
+    <article class="bp-life-card">
+        <div class="bp-life-card-head">
+            <img class="bp-life-avatar" src="{{url_for('main.static', filename='img/avatar.png')}}" alt="">
+            <div class="bp-life-meta">
+                <strong>{{ item.author or '用户' }}</strong>
+                {% if item.ctime %}<span>{{ item.ctime|pretty_date }}</span>{% endif %}
+            </div>
+            {% if show_private and item.visibility == 0 %}
+            <span class="bp-life-badge bp-life-badge--private"><i class="fa fa-lock"></i> 仅自己</span>
+            {% elif show_private and item.state == 0 %}
+            <span class="bp-life-badge bp-life-badge--down"><i class="fa fa-ban"></i> 已下架</span>
+            {% endif %}
+            <a class="bp-life-more" href="{{ url_for('main.life_detail', item_id=item.id) }}">查看</a>
+        </div>
+        {% if item.content %}
+        <div class="bp-life-text">{{ item.content }}</div>
+        {% endif %}
+        {% set imgs = item.image_list() %}
+        {% if imgs %}
+        <div class="bp-life-images bp-life-images--{{ imgs|length if imgs|length < 4 else 'many' }}">
+            {% for img in imgs[:9] %}
+            <a class="bp-life-img" href="{{ url_for('main.life_detail', item_id=item.id) }}">
+                <img src="{{ img }}" alt="" loading="lazy">
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if item.video_url %}
+        <div class="bp-life-video">
+            <video src="{{ item.video_url }}" controls preload="metadata" playsinline></video>
+        </div>
+        {% endif %}
+        <div class="bp-life-foot">
+            <span><i class="fa fa-heart-o"></i> {{ item.like_count or 0 }}</span>
+            <span><i class="fa fa-comment-o"></i> {{ item.comment_count or 0 }}</span>
+            <span><i class="fa fa-eye"></i> {{ item.vc or 0 }}</span>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endmacro %}

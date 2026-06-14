@@ -18,6 +18,8 @@ from sqlalchemy import func
 def reMenus(db_menus, parent_id):
     list = []
     for m in db_menus:
+        if m.deleted != 0:
+            continue
         if m.parent_id == parent_id and m.menu_type != 'F' and m.visible == 0:
             menu = Row()
             menu.id = m.id
@@ -44,10 +46,10 @@ def get_menus(user):
     else:
         cache.delete(cache_key)
         if user.username == 'admin':
-            list = Menu.query.order_by(Menu.order_num.asc()).all()
+            list = Menu.query.filter(Menu.deleted == 0).order_by(Menu.order_num.asc()).all()
             menus = reMenus(list, None)
         elif user.role is not None:
-            list = user.role.menus.order_by(Menu.order_num.asc()).all()
+            list = user.role.menus.filter(Menu.deleted == 0).order_by(Menu.order_num.asc()).all()
             menus = reMenus(list, None)
         else:
             menus = [{}]

@@ -274,6 +274,41 @@ def register_template_global(app: Flask):
             return url_for('main.bing_bg')
         return background
 
+    @app.template_global()
+    def get_user_debate_topic():
+        """当前用户最近发表的论点"""
+        if not current_user.is_authenticated:
+            return None
+        from app.model.extras import DebateTopic
+        return DebateTopic.query.filter(
+            DebateTopic.deleted == 0,
+            DebateTopic.create_by == current_user.id,
+        ).order_by(DebateTopic.id.desc()).first()
+
+    @app.template_global()
+    def get_debate_stats():
+        """真理区统计数据"""
+        from sqlalchemy import func
+        from app.ext import db
+        from app.model.extras import DebateTopic
+        q = DebateTopic.query.filter(DebateTopic.deleted == 0, DebateTopic.state == 1)
+        topics = q.count()
+        replies = db.session.query(func.coalesce(func.sum(DebateTopic.reply_count), 0)).filter(
+            DebateTopic.deleted == 0, DebateTopic.state == 1,
+        ).scalar() or 0
+        views = db.session.query(func.coalesce(func.sum(DebateTopic.vc), 0)).filter(
+            DebateTopic.deleted == 0, DebateTopic.state == 1,
+        ).scalar() or 0
+        return {'topics': topics, 'replies': int(replies), 'views': int(views)}
+
+    @app.template_global()
+    def get_hot_debate_topics(limit=6):
+        """热门论点（按辩论数）"""
+        from app.model.extras import DebateTopic
+        return DebateTopic.query.filter(
+            DebateTopic.deleted == 0, DebateTopic.state == 1,
+        ).order_by(DebateTopic.reply_count.desc(), DebateTopic.vc.desc()).limit(limit).all()
+
 
 if __name__ == '__main__':
     pass

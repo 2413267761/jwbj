@@ -12,10 +12,19 @@ _ARTICLE_COLS = {
     'ai_summary': "VARCHAR(300) DEFAULT ''",
     'preview_token': "VARCHAR(64) DEFAULT ''",
     'like_count': 'INT DEFAULT 0',
+    'is_submission': 'INT DEFAULT 0',
+    'review_status': 'INT DEFAULT -1',
+    'reject_reason': "VARCHAR(300) DEFAULT ''",
 }
 
 _COMMENT_COLS = {
     'status': 'INT DEFAULT 1',
+}
+
+_LIFE_SHARE_COLS = {
+    'visibility': 'INT DEFAULT 1',
+    'like_count': 'INT DEFAULT 0',
+    'comment_count': 'INT DEFAULT 0',
 }
 
 
@@ -35,4 +44,9 @@ def sync_feature_schema():
         for name, ddl in _COMMENT_COLS.items():
             if name not in existing:
                 db.session.execute(text(f'ALTER TABLE cms_comment ADD COLUMN {name} {ddl}'))
+    if insp.has_table('cms_life_share'):
+        existing = {c['name'] for c in insp.get_columns('cms_life_share')}
+        for name, ddl in _LIFE_SHARE_COLS.items():
+            if name not in existing:
+                db.session.execute(text(f'ALTER TABLE cms_life_share ADD COLUMN {name} {ddl}'))
     db.session.commit()

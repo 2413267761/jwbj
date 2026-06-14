@@ -1,0 +1,57 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_debate_toolbar.html" as dt with context %}
+
+{% block title %}发表论点 - 真理区 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}
+<aside class="bp-content-aside">
+    {% include 'tend/common/debate_widgets.html' %}
+</aside>
+{% endblock %}
+
+{% block content %}
+
+<nav class="bp-breadcrumb" style="margin-bottom:16px;">
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <a href="/debate/">真理区</a>
+    <span class="bp-breadcrumb-sep">/</span>
+    <span class="bp-breadcrumb-current">发表论点</span>
+</nav>
+
+{{ dt.debate_toolbar('new') }}
+
+<div class="bp-debate-form-card">
+    <div class="bp-debate-form-header">
+        <h2><i class="fa fa-pencil-square-o"></i> 发表论点</h2>
+        <p>清晰陈述你的核心观点，邀请大家参与辩论</p>
+    </div>
+    <div class="bp-debate-form-body">
+        <div class="bp-form-row">
+            <label class="bp-form-label">论点标题 <span class="text-danger">*</span></label>
+            <input type="text" class="bp-form-control" id="debate-title" maxlength="200"
+                   placeholder="例如：人工智能会取代大部分人类工作吗？">
+            <div class="bp-field-error" id="debate-title-error"></div>
+        </div>
+        <div class="bp-form-row">
+            <label class="bp-form-label">补充说明 <span class="bp-text-muted">（选填）</span></label>
+            <textarea class="bp-form-control" id="debate-content" rows="10"
+                      placeholder="补充背景、论据或希望讨论的方向…支持 Markdown"></textarea>
+            <div class="bp-field-error" id="debate-content-error"></div>
+        </div>
+        <div id="debate-result" class="bp-submit-result" style="display:none;"></div>
+        <div class="bp-debate-form-footer">
+            <a href="/debate/" class="bp-btn bp-btn-default">取消</a>
+            <button type="button" class="bp-btn bp-btn-primary" id="debate-submit">
+                <i class="fa fa-send"></i> 发布论点
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js %}
+{{super()}}
+<script src="{{url_for('main.static',filename='js/debate.js')}}"></script>
+{% endblock %}

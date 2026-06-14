@@ -1,0 +1,90 @@
+{% extends 'tend/common/base.html' %}
+
+{% block title %}生活分享详情 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block content %}
+<nav class="bp-breadcrumb">
+    <a href="{{ url_for('main.index') }}">首页</a>
+    <span>/</span>
+    <a href="{{ url_for('main.life_index') }}">生活分享</a>
+    <span>/</span>
+    <span>详情</span>
+</nav>
+
+<article class="bp-life-detail" data-life-id="{{ item.id }}">
+    <div class="bp-life-card-head">
+        <img class="bp-life-avatar" src="{{url_for('main.static', filename='img/avatar.png')}}" alt="">
+        <div class="bp-life-meta">
+            <strong>{{ item.author or '用户' }}</strong>
+            {% if item.ctime %}<span>{{ item.ctime|pretty_date }}</span>{% endif %}
+        </div>
+        {% if item.visibility == 0 %}
+        <span class="bp-life-badge bp-life-badge--private"><i class="fa fa-lock"></i> 仅自己可见</span>
+        {% endif %}
+    </div>
+    {% if item.content %}
+    <div class="bp-life-text bp-life-text--detail">{{ item.content }}</div>
+    {% endif %}
+    {% set imgs = item.image_list() %}
+    {% if imgs %}
+    <div class="bp-life-images bp-life-images--detail">
+        {% for img in imgs %}
+        <a class="bp-life-img" href="{{ img }}" target="_blank">
+            <img src="{{ img }}" alt="" loading="lazy">
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if item.video_url %}
+    <div class="bp-life-video bp-life-video--detail">
+        <video src="{{ item.video_url }}" controls preload="metadata" playsinline></video>
+    </div>
+    {% endif %}
+
+    <div class="bp-life-actions">
+        <button type="button" class="bp-life-like-btn {{'is-liked' if liked else ''}}" id="life-like-btn"
+            data-liked="{{ 1 if liked else 0 }}" {% if not current_user.is_authenticated %}disabled title="登录后点赞"{% endif %}>
+            <i class="fa {{'fa-heart' if liked else 'fa-heart-o'}}"></i>
+            <span id="life-like-count">{{ item.like_count or 0 }}</span>
+        </button>
+        <span class="bp-life-action-stat"><i class="fa fa-comment-o"></i> <span id="life-comment-count">{{ item.comment_count or 0 }}</span></span>
+        <span class="bp-life-action-stat"><i class="fa fa-eye"></i> {{ item.vc or 0 }}</span>
+        <a href="{{ url_for('main.life_index') }}" class="bp-btn bp-btn-default bp-btn-sm">返回广场</a>
+    </div>
+</article>
+
+<section class="bp-life-comments" id="life-comments">
+    <h3 class="bp-life-comments-title"><i class="fa fa-comments-o"></i> 评论</h3>
+    <div class="bp-life-comment-list" id="life-comment-list">
+        {% for c in comments %}
+        <div class="bp-life-comment-item" id="life-comment-{{ c.id }}">
+            <img class="bp-life-comment-avatar" src="{{url_for('main.static', filename='img/avatar.png')}}" alt="">
+            <div class="bp-life-comment-body">
+                <div class="bp-life-comment-meta">
+                    <strong>{{ c.user.username if c.user else '用户' }}</strong>
+                    {% if c.ctime %}<span>{{ c.ctime|pretty_date }}</span>{% endif %}
+                </div>
+                <p>{{ c.content }}</p>
+            </div>
+        </div>
+        {% else %}
+        <div class="bp-life-comment-empty" id="life-comment-empty">暂无评论，来说两句吧</div>
+        {% endfor %}
+    </div>
+    {% if current_user.is_authenticated %}
+    <div class="bp-life-comment-form">
+        <textarea id="life-comment-input" rows="3" maxlength="500" placeholder="写下你的评论…"></textarea>
+        <button type="button" class="bp-btn bp-btn-primary" id="life-comment-submit">发表评论</button>
+    </div>
+    {% else %}
+    <p class="bp-life-comment-login">
+        <a href="{{ url_for('main.login', next=request.path) }}">登录</a> 后参与评论
+    </p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="{{url_for('main.static',filename='js/life_detail.js')}}?v=20250614"></script>
+{% endblock %}

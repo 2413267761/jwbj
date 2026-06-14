@@ -1,0 +1,216 @@
+{% extends 'tend/common/base.html' %}
+
+{% block title %}发布文章 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block css %}
+
+{{super()}}
+
+<link rel="stylesheet" href="{{url_for('main.static',filename='js/markdown-editor/css/editormd.min.css')}}"/>
+
+{% endblock %}
+
+{% block aside %}{% endblock %}
+
+{% block content %}
+
+<div class="bp-breadcrumb">
+
+    <a href="{{url_for('main.index')}}"><i class="fa fa-home"></i> 首页</a>
+
+    <span class="bp-breadcrumb-sep">/</span>
+
+    <span class="bp-breadcrumb-current">发布文章</span>
+
+</div>
+
+
+
+{% if not submit_enabled %}
+
+<div class="bp-card"><div class="bp-card-body">投稿功能暂未开放。</div></div>
+
+{% else %}
+
+
+
+<div class="bp-page-header bp-submit-header">
+
+    <div>
+
+        <h1><i class="fa fa-pencil-square-o"></i> 发布文章</h1>
+
+        <p class="bp-page-desc">撰写并提交文章，审核通过后将展示在博客首页</p>
+
+    </div>
+
+    <a href="{{url_for('main.submit_mine')}}" class="bp-btn bp-btn-default">我的投稿</a>
+
+</div>
+
+
+
+<div class="bp-submit-form">
+
+    <div class="bp-card mb-3">
+
+        <div class="bp-card-body">
+
+            <div class="bp-form-row">
+
+                <label class="bp-form-label">标题 <span class="text-danger">*</span></label>
+
+                <input type="text" class="bp-form-control" id="submit-title" maxlength="120" placeholder="请输入文章标题">
+
+                <div class="bp-field-error" id="submit-title-error"></div>
+
+            </div>
+
+            <div class="bp-form-row bp-submit-meta">
+
+                <div class="bp-submit-field">
+
+                    <label class="bp-form-label">分类 <span class="text-danger">*</span></label>
+
+                    <select class="bp-form-control" id="submit-category">
+
+                        <option value="">请选择分类</option>
+
+                        {% for c in categories %}
+
+                        <option value="{{c.id}}">{{c.title}}</option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <div class="bp-field-error" id="submit-category-error"></div>
+
+                </div>
+
+                <div class="bp-submit-field">
+
+                    <label class="bp-form-label">标签</label>
+
+                    <input type="text" class="bp-form-control" id="submit-tags" placeholder="多个标签用逗号分隔">
+
+                </div>
+
+            </div>
+
+            <div class="bp-form-row">
+
+                <label class="bp-form-label">摘要</label>
+
+                <textarea class="bp-form-control" id="submit-summary" rows="2" maxlength="300" placeholder="一句话概括（可选）"></textarea>
+
+            </div>
+
+            <div class="bp-form-row">
+
+                <label class="bp-form-label">封面图</label>
+
+                <div class="bp-submit-thumb-row">
+
+                    <input type="url" class="bp-form-control" id="submit-thumbnail" placeholder="图片链接（可选）">
+
+                    <label class="bp-btn bp-btn-default mb-0">
+
+                        <i class="fa fa-upload"></i> 上传
+
+                        <input type="file" id="submit-thumb-file" accept="image/*" hidden>
+
+                    </label>
+
+                </div>
+
+                <img id="submit-thumb-preview" class="bp-submit-thumb-preview" alt="" style="display:none;">
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="bp-card">
+
+        <div class="bp-card-body" style="padding:0;">
+
+            <label class="bp-form-label" style="padding:16px 16px 0;">正文 <span class="text-danger">*</span>（Markdown）</label>
+
+            <div id="submit-editormd">
+
+                <textarea style="display:none;"></textarea>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <div class="bp-submit-actions">
+
+        {% if config.H3BLOG_ARTICLE_SUBMIT_MODERATE %}
+
+        <p class="bp-submit-tip"><i class="fa fa-info-circle"></i> 提交后需管理员审核，通过后方可公开显示</p>
+
+        {% else %}
+
+        <p class="bp-submit-tip"><i class="fa fa-info-circle"></i> 提交后将直接发布</p>
+
+        {% endif %}
+
+        <button type="button" class="bp-btn bp-btn-primary bp-btn-lg" id="submit-btn">
+
+            <i class="fa fa-send"></i> 发布文章
+
+        </button>
+
+    </div>
+
+    <div id="submit-result" class="bp-submit-result"></div>
+
+</div>
+
+
+
+<div class="bp-submit-sticky-bar" id="submit-sticky-bar">
+
+    <span class="bp-submit-sticky-hint"><i class="fa fa-pencil"></i> 写好后点击下方按钮提交</span>
+
+    <button type="button" class="bp-btn bp-btn-primary" id="submit-btn-sticky">
+
+        <i class="fa fa-send"></i> 发布文章
+
+    </button>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block js %}
+
+{{super()}}
+
+{% if submit_enabled %}
+
+<script src="{{url_for('main.static',filename='js/markdown-editor/editormd.min.js')}}"></script>
+
+<script>
+
+    window.SUBMIT_EDITOR_PATH = "{{url_for('main.static',filename='js/markdown-editor/lib/')}}";
+
+</script>
+
+<script src="{{url_for('main.static',filename='js/submit.js')}}?v=20250615b"></script>
+
+{% endif %}
+
+{% endblock %}
+

@@ -1,0 +1,9 @@
+{% macro debate_fab() %}
+{% if config.H3BLOG_DEBATE %}
+<a href="{% if not current_user.is_authenticated %}{{ url_for('main.login', next=url_for('main.debate_new')) }}{% else %}{{ url_for('main.debate_new') }}{% endif %}"
+   class="bp-debate-fab" title="发表论点">
+    <i class="fa fa-pencil"></i>
+    <span>发表论点</span>
+</a>
+{% endif %}
+{% endmacro %}

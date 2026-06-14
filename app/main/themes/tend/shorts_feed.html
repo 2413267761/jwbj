@@ -1,0 +1,150 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_moment_card.html" as moment with context %}
+
+{% block title %}轻松时刻 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}{% endblock %}
+
+{% block content %}
+{% if not shorts_enabled %}
+<div class="bp-card"><div class="bp-card-body">轻松时刻功能暂未开放。</div></div>
+{% else %}
+
+<section class="bp-moment-hero">
+    <div class="bp-moment-hero-bg"></div>
+    <div class="bp-moment-hero-inner">
+        <div class="bp-moment-hero-text">
+            <span class="bp-moment-hero-badge"><i class="fa fa-leaf"></i> 放松一下</span>
+            <h1>轻松时刻</h1>
+            <p>像 B 站一样浏览精彩短片，点击卡片即可全屏播放。</p>
+            <div class="bp-moment-hero-stats">
+                <div class="bp-moment-stat"><strong>{{ total_count or 0 }}</strong><span>支视频</span></div>
+                <div class="bp-moment-stat"><strong>{{ total_views or 0 }}</strong><span>次播放</span></div>
+            </div>
+        </div>
+        <div class="bp-moment-hero-actions">
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary">
+                <i class="fa fa-cloud-upload"></i> 发布视频
+            </a>
+            <a href="{{ url_for('main.shorts_mine') }}" class="bp-moment-btn bp-moment-btn--ghost">
+                <i class="fa fa-user-circle"></i> 我的时刻
+            </a>
+            {% else %}
+            <a href="{{ url_for('main.login', next=url_for('main.shorts_feed')) }}" class="bp-moment-btn bp-moment-btn--primary">
+                <i class="fa fa-sign-in"></i> 登录后发布
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="bp-moment-hero-deco bp-moment-hero-deco--1"></div>
+    <div class="bp-moment-hero-deco bp-moment-hero-deco--2"></div>
+</section>
+
+<div class="bp-moment-toolbar">
+    <div class="bp-moment-tabs">
+        <button type="button" class="bp-moment-tab is-active" data-tab="all"><i class="fa fa-compass"></i> 推荐</button>
+        {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.shorts_mine') }}" class="bp-moment-tab"><i class="fa fa-heart"></i> 我的</a>
+        {% endif %}
+    </div>
+    {% if current_user.is_authenticated %}
+    <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-upload-link">
+        <i class="fa fa-plus-circle"></i> 上传
+    </a>
+    {% endif %}
+</div>
+
+<div class="bp-moment-grid-wrap">
+    <div class="bp-moment-grid" id="moment-grid" data-feed-url="{{ feed_url }}">
+        {% if items %}
+        {% for item in items %}
+        {{ moment.moment_card(item) }}
+        {% endfor %}
+        {% else %}
+        <div class="bp-moment-empty">
+            <div class="bp-moment-empty-icon"><i class="fa fa-film"></i></div>
+            <h3>还没有轻松时刻</h3>
+            <p>成为第一个分享美好瞬间的人吧</p>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary">发布第一条</a>
+            {% else %}
+            <a href="{{ url_for('main.login', next=url_for('main.shorts_upload_page')) }}" class="bp-moment-btn bp-moment-btn--primary">登录后发布</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+    <div class="bp-moment-loadmore" id="moment-loadmore" {% if not items or items|length < 24 %}style="display:none"{% endif %}>
+        <button type="button" class="bp-moment-btn bp-moment-btn--ghost" id="moment-load-btn">加载更多</button>
+    </div>
+</div>
+
+<div class="bp-moment-player" id="moment-player" hidden>
+    <div class="bp-moment-player-mask" data-close></div>
+    <div class="bp-moment-player-panel">
+        <button type="button" class="bp-moment-player-close" data-close aria-label="关闭"><i class="fa fa-times"></i></button>
+        <div class="bp-moment-player-main">
+            <div class="bp-moment-player-video-wrap">
+                <button type="button" class="bp-moment-player-nav bp-moment-player-nav--prev" id="moment-player-prev" title="上一个">
+                    <i class="fa fa-chevron-left"></i>
+                </button>
+                <div class="bp-moment-player-screen">
+                    <div class="bp-moment-danmaku-stage" id="moment-danmaku-stage"></div>
+                    <video id="moment-player-video" playsinline webkit-playsinline controls></video>
+                </div>
+                <button type="button" class="bp-moment-player-nav bp-moment-player-nav--next" id="moment-player-next" title="下一个">
+                    <i class="fa fa-chevron-right"></i>
+                </button>
+                <div class="bp-moment-danmaku-bar">
+                    <label class="bp-moment-danmaku-toggle">
+                        <input type="checkbox" id="moment-danmaku-on" checked>
+                        <span>弹幕</span>
+                    </label>
+                    <input type="text" id="moment-danmaku-input" maxlength="80" placeholder="发个弹幕呗~" autocomplete="off">
+                    <button type="button" class="bp-moment-danmaku-send" id="moment-danmaku-send">发送</button>
+                </div>
+            </div>
+            <div class="bp-moment-player-side">
+                <div class="bp-moment-player-head">
+                    <h2 id="moment-player-title"></h2>
+                    <p class="bp-moment-player-author" id="moment-player-author"></p>
+                    <p class="bp-moment-player-desc" id="moment-player-desc"></p>
+                    <div class="bp-moment-player-actions">
+                        <button type="button" class="bp-moment-player-like" id="moment-player-like">
+                            <i class="fa fa-heart-o"></i>
+                            <span id="moment-player-like-count">0</span>
+                        </button>
+                        <span class="bp-moment-player-views"><i class="fa fa-eye"></i> <span id="moment-player-views">0</span></span>
+                        <span class="bp-moment-player-comments-count"><i class="fa fa-comment-o"></i> <span id="moment-player-comment-count">0</span></span>
+                    </div>
+                </div>
+                <div class="bp-moment-player-comments" id="moment-comment-list">
+                    <div class="bp-moment-comment-empty" id="moment-comment-empty">暂无评论，来说两句吧</div>
+                </div>
+                <div class="bp-moment-player-comment-form" id="moment-comment-form">
+                    <textarea id="moment-comment-input" rows="2" maxlength="500" placeholder="写下你的评论…"></textarea>
+                    <button type="button" class="bp-moment-comment-submit" id="moment-comment-submit">发表评论</button>
+                </div>
+                <p class="bp-moment-comment-login" id="moment-comment-login" hidden>
+                    <a href="{{ url_for('main.login', next=url_for('main.shorts_feed')) }}">登录</a> 后参与评论与弹幕
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+{% if shorts_enabled %}
+<script>
+    window.BP_MOMENT = {
+        isLogin: {{ 'true' if current_user.is_authenticated else 'false' }},
+        loginUrl: "{{ url_for('main.login', next=url_for('main.shorts_feed')) }}"
+    };
+</script>
+<script src="{{url_for('main.static',filename='js/shorts_feed.js')}}?v=20250614c"></script>
+{% endif %}
+{% endblock %}

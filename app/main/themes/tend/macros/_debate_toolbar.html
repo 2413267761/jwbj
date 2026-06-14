@@ -1,0 +1,14 @@
+{% macro debate_toolbar(active='') %}
+{% if config.H3BLOG_DEBATE %}
+<div class="bp-debate-toolbar">
+    <a class="bp-debate-tool-btn {{'is-active' if active == 'mine' else ''}}"
+       href="{% if current_user.is_authenticated %}{{ url_for('main.debate_mine') }}{% else %}{{ url_for('main.login', next=url_for('main.debate_mine')) }}{% endif %}">
+        <i class="fa fa-user-circle"></i> 我的论点
+    </a>
+    <a class="bp-debate-tool-btn bp-debate-tool-btn--primary {{'is-active' if active == 'new' else ''}}"
+       href="{% if not current_user.is_authenticated %}{{ url_for('main.login', next=url_for('main.debate_new')) }}{% else %}{{ url_for('main.debate_new') }}{% endif %}">
+        <i class="fa fa-plus-circle"></i> 发表论点
+    </a>
+</div>
+{% endif %}
+{% endmacro %}

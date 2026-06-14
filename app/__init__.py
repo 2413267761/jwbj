@@ -79,6 +79,19 @@ def register_extensions(app: Flask):
     db_config.init_app(app, db=db)
     cache.init_app(app)
     sitemap.init_app(app)
+    with app.app_context():
+        try:
+            from app.util.schema_sync import sync_feature_schema
+            sync_feature_schema()
+        except Exception:
+            app.logger.exception('schema sync failed')
+        try:
+            from app.util.menu_sync import sync_feature_menus
+            n = sync_feature_menus()
+            if n:
+                app.logger.info('synced %d feature menus', n)
+        except Exception:
+            app.logger.exception('menu sync failed')
 
 
     
@@ -175,16 +188,19 @@ def register_commands(app):
         try:
             from app.initdb import init_database_data
             init_database_data(db)
+            click.echo('种子数据已写入')
         except Exception as e:
-            pass
+            click.echo(f'种子数据写入失败: {e}', err=True)
         print('创建表完毕')
 
     @app.cli.command('sync-features')
     def sync_features():
-        """同步扩展表与字段"""
+        """同步扩展表、字段与菜单"""
         from app.util.schema_sync import sync_feature_schema
+        from app.util.menu_sync import sync_feature_menus
         sync_feature_schema()
-        click.echo('扩展 schema 已同步')
+        n = sync_feature_menus()
+        click.echo(f'扩展 schema 已同步，新增菜单 {n} 项')
 
     @app.cli.command('publish-scheduled')
     def publish_scheduled():

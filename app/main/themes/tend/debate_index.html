@@ -1,0 +1,68 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_patination.html" as page_macros %}
+{% import "tend/macros/_debate_list.html" as debate_macros %}
+{% import "tend/macros/_debate_toolbar.html" as dt with context %}
+
+{% block title %}真理区 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block aside %}
+<aside class="bp-content-aside">
+    {% include 'tend/common/debate_widgets.html' %}
+    {% include 'tend/common/widgets.html' %}
+</aside>
+{% endblock %}
+
+{% block content %}
+
+{% set stats = get_debate_stats() %}
+
+<div class="bp-debate-hero">
+    <div class="bp-debate-hero-main">
+        <div class="bp-debate-hero-icon"><i class="fa fa-balance-scale"></i></div>
+        <div>
+            <h1>真理区</h1>
+            <p>提出你的论点，在详情页与他人理性辩论</p>
+        </div>
+    </div>
+    <div class="bp-debate-hero-stats">
+        <div class="bp-debate-stat"><strong>{{stats.topics}}</strong><span>论点</span></div>
+        <div class="bp-debate-stat"><strong>{{stats.replies}}</strong><span>辩论</span></div>
+        <div class="bp-debate-stat"><strong>{{stats.views}}</strong><span>浏览</span></div>
+    </div>
+</div>
+
+{{ dt.debate_toolbar('list') }}
+
+{% if not debate_enabled %}
+<div class="bp-card"><div class="bp-card-body">真理区功能暂未开放。</div></div>
+
+{% else %}
+
+<div class="bp-filter-tabs">
+    <a class="bp-filter-tab {{'active' if st != 'hot' else ''}}" href="{{url_for('main.debate_index', st='time')}}">
+        <i class="fa fa-clock-o"></i> 最新论点
+    </a>
+    <a class="bp-filter-tab {{'active' if st == 'hot' else ''}}" href="{{url_for('main.debate_index', st='hot')}}">
+        <i class="fa fa-fire"></i> 热门辩论
+    </a>
+</div>
+
+{% if topics %}
+{{ debate_macros.debate_list(topics) }}
+{{ page_macros.pagination_widget(pagination, 'main.debate_index', st=st) }}
+
+{% else %}
+<div class="bp-debate-empty-card">
+    <div class="bp-debate-empty-icon"><i class="fa fa-comments-o"></i></div>
+    <h3>还没有论点</h3>
+    <p>成为第一个发声的人，开启一场思想碰撞</p>
+    {% if current_user.is_authenticated %}
+    <a href="{{url_for('main.debate_new')}}" class="bp-btn bp-btn-primary"><i class="fa fa-plus-circle"></i> 发表论点</a>
+    {% elif not current_user.is_authenticated %}
+    <a href="{{url_for('main.login', next=url_for('main.debate_new'))}}" class="bp-btn bp-btn-primary">登录后发表论点</a>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endif %}
+{% endblock %}

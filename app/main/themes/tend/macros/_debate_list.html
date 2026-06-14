@@ -1,0 +1,35 @@
+{% macro debate_list(topics) %}
+<div class="bp-article-list">
+    {% set colors = ['#06a7ff', '#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'] %}
+    {% for t in topics %}
+    <article class="bp-article-item">
+        <a class="bp-article-thumb" href="/debate/{{t.id}}/">
+            <div class="bp-debate-thumb-cover" style="background:linear-gradient(135deg,{{ colors[t.id % colors|length] }},{{ colors[(t.id + 2) % colors|length] }});">
+                <i class="fa fa-balance-scale"></i>
+            </div>
+        </a>
+        <div class="bp-article-info">
+            <div class="bp-article-meta">
+                <span class="bp-author">
+                    <img src="{{url_for('main.static', filename='img/avatar.png')}}" alt="">
+                    <span>{{t.author or '匿名'}}</span>
+                </span>
+                {% if t.ctime %}
+                <span>{{t.ctime|pretty_date}}</span>
+                {% endif %}
+                <span class="bp-tag">真理区</span>
+            </div>
+            <h2 class="bp-article-title">
+                <a href="/debate/{{t.id}}/">{{t.title}}</a>
+            </h2>
+            <p class="bp-article-summary d-none d-sm-block">{{ (t.content or t.title)|striptags|truncate(120, killwords=True) }}</p>
+            <p class="bp-article-summary d-block d-sm-none">{{ (t.content or t.title)|striptags|truncate(64, killwords=True) }}</p>
+            <div class="bp-article-footer">
+                <span><i class="fa fa-comments-o"></i> {{t.reply_count or 0}} 条辩论</span>
+                <span><i class="fa fa-eye"></i> {{t.vc or 0}}</span>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endmacro %}

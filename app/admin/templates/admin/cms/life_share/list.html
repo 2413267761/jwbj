@@ -1,0 +1,179 @@
+{% extends 'admin/common/base.html' %}
+{% block body %}
+<body class="gray-bg bp-admin-inner">
+    <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="life-share-form">
+                    <div class="select-list">
+                        <ul>
+                            <li>内容：<input type="text" name="content" /></li>
+                            <li>
+                                <label>状态：</label>
+                                <select name="state">
+                                    <option value="all" selected>全部</option>
+                                    <option value="1">通过</option>
+                                    <option value="0">拒绝</option>
+                                </select>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()">
+                                    <i class="fa fa-search"></i>&nbsp;搜索
+                                </a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()">
+                                    <i class="fa fa-refresh"></i>&nbsp;重置
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a href="javascript:void(0)" data-bp-action="approve" class="btn btn-success multiple disabled">
+                    <i class="fa fa-check"></i> 通过
+                </a>
+                <a href="javascript:void(0)" data-bp-action="reject" class="btn btn-warning multiple disabled">
+                    <i class="fa fa-times"></i> 拒绝
+                </a>
+                <a href="javascript:void(0)" data-bp-action="remove" class="btn btn-danger multiple disabled">
+                    <i class="fa fa-trash"></i> 删除
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    {% include 'admin/common/footer.html' %}
+</body>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script>
+    var listUrl = "{{ url_for('admin.cms.life_share.list_data') }}";
+    var removeUrl = "{{ url_for('admin.cms.life_share.remove') }}";
+    var approveUrl = "{{ url_for('admin.cms.life_share.approve') }}";
+    var rejectUrl = "{{ url_for('admin.cms.life_share.reject') }}";
+    var adminPrefix = "{{ url_for('admin.cms.life_share.index') }}";
+    var statusMap = {
+        1: '<span class="label label-success">通过</span>',
+        0: '<span class="label label-warning">拒绝</span>'
+    };
+
+    $(function () {
+        var options = {
+            url: listUrl,
+            removeUrl: removeUrl,
+            formId: "life-share-form",
+            modalName: "生活分享",
+            uniqueId: "id",
+            columns: [{
+                checkbox: true
+            }, {
+                title: '序号',
+                align: 'center',
+                formatter: function (value, row, index) {
+                    var opt = $('#bootstrap-table').bootstrapTable('getOptions');
+                    var page = opt.pageNumber || 1;
+                    var size = opt.pageSize || 10;
+                    return (page - 1) * size + index + 1;
+                }
+            }, {
+                field: 'id',
+                title: 'ID',
+                visible: false
+            }, {
+                field: 'content',
+                title: '内容',
+                formatter: function (value, row) {
+                    return '<a href="javascript:void(0)" onclick="previewLife(' + row.id + ')">' + (value || '（无文字）') + '</a>';
+                }
+            }, {
+                field: 'username',
+                title: '用户'
+            }, {
+                field: 'image_count',
+                title: '图片',
+                formatter: function (v) { return v ? v + ' 张' : '—'; }
+            }, {
+                field: 'has_video',
+                title: '视频',
+                formatter: function (v) { return v ? '<span class="label label-info">有</span>' : '—'; }
+            }, {
+                field: 'visibility',
+                title: '可见范围',
+                formatter: function (v) {
+                    return v === 0
+                        ? '<span class="label label-warning">仅自己</span>'
+                        : '<span class="label label-info">公开</span>';
+                }
+            }, {
+                field: 'like_count',
+                title: '点赞'
+            }, {
+                field: 'comment_count',
+                title: '评论'
+            }, {
+                field: 'state',
+                title: '状态',
+                formatter: function (value) {
+                    return statusMap[value] || value;
+                }
+            }, {
+                field: 'vc',
+                title: '浏览'
+            }, {
+                field: 'ctime',
+                title: '发布时间'
+            }]
+        };
+        $.table.init(options);
+        BpListActions.bindToolbar({
+            approveUrl: approveUrl,
+            rejectUrl: rejectUrl,
+            removeUrl: removeUrl,
+            modalName: '生活分享',
+            approveMsg: '通过后将在博客前台展示，确认通过选中的记录吗？',
+            rejectMsg: '拒绝后前台不可见，仅在后台列表保留，确认拒绝选中的记录吗？'
+        });
+    });
+
+    function previewLife(id) {
+        $.ajax({
+            url: adminPrefix + "preview/" + id + "/",
+            type: "GET",
+            dataType: "json",
+            success: function (res) {
+                if (res.code !== 0) {
+                    alert(res.msg || '预览失败');
+                    return;
+                }
+                var d = res.data;
+                var html = '<p><strong>作者：</strong>' + (d.author || '') + '</p>';
+                if (d.content) html += '<p style="white-space:pre-wrap;">' + d.content + '</p>';
+                if (d.images && d.images.length) {
+                    html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;">';
+                    d.images.forEach(function (u) {
+                        html += '<img src="' + u + '" style="max-width:160px;max-height:160px;border-radius:8px;">';
+                    });
+                    html += '</div>';
+                }
+                if (d.video_url) {
+                    html += '<video src="' + d.video_url + '" controls style="max-width:100%;border-radius:8px;"></video>';
+                }
+                var ly = window.layer || (window.parent && window.parent.layer);
+                if (ly) {
+                    ly.open({
+                        type: 1,
+                        title: '生活分享预览',
+                        area: ['720px', '90%'],
+                        shadeClose: true,
+                        content: '<div style="padding:16px;overflow:auto;max-height:80vh;">' + html + '</div>'
+                    });
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

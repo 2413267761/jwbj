@@ -1,0 +1,154 @@
+{% extends 'admin/common/base.html' %}
+{% block body %}
+<body class="gray-bg bp-admin-inner">
+    <div class="container-div">
+        <div class="row">
+            <div class="col-sm-12 search-collapse">
+                <form id="short-video-form">
+                    <div class="select-list">
+                        <ul>
+                            <li>标题/描述：<input type="text" name="title" /></li>
+                            <li>
+                                <label>状态：</label>
+                                <select name="state">
+                                    <option value="all" selected>全部</option>
+                                    <option value="1">通过</option>
+                                    <option value="0">拒绝</option>
+                                </select>
+                            </li>
+                            <li>
+                                <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()">
+                                    <i class="fa fa-search"></i>&nbsp;搜索
+                                </a>
+                                <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()">
+                                    <i class="fa fa-refresh"></i>&nbsp;重置
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+            <div class="btn-group-sm" id="toolbar" role="group">
+                <a href="javascript:void(0)" data-bp-action="approve" class="btn btn-success multiple disabled">
+                    <i class="fa fa-check"></i> 通过
+                </a>
+                <a href="javascript:void(0)" data-bp-action="reject" class="btn btn-warning multiple disabled">
+                    <i class="fa fa-times"></i> 拒绝
+                </a>
+                <a href="javascript:void(0)" data-bp-action="remove" class="btn btn-danger multiple disabled">
+                    <i class="fa fa-trash"></i> 删除
+                </a>
+            </div>
+            <div class="col-sm-12 select-table table-striped">
+                <table id="bootstrap-table"></table>
+            </div>
+        </div>
+    </div>
+    {% include 'admin/common/footer.html' %}
+</body>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script>
+    var listUrl = "{{ url_for('admin.cms.short_video.list_data') }}";
+    var removeUrl = "{{ url_for('admin.cms.short_video.remove') }}";
+    var approveUrl = "{{ url_for('admin.cms.short_video.approve') }}";
+    var rejectUrl = "{{ url_for('admin.cms.short_video.reject') }}";
+    var adminPrefix = "{{ url_for('admin.cms.short_video.index') }}";
+    var statusMap = {
+        1: '<span class="label label-success">通过</span>',
+        0: '<span class="label label-warning">拒绝</span>'
+    };
+
+    $(function () {
+        var options = {
+            url: listUrl,
+            removeUrl: removeUrl,
+            formId: "short-video-form",
+            modalName: "轻松时刻",
+            uniqueId: "id",
+            columns: [{
+                checkbox: true
+            }, {
+                title: '序号',
+                align: 'center',
+                formatter: function (value, row, index) {
+                    var opt = $('#bootstrap-table').bootstrapTable('getOptions');
+                    var page = opt.pageNumber || 1;
+                    var size = opt.pageSize || 10;
+                    return (page - 1) * size + index + 1;
+                }
+            }, {
+                field: 'id',
+                title: 'ID',
+                visible: false
+            }, {
+                field: 'title',
+                title: '标题/描述',
+                formatter: function (value, row) {
+                    return '<a href="javascript:void(0)" onclick="previewShort(' + row.id + ')">' + (value || '（无标题）') + '</a>';
+                }
+            }, {
+                field: 'username',
+                title: '用户'
+            }, {
+                field: 'like_count',
+                title: '点赞'
+            }, {
+                field: 'state',
+                title: '状态',
+                formatter: function (value) {
+                    return statusMap[value] || value;
+                }
+            }, {
+                field: 'vc',
+                title: '播放'
+            }, {
+                field: 'ctime',
+                title: '上传时间'
+            }]
+        };
+        $.table.init(options);
+        BpListActions.bindToolbar({
+            approveUrl: approveUrl,
+            rejectUrl: rejectUrl,
+            removeUrl: removeUrl,
+            modalName: '轻松时刻',
+            approveMsg: '通过后将在轻松时刻展示，确认通过选中的记录吗？',
+            rejectMsg: '拒绝后前台不可见，仅在后台列表保留，确认拒绝选中的记录吗？'
+        });
+    });
+
+    function previewShort(id) {
+        $.ajax({
+            url: adminPrefix + "preview/" + id + "/",
+            type: "GET",
+            dataType: "json",
+            success: function (res) {
+                if (res.code !== 0) {
+                    $.modal.alertError(res.msg);
+                    return;
+                }
+                var d = res.data;
+                var html = '<p><strong>作者：</strong>' + (d.author || '') + '</p>';
+                if (d.title) html += '<p><strong>标题：</strong>' + d.title + '</p>';
+                if (d.content) html += '<p style="white-space:pre-wrap;">' + d.content + '</p>';
+                if (d.video_url) {
+                    html += '<video src="' + d.video_url + '" controls style="max-width:100%;border-radius:8px;margin-top:12px;"></video>';
+                }
+                var ly = window.layer || (window.parent && window.parent.layer);
+                if (ly) {
+                    ly.open({
+                        type: 1,
+                        title: '轻松时刻预览',
+                        area: ['720px', '90%'],
+                        shadeClose: true,
+                        content: '<div style="padding:16px;overflow:auto;max-height:80vh;">' + html + '</div>'
+                    });
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

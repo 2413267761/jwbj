@@ -12,6 +12,7 @@ def publish_scheduled_articles() -> int:
     pending = Article.query.filter(
         Article.state == 0,
         Article.deleted == 0,
+        Article.is_submission == 0,
         Article.publish_time != None,
         Article.publish_time <= now,
     ).all()

@@ -1,0 +1,60 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_patination.html" as page_macros %}
+
+{% block title %}我的时刻 - {{config.H3BLOG_TITLE}}{% endblock %}
+
+{% block content %}
+<nav class="bp-breadcrumb">
+    <a href="{{ url_for('main.index') }}">首页</a>
+    <span>/</span>
+    <a href="{{ url_for('main.shorts_feed') }}">轻松时刻</a>
+    <span>/</span>
+    <span>我的时刻</span>
+</nav>
+
+<div class="bp-moment-mine-header">
+    <h1><i class="fa fa-heart"></i> 我的时刻</h1>
+    <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary bp-moment-btn--sm">
+        <i class="fa fa-plus"></i> 发布
+    </a>
+</div>
+
+{% if items %}
+<div class="bp-moment-mine-list">
+    {% for item in items %}
+    <div class="bp-moment-mine-item">
+        <a href="{{ url_for('main.shorts_feed') }}#v{{ item.id }}" class="bp-moment-mine-thumb"
+           onclick="sessionStorage.setItem('momentPlayId','{{ item.id }}');">
+            {% if item.cover_url %}
+            <img src="{{ item.cover_url }}" alt="">
+            {% else %}
+            <video src="{{ item.video_url }}" muted preload="metadata"></video>
+            {% endif %}
+            <span class="bp-moment-mine-play"><i class="fa fa-play"></i></span>
+        </a>
+        <div class="bp-moment-mine-meta">
+            <h3>{{ item.title or item.content or '（无标题）' }}</h3>
+            <p>
+                {% if item.state == 1 %}
+                <span class="label label-success">通过</span>
+                {% else %}
+                <span class="label label-warning">拒绝</span>
+                {% endif %}
+                · {{ item.ctime.strftime('%Y-%m-%d %H:%M') if item.ctime else '' }}
+                · <i class="fa fa-heart"></i> {{ item.like_count or 0 }}
+                · <i class="fa fa-eye"></i> {{ item.vc or 0 }}
+            </p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{{ page_macros.pagination_widget(pagination, 'main.shorts_mine') }}
+{% else %}
+<div class="bp-moment-empty bp-moment-empty--inline">
+    <div class="bp-moment-empty-icon"><i class="fa fa-film"></i></div>
+    <h3>还没有发布视频</h3>
+    <p>分享你的第一个轻松时刻吧</p>
+    <a href="{{ url_for('main.shorts_upload_page') }}" class="bp-moment-btn bp-moment-btn--primary">去发布</a>
+</div>
+{% endif %}
+{% endblock %}

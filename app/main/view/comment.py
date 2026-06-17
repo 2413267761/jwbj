@@ -15,7 +15,7 @@ from app.model import Article, Comment
 from app.util.config_util import config_bool
 
 from app.util.sanitize import markdown_to_safe_html
-
+from app.util.notify import notify_if
 from .. import main as main_bp
 
 
@@ -150,22 +150,27 @@ def comment_add():
 
 
 
-    if parent_user_id and parent_user_id != current_user.id:
+    actor = current_user.id
+    article_link = f'/article/{article.name}/#com-{comment.id}'
 
-        from .features import notify_user
-
-        notify_user(
-
+    if parent_user_id and parent_user_id != actor:
+        notify_if(
             parent_user_id,
-
             '评论回复',
-
             f'{current_user.username} 回复了你的评论',
-
-            f'/article/{article.name}/#com-{comment.id}',
-
+            article_link,
+            actor_id=actor,
+        )
+    elif not parent_user_id and not moderate and article.create_by:
+        notify_if(
+            article.create_by,
+            '新评论',
+            f'{current_user.username} 评论了你的文章《{article.title}》',
+            article_link,
+            actor_id=actor,
         )
 
+    if parent_user_id or (not parent_user_id and not moderate and article.create_by):
         db.session.commit()
 
 

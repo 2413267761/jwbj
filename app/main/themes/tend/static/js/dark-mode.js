@@ -1,6 +1,9 @@
 (function () {
     'use strict';
 
+    if (window.__bpDarkModeBound) return;
+    window.__bpDarkModeBound = true;
+
     var KEY = 'bp-dark-mode';
 
     function applyDark(on) {

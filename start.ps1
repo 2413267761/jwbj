@@ -1,22 +1,13 @@
-# 佳伟笔记 - 本地启动脚本
+# 佳伟笔记 - 一键启动（博客 5000 + 管理 5001）
+# 兼容旧用法：双击 start.ps1 等同于 run.ps1
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
-# 若 5000 端口已被占用，先结束旧进程
-$conn = Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($conn) {
-    Write-Host "停止旧服务 PID=$($conn.OwningProcess) ..."
-    Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue
-    Start-Sleep -Seconds 1
-}
+Write-Host ""
+Write-Host ">>> 使用双端模式启动（推荐）"
+Write-Host "    博客前台  http://127.0.0.1:5000"
+Write-Host "    后台管理  http://127.0.0.1:5001/admin"
+Write-Host ""
 
-$env:FLASK_APP = "wsgi:app"
-$env:FLASK_ENV = "development"
-
-Write-Host "启动佳伟笔记 -> http://127.0.0.1:5000"
-Write-Host "后台管理 -> http://127.0.0.1:5000/admin"
-Write-Host "健康检查 -> http://127.0.0.1:5000/health"
-Write-Host "按 Ctrl+C 停止服务`n"
-
-& ".\.venv\Scripts\python.exe" run_dev.py
+& powershell -ExecutionPolicy Bypass -File (Join-Path $Root "run.ps1")

@@ -9,6 +9,7 @@ from app.util import build_template_path, upload
 from app.util.ajax_result import R
 from app.util.config_util import config_bool
 from app.util.deepseek import check_rate_limit
+from app.util.notify import notify_if
 from .. import main as main_bp
 
 MAX_TITLE = 80
@@ -292,6 +293,13 @@ def shorts_like(video_id):
         return R.success({'liked': False, 'count': item.like_count})
     db.session.add(ShortVideoLike(user_id=current_user.id, video_id=video_id))
     item.like_count = (item.like_count or 0) + 1
+    notify_if(
+        item.create_by,
+        '视频被点赞',
+        f'{current_user.username} 赞了你的视频《{item.title or "短视频"}》',
+        url_for('main.shorts_feed', start=video_id),
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return R.success({'liked': True, 'count': item.like_count})
 
@@ -335,6 +343,13 @@ def shorts_comment(video_id):
         content=content,
     )
     db.session.add(comment)
+    notify_if(
+        item.create_by,
+        '视频新评论',
+        f'{current_user.username}：{content[:40]}',
+        url_for('main.shorts_feed', start=video_id),
+        actor_id=current_user.id,
+    )
     db.session.commit()
     payload = _serialize_comment(comment)
     payload['count'] = ShortVideoComment.query.filter_by(video_id=video_id).count()
@@ -392,6 +407,13 @@ def shorts_danmaku_send(video_id):
         color=color,
     )
     db.session.add(danmaku)
+    notify_if(
+        item.create_by,
+        '视频新弹幕',
+        f'{current_user.username}：{content[:30]}',
+        url_for('main.shorts_feed', start=video_id),
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return R.success(_serialize_danmaku(danmaku))
 

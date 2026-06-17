@@ -130,9 +130,10 @@ flask ensure-blog-admin
 
 ```powershell
 .\run.ps1
+# 或 .\start.ps1、双击 run.bat（效果相同）
 ```
 
-将自动打开两个窗口：
+将自动打开两个窗口（内部使用 `python -m flask run`）：
 - 博客端：http://127.0.0.1:5000
 - 管理端：http://127.0.0.1:5001/admin
 
@@ -198,7 +199,9 @@ h3blog/
 ├── wsgi_admin.py       # 管理端入口
 ├── wsgi.py             # 全功能入口
 ├── gunicorn.py         # 生产部署配置
-├── run.ps1 / run_blog.bat / run_admin.bat
+├── run.ps1 / start.ps1 / run.bat / run_blog.bat / run_admin.bat / stop.ps1
+├── tests/                # 单元测试
+├── .github/workflows/    # CI（GitHub Actions）
 └── pyproject.toml      # 依赖定义（uv）
 ```
 
@@ -221,6 +224,15 @@ flask ensure-blog-admin   # 同步博客端 admin 账号
 flask publish-scheduled   # 发布定时文章
 flask baidu-push          # 百度链接推送
 ```
+
+## 测试
+
+```bash
+# 本地运行全部单元测试
+uv run python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+推送至 GitHub 后，`.github/workflows/test.yml` 会在 PR / main 分支上自动执行相同测试。
 
 ## 主题开发
 

@@ -16,7 +16,10 @@
     <link href="{{url_for('admin.static',filename='css/style.css')}}" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='css/skins.css')}}" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='ruoyi/css/ry-ui.css')}}?v=4.6.1" rel="stylesheet"/>
-    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250618tab" rel="stylesheet"/>
+    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250618dark2" rel="stylesheet"/>
+    <script>
+    (function(){try{if(localStorage.getItem('bp-admin-dark-mode')==='1'){var c='bp-admin-dark';document.documentElement.classList.add(c);var a=function(){if(document.body)document.body.classList.add(c);};document.body?a():document.addEventListener('DOMContentLoaded',a);}}catch(e){}})();
+    </script>
 </head>
 <body class="fixed-sidebar full-height-layout gray-bg bp-admin-frame" style="overflow: hidden">
 <div id="wrapper">
@@ -103,7 +106,7 @@
 				</div>
                 <!-- 右侧栏 -->
                 <ul class="nav navbar-top-links navbar-right welcome-message">
-                    <!-- <li><a data-toggle="tooltip" data-trigger="hover" data-placement="bottom" title="开发文档" href="http://doc.doc.com" target="_blank"><i class="fa fa-question-circle"></i> 文档</a></li> -->
+                    <li><a href="javascript:void(0)" class="bp-admin-dark-toggle-btn" data-bp-admin-dark-toggle title="暗色模式"><i class="fa fa-moon-o"></i> <span class="bp-admin-dark-toggle-text hidden-xs">暗色模式</span></a></li>
                     <li><a data-toggle="tooltip" data-trigger="hover" data-placement="bottom" title="锁定屏幕" href="#" id="lockScreen"><i class="fa fa-lock"></i> 锁屏</a></li>
 	                <li><a data-toggle="tooltip" data-trigger="hover" data-placement="bottom" title="全屏显示" href="#" id="fullScreen"><i class="fa fa-arrows-alt"></i> 全屏</a></li>
                 
@@ -180,6 +183,7 @@
 <script src="{{url_for('admin.static',filename='ruoyi/index.js')}}?v=20250618preview"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/fullscreen/jquery.fullscreen.js')}}"></script>
 <script src="{{url_for('admin.static',filename='js/resize-tabs.js')}}"></script>
+<script src="{{url_for('admin.static',filename='js/admin-dark-mode.js')}}?v=20250618"></script>
 <script>
 window.history.forward(1);
 var ctx = "/admin/"; 

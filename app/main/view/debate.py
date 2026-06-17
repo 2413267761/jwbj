@@ -9,6 +9,7 @@ from app.util.ajax_result import R
 from app.util.config_util import config_bool
 from app.util.deepseek import check_rate_limit
 from app.util.sanitize import markdown_to_safe_html
+from app.util.notify import notify_if
 from .. import main as main_bp
 
 MAX_TITLE = 200
@@ -204,6 +205,28 @@ def debate_reply(topic_id):
     if not moderate:
         topic.reply_count = (topic.reply_count or 0) + 1
     db.session.commit()
+
+    from flask import url_for
+    actor = current_user.id
+    topic_link = url_for('main.debate_detail', topic_id=topic_id) + f'#debate-reply-{reply.id}'
+    if parent and parent.user_id:
+        notify_if(
+            parent.user_id,
+            '辩论回复',
+            f'{current_user.username} 回复了你的观点',
+            topic_link,
+            actor_id=actor,
+        )
+    elif not moderate and topic.create_by:
+        notify_if(
+            topic.create_by,
+            '新辩论',
+            f'{current_user.username} 参与了你的论点《{topic.title}》',
+            topic_link,
+            actor_id=actor,
+        )
+    if (parent and parent.user_id) or (not moderate and topic.create_by):
+        db.session.commit()
 
     if moderate:
         return R.success(msg='评论已提交，审核通过后将展示')

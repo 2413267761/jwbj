@@ -19,7 +19,10 @@
         <link href="{{url_for('admin.static',filename='css/style.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='css/skins.css')}}" rel="stylesheet"/>
         <link href="{{url_for('admin.static',filename='ruoyi/css/ry-ui.css')}}?v=4.6.1" rel="stylesheet"/>
-        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250617admin3" rel="stylesheet"/>
+        <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250618dark2" rel="stylesheet"/>
+        <script>
+        (function(){try{if(localStorage.getItem('bp-admin-dark-mode')==='1'){var c='bp-admin-dark';document.documentElement.classList.add(c);var a=function(){if(document.body)document.body.classList.add(c);};document.body?a():document.addEventListener('DOMContentLoaded',a);}}catch(e){}})();
+        </script>
         {% endblock %}
         
     </head>
@@ -55,5 +58,6 @@
     <script src="{{url_for('admin.static',filename='ruoyi/js/common.js')}}?v=4.6.1"></script>
     <script src="{{url_for('admin.static',filename='ruoyi/js/ry-ui.js')}}?v=4.6.1"></script>
     <script src="{{url_for('admin.static',filename='js/bp-list-actions.js')}}?v=20250613a"></script>
+    <script src="{{url_for('admin.static',filename='js/admin-dark-mode.js')}}?v=20250618"></script>
     {% endblock %}
 </html>

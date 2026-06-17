@@ -8,6 +8,7 @@ from app.ext import db
 
 from app.admin.views.cms import cms_bp
 from app.model import Comment, Article, Member
+from app.util.notify import notify_if
 
 bp = Blueprint('comment', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/comment')
@@ -81,9 +82,23 @@ def approve():
         return R.error(msg='请选择评论')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     comments = Comment.query.filter(Comment.id.in_(id_list)).all()
+    from flask import url_for
     for c in comments:
-        if getattr(c, 'status', 1) != 1:
+        was_pending = getattr(c, 'status', 1) != 1
+        if was_pending:
             c.status = 1
+            article = Article.query.get(c.article_id)
+            if article:
+                link = url_for('main.article', name=article.name) + f'#com-{c.id}' if article.name else '/'
+                notify_if(c.user_id, '评论已通过', f'你在《{article.title}》下的评论已通过审核', link)
+                if not c.reply_id and article.create_by:
+                    notify_if(
+                        article.create_by,
+                        '新评论',
+                        f'有人评论了你的文章《{article.title}》',
+                        link,
+                        actor_id=c.user_id,
+                    )
     db.session.commit()
     article_ids = {c.article_id for c in comments}
     for aid in article_ids:
@@ -104,6 +119,12 @@ def reject():
     if not ids:
         return R.error(msg='请选择评论')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
+    comments = Comment.query.filter(Comment.id.in_(id_list)).all()
+    for c in comments:
+        if getattr(c, 'status', 1) != 2:
+            article = Article.query.get(c.article_id)
+            title = article.title if article else '文章'
+            notify_if(c.user_id, '评论未通过', f'你在《{title}》下的评论未通过审核')
     Comment.query.filter(Comment.id.in_(id_list)).update({'status': 2}, synchronize_session=False)
     db.session.commit()
     return R.success(msg='已拒绝')

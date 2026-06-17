@@ -8,14 +8,18 @@
     <link rel="shortcut icon" href="{{url_for('admin.static',filename='img/favicon.ico')}}" type="image/x-icon"/>
     <link href="{{url_for('admin.static',filename='css/bootstrap.min.css')}}" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='css/font-awesome.min.css')}}" rel="stylesheet"/>
-    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250616admin2" rel="stylesheet"/>
+    <link href="{{url_for('admin.static',filename='css/baidu-pan-admin.css')}}?v=20250618dark2" rel="stylesheet"/>
     <link href="{{url_for('admin.static',filename='ajax/libs/toastr/toastr.min.css')}}" rel="stylesheet"/>
+    <script>
+    (function(){try{if(localStorage.getItem('bp-admin-dark-mode')==='1'){var c='bp-admin-dark';document.documentElement.classList.add(c);var a=function(){if(document.body)document.body.classList.add(c);};document.body?a():document.addEventListener('DOMContentLoaded',a);}}catch(e){}})();
+    </script>
     <meta name="renderer" content="webkit">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <style>label.error { position: inherit; }</style>
     <script>if(window.top!==window.self){alert('未登录或登录超时。请重新登录');window.top.location=window.location};</script>
 </head>
 <body class="signin bp-admin-login">
+    <button type="button" class="bp-admin-login-dark-toggle" data-bp-admin-dark-toggle title="暗色模式" aria-label="暗色模式"><i class="fa fa-moon-o"></i></button>
     <div class="signinpanel">
         {% import "admin/macros/_brand_logo.html" as logo %}
         <div class="bp-login-logo">
@@ -61,6 +65,7 @@
 <script src="{{url_for('admin.static',filename='ruoyi/js/ry-ui.js')}}?v=4.6.0"></script>
 <script src="{{url_for('admin.static',filename='ruoyi/login.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/toastr/toastr.min.js')}}"></script>
+<script src="{{url_for('admin.static',filename='js/admin-dark-mode.js')}}?v=20250618"></script>
 {% include 'admin/common/alert.html' %}
 </body>
 </html>

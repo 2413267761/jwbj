@@ -65,6 +65,7 @@ class RouteTestCase(unittest.TestCase):
         text = r.get_data(as_text=True)
         self.assertIn('测试文章', text)
         self.assertIn('目录', text)
+        self.assertIn('hello', text)
 
     def test_rss(self):
         r = self.client.get('/feed.xml')

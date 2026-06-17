@@ -25,9 +25,12 @@
         <a class="bp-btn bp-btn-primary" href="{{url_for('main.login')}}?next={{request.path}}">登录</a>
         {% endif %}
         {% if current_user.is_authenticated %}
-        <button type="button" class="bp-btn-icon bp-header-notify" id="bp-notify-btn" title="通知">
-            <i class="fa fa-bell-o"></i><span class="bp-notify-badge" id="bp-notify-badge"></span>
-        </button>
+        <div class="bp-notify-wrap">
+            <button type="button" class="bp-btn-icon bp-header-notify" id="bp-notify-btn" title="通知">
+                <i class="fa fa-bell-o"></i><span class="bp-notify-badge" id="bp-notify-badge"></span>
+            </button>
+            <div class="bp-notify-panel" id="bp-notify-panel" hidden></div>
+        </div>
         {% endif %}
         <button type="button" class="bp-btn-icon" id="bp-dark-toggle-header" title="暗色模式">
             <i class="fa fa-moon-o"></i>

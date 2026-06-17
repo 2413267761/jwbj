@@ -9,6 +9,7 @@ from app.ext import db
 from app.model import Article, Comment
 from app.model.extras import ArticleFavorite, UserNotification
 from app.util import build_template_path
+from app.util.notify import notify_if
 from app.util.publish_tasks import push_article_urls
 from .. import main as main_bp
 
@@ -61,6 +62,13 @@ def article_favorite(article_id):
         return jsonify(code=1, msg='已取消收藏', favorited=False, count=article.like_count)
     db.session.add(ArticleFavorite(user_id=current_user.id, article_id=article_id))
     article.like_count = (article.like_count or 0) + 1
+    notify_if(
+        article.create_by,
+        '文章被收藏',
+        f'{current_user.username} 收藏了《{article.title}》',
+        url_for('main.article', name=article.name) if article.name else f'/article/{article.id}/',
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return jsonify(code=1, msg='收藏成功', favorited=True, count=article.like_count)
 
@@ -114,14 +122,6 @@ def notifications_read():
         UserNotification.query.filter_by(user_id=current_user.id, is_read=0).update({'is_read': 1})
     db.session.commit()
     return jsonify(code=1, msg='ok')
-
-
-def notify_user(user_id: int, title: str, content: str, link: str = '') -> None:
-    if not user_id:
-        return
-    db.session.add(UserNotification(
-        user_id=user_id, title=title, content=content, link=link,
-    ))
 
 
 @main_bp.post('/admin-hook/baidu-push/')

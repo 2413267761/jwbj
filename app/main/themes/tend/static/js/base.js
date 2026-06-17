@@ -14,37 +14,64 @@ $(function () {
 
     // 站内通知
     var $notifyBtn = $('#bp-notify-btn');
+    var $notifyPanel = $('#bp-notify-panel');
     if ($notifyBtn.length) {
+        function escapeHtml(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderNotifyPanel(res) {
+            var html = '<div class="bp-notify-panel-head">通知</div><ul class="bp-notify-list">';
+            (res.items || []).forEach(function (n) {
+                var title = escapeHtml(n.title);
+                var content = escapeHtml(n.content);
+                var link = n.link ? escapeHtml(n.link) : '';
+                html += '<li class="bp-notify-item">';
+                if (link) {
+                    html += '<a href="' + link + '"><strong>' + title + '</strong><br><small>' + content + '</small></a>';
+                } else {
+                    html += '<strong>' + title + '</strong><br><small>' + content + '</small>';
+                }
+                html += '</li>';
+            });
+            if (!res.items || !res.items.length) {
+                html += '<li class="bp-notify-empty">暂无通知</li>';
+            }
+            html += '</ul>';
+            $notifyPanel.html(html).prop('hidden', false);
+        }
+
         $.get('/notifications/', function (res) {
             if (res.code === 1 && res.unread > 0) {
                 $('#bp-notify-badge').text(res.unread).addClass('show');
             }
         });
-        $notifyBtn.on('click', function () {
+
+        $notifyBtn.on('click', function (e) {
+            e.stopPropagation();
+            if (!$notifyPanel.prop('hidden')) {
+                $notifyPanel.prop('hidden', true);
+                return;
+            }
             $.get('/notifications/', function (res) {
                 if (res.code !== 1) return;
-                var html = '<ul class="bp-notify-list">';
-                (res.items || []).forEach(function (n) {
-                    var link = n.link ? (' href="' + n.link + '"') : '';
-                    html += '<li class="bp-notify-item">';
-                    if (n.link) {
-                        html += '<a' + link + '><strong>' + n.title + '</strong><br><small>' + n.content + '</small></a>';
-                    } else {
-                        html += '<strong>' + n.title + '</strong><br><small>' + n.content + '</small>';
-                    }
-                    html += '</li>';
-                });
-                if (!res.items || !res.items.length) {
-                    html += '<li class="bp-notify-empty">暂无通知</li>';
-                }
-                html += '</ul>';
-                if (window.layer) {
-                    layer.open({ type: 1, title: '通知', area: ['400px', 'auto'], content: html });
-                }
+                renderNotifyPanel(res);
                 $.post('/notifications/read/', JSON.stringify({}), function () {
                     $('#bp-notify-badge').removeClass('show');
                 }, 'json');
             });
+        });
+
+        $notifyPanel.on('click', function (e) {
+            e.stopPropagation();
+        });
+        $(document).on('click', function () {
+            $notifyPanel.prop('hidden', true);
         });
     }
 });

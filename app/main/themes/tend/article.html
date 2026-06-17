@@ -1,8 +1,10 @@
 ﻿{% extends 'tend/common/base.html' %}
 {% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+{% import "tend/macros/_article_enhance.html" as enhance %}
 {% block title %}{{article.title}}-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block keywords %}{{article.title}}-{{config.H3BLOG_TITLE}}{% endblock %}
 {% block description %}{{article.summary|truncate(80, killwords=True, leeway=0)}}{% endblock %}
+{% block meta %}{{ enhance.article_enhance_meta(article) }}{% endblock %}
 {% block css %}
 {{ super() }}
 <link href="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.css" rel="stylesheet">
@@ -13,6 +15,7 @@
 {% block js %}
 {{ super() }}
 <script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
+<script src="{{url_for('main.static',filename='js/article-enhance.js')}}"></script>
 <script src="{{url_for('main.static',filename='js/comment/activate-power.js')}}"></script>
 {% if config.H3BLOG_COMMENT and current_user.is_authenticated %}
 <script src="{{url_for('main.static',filename='js/comment/editor.js')}}"></script>
@@ -22,20 +25,24 @@
 {% endif %}
 {% endblock %}
 {% block content %}
+{{ enhance.article_reading_bar() }}
 {{ crumb_macros.breadcrumb([
     {'label': article.category.title, 'url': url_for('main.category', c=article.category.name)} if article.category else {'label': '文章'},
     {'label': article.title}
 ]) }}
 <article class="bp-article-detail">
     <h1>{{article.title}}</h1>
-    <div class="bp-article-detail-meta">
-        <span>{{ (article.publish_time or article.ctime).strftime("%Y年%m月%d日 %H:%M") }}</span>
-        <span>&middot;</span>
-        <span><i class="fa fa-eye"></i> {{article.vc}} 阅读</span>
+    {% if article.ai_summary %}
+    <p class="bp-ai-summary-card"><i class="fa fa-magic"></i> {{ article.ai_summary }}</p>
+    {% endif %}
+    {{ enhance.article_meta_extra(article, reading_minutes) }}
+    <div class="bp-article-layout">
+        {{ enhance.article_toc(article) }}
+        <div class="bp-article-body article-body">
+            {{article.content_html|hidden_content|safe}}
+        </div>
     </div>
-    <div class="bp-article-body article-body">
-        {{article.content_html|hidden_content|safe}}
-    </div>
+    {{ enhance.article_download(article) }}
     <div class="bp-copyright">
         <p class="mb-1"><strong>版权声明：</strong>如无特殊说明，文章均为 <a href="{{url_for('main.index')}}">{{config.H3BLOG_TITLE}}</a> 原创，转载请注明出处。</p>
         <p class="mb-0"><strong>本文链接：</strong><a href="{{request.url}}">{{request.url}}</a></p>
@@ -45,6 +52,7 @@
         <a class="bp-tag" href="{{url_for('main.tag', t=tag.code)}}">{{tag.name}}</a>
         {% endfor %}
     </div>
+    {{ enhance.article_series(series_articles, article.id) }}
     <nav class="bp-nav-prev-next">
         {% with a = article.previous %}
         {% if a %}
@@ -57,6 +65,7 @@
         {% endif %}
         {% endwith %}
     </nav>
+    {{ enhance.related_articles(related_articles) }}
 </article>
 {% import "tend/macros/_ai_article_block.html" as ai_article %}
 {{ ai_article.ai_article_block(article) }}

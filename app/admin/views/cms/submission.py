@@ -10,6 +10,7 @@ from app.ext import db
 
 from app.admin.views.cms import cms_bp
 from app.model import Article, Category
+from app.util.notify import notify_user
 from app.util.user_resolve import member_username_map
 
 bp = Blueprint('submission', __name__)
@@ -85,7 +86,6 @@ def approve():
         return R.error(msg='请选择投稿')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     articles = _base_query().filter(Article.id.in_(id_list)).all()
-    from app.main.view.features import notify_user
     for a in articles:
         a.review_status = 1
         a.state = 1
@@ -114,7 +114,6 @@ def reject():
         return R.error(msg='请选择投稿')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     articles = _base_query().filter(Article.id.in_(id_list)).all()
-    from app.main.view.features import notify_user
     for a in articles:
         a.review_status = 2
         a.state = 0

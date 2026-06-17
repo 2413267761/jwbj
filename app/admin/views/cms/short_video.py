@@ -10,6 +10,7 @@ from app.util import R
 from app.ext import db
 from app.admin.views.cms import cms_bp
 from app.model.extras import ShortVideo
+from app.util.notify import notify_user
 from app.util.user_resolve import member_username_map
 
 bp = Blueprint('short_video', __name__)
@@ -92,7 +93,6 @@ def approve():
         return R.error(msg='请选择记录')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     from flask import url_for
-    from app.main.view.features import notify_user
     items = ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).all()
     for item in items:
         item.state = 1
@@ -114,7 +114,6 @@ def reject():
         return R.error(msg='请选择记录')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     from flask import url_for
-    from app.main.view.features import notify_user
     items = ShortVideo.query.filter(ShortVideo.id.in_(id_list), ShortVideo.deleted == 0).all()
     for item in items:
         item.state = 0

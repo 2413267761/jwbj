@@ -15,7 +15,6 @@
 {% block js %}
 {{ super() }}
 <script src="https://cdn.jsdelivr.net/npm/simplemde@1.11.2/dist/simplemde.min.js"></script>
-<script src="{{url_for('main.static',filename='js/dark-mode.js')}}"></script>
 <script src="{{url_for('main.static',filename='js/article-enhance.js')}}"></script>
 <script src="{{url_for('main.static',filename='js/comment/activate-power.js')}}"></script>
 {% if config.H3BLOG_COMMENT and current_user.is_authenticated %}
@@ -37,8 +36,11 @@
     <p class="bp-ai-summary-card"><i class="fa fa-magic"></i> {{ article.ai_summary }}</p>
     {% endif %}
     {{ enhance.article_meta_extra(article, reading_minutes) }}
-    <div class="bp-article-body article-body">
-        {{article.content_html|hidden_content|safe}}
+    <div class="bp-article-layout">
+        {{ enhance.article_toc(article) }}
+        <div class="bp-article-body article-body">
+            {{article.content_html|hidden_content|safe}}
+        </div>
     </div>
     {{ enhance.article_download(article) }}
     <div class="bp-copyright">

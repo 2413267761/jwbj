@@ -7,6 +7,7 @@ from app.util import R
 from app.ext import db
 from app.admin.views.cms import cms_bp
 from app.model.extras import DebateTopic, DebateReply
+from app.util.notify import notify_user, notify_if
 from app.util.user_resolve import member_username_map
 
 bp = Blueprint('debate', __name__)
@@ -93,7 +94,6 @@ def approve_topic():
         return R.error(msg='请选择论点')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     from flask import url_for
-    from app.main.view.features import notify_user
     topics = DebateTopic.query.filter(
         DebateTopic.id.in_(id_list),
         DebateTopic.deleted == 0,
@@ -118,7 +118,6 @@ def reject_topic():
         return R.error(msg='请选择论点')
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     from flask import url_for
-    from app.main.view.features import notify_user
     topics = DebateTopic.query.filter(
         DebateTopic.id.in_(id_list),
         DebateTopic.deleted == 0,
@@ -218,10 +217,23 @@ def approve_reply():
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     replies = DebateReply.query.filter(DebateReply.id.in_(id_list)).all()
     topic_ids = set()
+    from flask import url_for
     for r in replies:
         if r.status != 1:
             r.status = 1
             topic_ids.add(r.topic_id)
+            topic = DebateTopic.query.get(r.topic_id)
+            if topic:
+                link = url_for('main.debate_detail', topic_id=topic.id) + f'#debate-reply-{r.id}'
+                notify_if(r.user_id, '辩论回复已通过', f'你在《{topic.title}》下的回复已通过审核', link)
+                if not r.reply_id and topic.create_by:
+                    notify_if(
+                        topic.create_by,
+                        '新辩论',
+                        f'有人参与了你的论点《{topic.title}》',
+                        link,
+                        actor_id=r.user_id,
+                    )
     db.session.commit()
     for tid in topic_ids:
         _recount_topic_replies(tid)
@@ -238,6 +250,10 @@ def reject_reply():
     id_list = [int(i) for i in str(ids).split(',') if i.strip()]
     replies = DebateReply.query.filter(DebateReply.id.in_(id_list)).all()
     topic_ids = {r.topic_id for r in replies}
+    for r in replies:
+        topic = DebateTopic.query.get(r.topic_id)
+        title = topic.title if topic else '论点'
+        notify_if(r.user_id, '辩论回复未通过', f'你在《{title}》下的回复未通过审核')
     DebateReply.query.filter(DebateReply.id.in_(id_list)).update(
         {'status': 2}, synchronize_session=False,
     )

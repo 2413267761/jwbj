@@ -1,4 +1,4 @@
-# 佳伟笔记 - 停止后台服务
+# 佳伟笔记 - 停止博客(5000) + 管理(5001)
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $PidFile = Join-Path $Root "logs\flask.pid"
@@ -15,18 +15,16 @@ if (Test-Path $PidFile) {
     Remove-Item $PidFile -Force -ErrorAction SilentlyContinue
 }
 
-$conn = Get-NetTCPConnection -LocalPort 5000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($conn) {
-    Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue
-    Write-Host "已停止占用 5000 端口的进程 PID=$($conn.OwningProcess)"
-    $stopped = $true
-}
-
-$conn = Get-NetTCPConnection -LocalPort 5001 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($conn) {
-    Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue
-    Write-Host "已停止占用 5001 端口的进程 PID=$($conn.OwningProcess)"
-    $stopped = $true
+foreach ($Port in @(5000, 5001)) {
+    $conns = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+    foreach ($conn in $conns) {
+        $procId = $conn.OwningProcess
+        if ($procId -and (Get-Process -Id $procId -ErrorAction SilentlyContinue)) {
+            Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+            Write-Host "已停止占用 ${Port} 端口的进程 PID=$procId"
+            $stopped = $true
+        }
+    }
 }
 
 if (-not $stopped) {

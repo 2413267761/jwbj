@@ -1959,3 +1959,483 @@ body.bp-admin-inner {
         font-size: 13px !important;
     }
 }
+
+/* ========== 管理端暗色模式 ========== */
+html.bp-admin-dark,
+body.bp-admin-dark {
+    --bp-bg: #0f1419;
+    --bp-sidebar-bg: #1a2332;
+    --bp-header-bg: rgba(26, 35, 50, 0.96);
+    --bp-card-bg: #1e2a3a;
+    --bp-border: #2d3a4d;
+    --bp-border-light: #253347;
+    --bp-text: #e8edf5;
+    --bp-text-secondary: #a8b8cc;
+    --bp-text-muted: #7d8fa3;
+    --bp-primary-soft: #1a2d42;
+    --bp-primary-light: #1e3a52;
+    --bp-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    --bp-shadow-card: 0 2px 12px rgba(0, 0, 0, 0.22);
+    color-scheme: dark;
+}
+
+body.bp-admin-dark.bp-admin-frame,
+body.bp-admin-dark.bp-admin-inner,
+body.bp-admin-dark.gray-bg,
+body.bp-admin-dark.white-bg {
+    background: var(--bp-bg) !important;
+    color: var(--bp-text) !important;
+}
+
+/* 主框架：侧栏 / 顶栏 / 页签 / 页脚 */
+body.bp-admin-dark.bp-admin-frame .navbar-default.navbar-static-side,
+body.bp-admin-dark.bp-admin-frame.theme-blue .navbar-static-side,
+body.bp-admin-dark.bp-admin-frame.theme-dark .navbar-static-side,
+body.bp-admin-dark.bp-admin-frame .navbar-default .logo,
+body.bp-admin-dark.bp-admin-frame .navbar-default .logo.bp-admin-logo-wrap,
+body.bp-admin-dark.bp-admin-frame .user-panel,
+body.bp-admin-dark.bp-admin-frame.theme-blue .user-panel,
+body.bp-admin-dark.bp-admin-frame nav.navbar-static-top,
+body.bp-admin-dark.bp-admin-frame .content-tabs,
+body.bp-admin-dark.bp-admin-frame .footer {
+    background: var(--bp-card-bg) !important;
+    background-color: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .navbar-default .nav > li > a,
+body.bp-admin-dark.bp-admin-frame .navbar-default .logo .logo-lg,
+body.bp-admin-dark.bp-admin-frame .user-panel > .info > p,
+body.bp-admin-dark.bp-admin-frame .user-panel .info p,
+body.bp-admin-dark.bp-admin-frame .navbar-top-links li a,
+body.bp-admin-dark.bp-admin-frame .page-tabs a,
+body.bp-admin-dark.bp-admin-frame .roll-nav {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .navbar-default .nav > li > a:hover,
+body.bp-admin-dark.bp-admin-frame .navbar-default .nav > li.active > a,
+body.bp-admin-dark.bp-admin-frame .page-tabs a.active,
+body.bp-admin-dark.bp-admin-frame .navbar-top-links li a:hover {
+    color: var(--bp-primary) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame #page-wrapper.gray-bg,
+body.bp-admin-dark.bp-admin-frame .mainContent {
+    background: var(--bp-bg) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame ::-webkit-scrollbar-thumb {
+    background: #3d4f66;
+}
+body.bp-admin-dark.bp-admin-frame ::-webkit-scrollbar-thumb:hover {
+    background: #5a7088;
+}
+
+/* 内页卡片 / 表格 / 表单 */
+body.bp-admin-dark .search-collapse,
+body.bp-admin-dark .select-table,
+body.bp-admin-dark .box,
+body.bp-admin-dark .ibox,
+body.bp-admin-dark .panel,
+body.bp-admin-dark .box-main,
+body.bp-admin-dark .box-header,
+body.bp-admin-dark .ibox-title,
+body.bp-admin-dark .ibox-content,
+body.bp-admin-dark .panel-heading,
+body.bp-admin-dark .panel-body,
+body.bp-admin-dark .bootstrap-table .table,
+body.bp-admin-dark .table-striped,
+body.bp-admin-dark .fixed-table-container,
+body.bp-admin-dark .bp-admin-list-hero,
+body.bp-admin-dark .ui-layout-west .box-main {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .table > thead > tr > th,
+body.bp-admin-dark .bootstrap-table .table thead th {
+    background: var(--bp-bg) !important;
+    color: var(--bp-text) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .table > tbody > tr > td,
+body.bp-admin-dark .bootstrap-table .table > tbody > tr > td {
+    color: var(--bp-text) !important;
+    border-color: var(--bp-border-light) !important;
+    background: var(--bp-card-bg) !important;
+}
+
+body.bp-admin-dark .table > tbody > tr:hover > td,
+body.bp-admin-dark .bootstrap-table .table tbody tr:hover td,
+body.bp-admin-dark .table-hover > tbody > tr:hover {
+    background: var(--bp-primary-soft) !important;
+}
+
+body.bp-admin-dark .form-control,
+body.bp-admin-dark .select-list input,
+body.bp-admin-dark .select-list select,
+body.bp-admin-dark .time-input {
+    background: var(--bp-bg) !important;
+    color: var(--bp-text) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .form-control:focus,
+body.bp-admin-dark .select-list input:focus,
+body.bp-admin-dark .select-list select:focus {
+    border-color: var(--bp-primary) !important;
+    box-shadow: 0 0 0 2px rgba(6, 167, 255, 0.2) !important;
+}
+
+body.bp-admin-dark .form-control::placeholder,
+body.bp-admin-dark input::placeholder,
+body.bp-admin-dark textarea::placeholder {
+    color: var(--bp-text-muted) !important;
+    opacity: 1;
+}
+
+body.bp-admin-dark .form-group label,
+body.bp-admin-dark .control-label,
+body.bp-admin-dark .form-header,
+body.bp-admin-dark .box-title,
+body.bp-admin-dark .bp-admin-list-hero h1,
+body.bp-admin-dark .bp-admin-list-hero p {
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .text-muted,
+body.bp-admin-dark .help-block {
+    color: var(--bp-text-muted) !important;
+}
+
+/* 下拉 / 分页 / 标签 */
+body.bp-admin-dark .dropdown-menu {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .dropdown-menu > li > a {
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .dropdown-menu > li > a:hover {
+    background: var(--bp-primary-soft) !important;
+    color: var(--bp-primary) !important;
+}
+
+body.bp-admin-dark .pagination > li > a,
+body.bp-admin-dark .pagination > li > span {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .nav-tabs {
+    border-bottom-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .nav-tabs > li > a {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .nav-tabs > li.active > a {
+    color: var(--bp-primary) !important;
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) var(--bp-border) transparent !important;
+}
+
+body.bp-admin-dark .label-success {
+    background: rgba(34, 197, 94, 0.15) !important;
+    color: #86efac !important;
+}
+
+body.bp-admin-dark .label-warning {
+    background: rgba(249, 115, 22, 0.15) !important;
+    color: #fdba74 !important;
+}
+
+body.bp-admin-dark .label-danger {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #fca5a5 !important;
+}
+
+body.bp-admin-dark .label-primary {
+    background: var(--bp-primary-soft) !important;
+    color: #7dd3fc !important;
+}
+
+body.bp-admin-dark .alert-success {
+    background: rgba(34, 197, 94, 0.12) !important;
+    color: #86efac !important;
+}
+
+body.bp-admin-dark .alert-danger {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #fca5a5 !important;
+}
+
+body.bp-admin-dark .alert-info {
+    background: var(--bp-primary-soft) !important;
+    color: #7dd3fc !important;
+}
+
+/* layer 弹窗 */
+body.bp-admin-dark .layui-layer,
+body.bp-admin-dark .layui-layer-title,
+body.bp-admin-dark .layui-layer-content {
+    background: var(--bp-card-bg) !important;
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .layui-layer-title {
+    border-bottom-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .layui-layer-setwin .layui-layer-close1 {
+    filter: invert(0.85);
+}
+
+/* ztree */
+body.bp-admin-dark .ztree li a {
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .ztree li a.curSelectedNode {
+    background-color: var(--bp-primary-soft) !important;
+    color: var(--bp-primary) !important;
+}
+
+/* 登录页 */
+body.bp-admin-dark.signin.bp-admin-login {
+    background: linear-gradient(135deg, #0f1419 0%, #1a2332 50%, #0f1419 100%) !important;
+}
+
+body.bp-admin-dark.bp-admin-login .signinpanel form {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark.bp-admin-login .signinpanel h4,
+body.bp-admin-dark.bp-admin-login .bp-login-logo h1,
+body.bp-admin-dark.bp-admin-login .signup-footer {
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark.bp-admin-login .signup-footer {
+    color: var(--bp-text-muted) !important;
+}
+
+body.bp-admin-dark.bp-admin-login label[for="rememberme"] {
+    color: var(--bp-text-muted) !important;
+}
+
+/* 横向顶栏菜单暗色 */
+body.bp-admin-dark.bp-admin-frame #navMenu .navbar-toolbar > li > a {
+    color: var(--bp-text-secondary) !important;
+}
+body.bp-admin-dark.bp-admin-frame #navMenu .navbar-toolbar > li.active > a,
+body.bp-admin-dark.bp-admin-frame #navMenu .navbar-toolbar > li > a:hover {
+    color: var(--bp-primary) !important;
+    background: var(--bp-primary-soft) !important;
+}
+
+/* select2 / bootstrap-select 等插件 */
+body.bp-admin-dark .select2-container--default .select2-selection--single,
+body.bp-admin-dark .select2-dropdown {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text) !important;
+}
+body.bp-admin-dark .select2-container--default .select2-results__option {
+    color: var(--bp-text) !important;
+}
+body.bp-admin-dark .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background: var(--bp-primary-soft) !important;
+    color: var(--bp-primary) !important;
+}
+
+body.bp-admin-dark .modal-content {
+    background: var(--bp-card-bg) !important;
+    color: var(--bp-text) !important;
+    border-color: var(--bp-border) !important;
+}
+body.bp-admin-dark .modal-header,
+body.bp-admin-dark .modal-footer {
+    border-color: var(--bp-border) !important;
+}
+body.bp-admin-dark .close {
+    color: var(--bp-text-secondary) !important;
+    opacity: 0.8;
+}
+
+body.bp-admin-dark .well,
+body.bp-admin-dark .list-group-item {
+    background: var(--bp-card-bg) !important;
+    color: var(--bp-text) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark hr {
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark a:not(.btn) {
+    color: #7dd3fc;
+}
+body.bp-admin-dark a:not(.btn):hover {
+    color: var(--bp-primary);
+}
+
+/* 页签栏（暗色下避免白底黑字药丸） */
+body.bp-admin-dark.bp-admin-frame .content-tabs {
+    background: var(--bp-sidebar-bg) !important;
+    box-shadow: inset 0 -1px 0 var(--bp-border) !important;
+    padding: 8px 8px 0 !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .page-tabs a.menuTab {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: var(--bp-text-muted) !important;
+    border-radius: 8px 8px 0 0 !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .page-tabs a.menuTab:hover {
+    background: var(--bp-primary-soft) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .page-tabs a.menuTab.active {
+    background: var(--bp-bg) !important;
+    border-color: var(--bp-border) !important;
+    border-bottom-color: var(--bp-bg) !important;
+    color: var(--bp-primary) !important;
+    box-shadow: none !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .roll-nav,
+body.bp-admin-dark.bp-admin-frame .tabReload {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .roll-nav:hover,
+body.bp-admin-dark.bp-admin-frame .tabReload:hover {
+    background: var(--bp-primary-soft) !important;
+    color: var(--bp-primary) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .navbar-static-top .navbar-minimalize {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark.bp-admin-frame .RuoYi_iframe {
+    background: var(--bp-bg) !important;
+    border: 1px solid var(--bp-border) !important;
+    box-shadow: none !important;
+}
+
+/* 列表页横幅 */
+body.bp-admin-dark .bp-admin-list-hero {
+    background: linear-gradient(135deg, #1a2d42 0%, #1e2a3a 50%, #172030 100%) !important;
+    border-color: rgba(6, 167, 255, 0.18) !important;
+}
+
+body.bp-admin-dark .bp-admin-list-hero-icon {
+    box-shadow: 0 4px 14px rgba(6, 167, 255, 0.2);
+}
+
+/* 工具栏 / 分页（修复底部大白块） */
+body.bp-admin-dark #toolbar {
+    background: var(--bp-card-bg) !important;
+    border-bottom-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .fixed-table-pagination {
+    background: var(--bp-card-bg) !important;
+    border-top: 1px solid var(--bp-border) !important;
+}
+
+body.bp-admin-dark .fixed-table-pagination .pagination-detail,
+body.bp-admin-dark .fixed-table-pagination .pagination-info,
+body.bp-admin-dark .fixed-table-pagination .page-list,
+body.bp-admin-dark .fixed-table-pagination .page-list .btn-group > .btn,
+body.bp-admin-dark .fixed-table-pagination .dropdown-toggle,
+body.bp-admin-dark .fixed-table-pagination .page-jump-to input {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .fixed-table-pagination .page-list .dropdown-menu {
+    background: var(--bp-card-bg) !important;
+    border-color: var(--bp-border) !important;
+}
+
+body.bp-admin-dark .fixed-table-pagination .page-list .dropdown-menu > li > a {
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .table > tbody > tr:nth-child(even) > td {
+    background: rgba(255, 255, 255, 0.02) !important;
+}
+
+body.bp-admin-dark .select-list ul li {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .select-list ul li span,
+body.bp-admin-dark .select-list ul li label {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .bootstrap-table .fixed-table-toolbar .columns,
+body.bp-admin-dark .bootstrap-table .fixed-table-toolbar .search {
+    color: var(--bp-text-secondary) !important;
+}
+
+body.bp-admin-dark .btn-default {
+    background: var(--bp-bg) !important;
+    border-color: var(--bp-border) !important;
+    color: var(--bp-text) !important;
+}
+
+body.bp-admin-dark .btn-default:hover {
+    background: var(--bp-primary-soft) !important;
+    border-color: var(--bp-primary) !important;
+    color: var(--bp-primary) !important;
+}
+
+/* 暗色切换按钮 */
+.bp-admin-dark-toggle-btn {
+    cursor: pointer;
+}
+.bp-admin-login-dark-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 100;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--bp-border);
+    border-radius: 10px;
+    background: var(--bp-card-bg, #fff);
+    color: var(--bp-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--bp-shadow-card, 0 2px 8px rgba(0,0,0,0.08));
+}
+.bp-admin-login-dark-toggle:hover {
+    color: var(--bp-primary);
+    border-color: var(--bp-primary);
+}
+body.bp-admin-dark .bp-admin-login-dark-toggle {
+    background: var(--bp-card-bg);
+    border-color: var(--bp-border);
+    color: var(--bp-text-secondary);
+}

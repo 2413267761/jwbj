@@ -10,6 +10,7 @@ from app.model import Member
 from app.model.extras import (
     UserMessage, FriendLink, FriendRequest, ChatGroup, ChatGroupMember, GroupMessage,
 )
+from app.util.notify import notify_if
 from .. import main as main_bp
 
 ONLINE_MINUTES = 10
@@ -206,6 +207,12 @@ def social_friend_request():
         message=message,
     )
     db.session.add(req)
+    notify_if(
+        peer.id,
+        '好友申请',
+        f'{current_user.username} 请求添加你为好友',
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return jsonify(code=1, msg='好友申请已发送')
 
@@ -248,9 +255,21 @@ def social_friend_respond():
     if action == 'accept':
         req.status = 1
         _add_friend_link(req.from_user_id, req.to_user_id)
+        notify_if(
+            req.from_user_id,
+            '好友申请已通过',
+            f'{current_user.username} 已接受你的好友申请',
+            actor_id=current_user.id,
+        )
         msg = '已添加为好友'
     else:
         req.status = 2
+        notify_if(
+            req.from_user_id,
+            '好友申请被拒绝',
+            f'{current_user.username} 拒绝了你的好友申请',
+            actor_id=current_user.id,
+        )
         msg = '已拒绝申请'
     db.session.commit()
     return jsonify(code=1, msg=msg)
@@ -397,6 +416,12 @@ def social_group_create():
             continue
         db.session.add(ChatGroupMember(group_id=group.id, user_id=uid, role=0))
         added.add(uid)
+        notify_if(
+            uid,
+            '群聊邀请',
+            f'{current_user.username} 邀请你加入群聊「{name}」',
+            actor_id=current_user.id,
+        )
 
     welcome = GroupMessage(
         group_id=group.id,
@@ -421,6 +446,7 @@ def social_group_invite(group_id):
         return jsonify(code=0, msg='群不存在')
 
     added_names = []
+    invited_ids = []
     for mid in member_ids:
         try:
             uid = int(mid)
@@ -435,9 +461,18 @@ def social_group_invite(group_id):
             continue
         db.session.add(ChatGroupMember(group_id=group_id, user_id=uid, role=0))
         added_names.append(peer.nickname or peer.username or '用户')
+        invited_ids.append(uid)
 
     if not added_names:
         return jsonify(code=0, msg='没有可邀请的好友')
+    group_name = group.name or '群聊'
+    for uid in invited_ids:
+        notify_if(
+            uid,
+            '群聊邀请',
+            f'{current_user.username} 邀请你加入群聊「{group_name}」',
+            actor_id=current_user.id,
+        )
     db.session.add(GroupMessage(
         group_id=group_id,
         from_user_id=current_user.id,
@@ -495,6 +530,15 @@ def social_group_send_message(group_id):
         content=content[:500],
     )
     db.session.add(msg)
+    group = ChatGroup.query.get(group_id)
+    group_name = (group.name if group else '群聊')[:20]
+    for m in ChatGroupMember.query.filter_by(group_id=group_id).all():
+        notify_if(
+            m.user_id,
+            f'群消息 · {group_name}',
+            f'{current_user.username}：{content[:40]}',
+            actor_id=current_user.id,
+        )
     db.session.commit()
     return jsonify(code=1, msg='已发送', id=msg.id)
 
@@ -553,6 +597,12 @@ def social_send_message():
         return jsonify(code=0, msg='用户不存在')
     msg = UserMessage(from_user_id=current_user.id, to_user_id=int(to_id), content=content[:500])
     db.session.add(msg)
+    notify_if(
+        int(to_id),
+        '新私信',
+        f'{current_user.username}：{content[:40]}',
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return jsonify(code=1, msg='已发送', id=msg.id)
 

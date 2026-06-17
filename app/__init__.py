@@ -91,6 +91,8 @@ def register_extensions(app: Flask):
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
+    if app.config.get('TESTING'):
+        login_manager.session_protection = 'basic'
     migrate.init_app(app,db=db)
     app_helper.init_app(app)
     db_config.init_app(app, db=db)

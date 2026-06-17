@@ -10,6 +10,7 @@ from app.util import build_template_path, upload
 from app.util.ajax_result import R
 from app.util.config_util import config_bool
 from app.util.deepseek import check_rate_limit
+from app.util.notify import notify_if
 from .. import main as main_bp
 
 MAX_CONTENT = 2000
@@ -211,6 +212,13 @@ def life_like(item_id):
         return R.success({'liked': False, 'count': item.like_count})
     db.session.add(LifeShareLike(user_id=current_user.id, life_id=item_id))
     item.like_count = (item.like_count or 0) + 1
+    notify_if(
+        item.create_by,
+        '生活分享被点赞',
+        f'{current_user.username} 赞了你的分享',
+        url_for('main.life_detail', item_id=item_id),
+        actor_id=current_user.id,
+    )
     db.session.commit()
     return R.success({'liked': True, 'count': item.like_count})
 
@@ -251,6 +259,13 @@ def life_comment(item_id):
     )
     db.session.add(comment)
     item.comment_count = (item.comment_count or 0) + 1
+    notify_if(
+        item.create_by,
+        '生活分享新评论',
+        f'{current_user.username}：{content[:40]}',
+        url_for('main.life_detail', item_id=item_id),
+        actor_id=current_user.id,
+    )
     db.session.commit()
     user = current_user
     return R.success({

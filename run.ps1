@@ -3,8 +3,8 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
-$Flask = Join-Path $Root ".venv\Scripts\flask.exe"
-if (-not (Test-Path $Flask)) {
+$Python = Join-Path $Root ".venv\Scripts\python.exe"
+if (-not (Test-Path $Python)) {
     Write-Error "venv not found. Run: uv sync"
 }
 
@@ -37,7 +37,7 @@ Set-Location '$Root'
 Write-Host '>>> $Title'
 Write-Host '>>> http://127.0.0.1:$Port'
 Write-Host ''
-& '$Flask' run --host=127.0.0.1 --port=$Port
+& '$Python' -m flask run --host=127.0.0.1 --port=$Port
 "@
     Start-Process powershell -ArgumentList "-NoExit", "-Command", $cmd | Out-Null
 }

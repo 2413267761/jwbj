@@ -4,6 +4,7 @@ import re
 
 from flask import request, current_app
 
+from app.ext import db
 from app.model import Article, Category, Tag
 from app.util.ajax_result import R
 from app.util.deepseek import (
@@ -125,9 +126,18 @@ def ai_article():
     if action == 'ask' and not question:
         return R.error(msg='请输入问题')
 
+    from app.util.enhance_services import ai_cache_get, ai_cache_set, ai_cache_key
+    cache_payload = {'article_id': article_id, 'action': action, 'question': question}
+    ck = ai_cache_key('ai_article', cache_payload)
+    cached = ai_cache_get(ck)
+    if cached:
+        return R.success({'reply': cached, 'action': action, 'cached': True})
+
     ok, reply = chat_with_system(system, user, max_tokens=1500)
     if not ok:
         return R.error(msg=reply)
+    ai_cache_set(ck, reply)
+    db.session.commit()
     return R.success({'reply': reply, 'action': action})
 
 

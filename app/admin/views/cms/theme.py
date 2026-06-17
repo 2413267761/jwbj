@@ -14,6 +14,12 @@ from app.util.template_manager import template_manager
 from app.admin.views.cms import cms_bp
 from app.model import Theme
 import os
+import re
+import shutil
+import tempfile
+import zipfile
+
+from werkzeug.utils import secure_filename
 
 bp = Blueprint('theme', __name__)
 cms_bp.register_blueprint(bp, url_prefix='/theme')
@@ -175,3 +181,37 @@ def activate():
         return R.success(msg=message)
     else:
         return R.error(msg=message)
+
+
+@bp.route('/install', methods=['POST'])
+@login_required
+@admin_perm(model_name, '安装主题', permission='cms:theme:add')
+def install():
+    """上传 zip 安装主题到 themes 目录"""
+    f = request.files.get('theme_zip')
+    if not f or not f.filename.lower().endswith('.zip'):
+        return R.error(msg='请上传 .zip 主题包')
+    code = (request.form.get('code') or '').strip()
+    if not code:
+        base = secure_filename(f.filename.rsplit('.', 1)[0])
+        code = re.sub(r'[^a-zA-Z0-9_-]', '', base).lower()[:40]
+    if not code or not re.match(r'^[a-z][a-z0-9_-]{0,39}$', code):
+        return R.error(msg='主题代码无效，请使用字母开头的英文标识')
+    themes_root = os.path.join(current_app.root_path, 'main', 'themes')
+    dest = os.path.join(themes_root, code)
+    if os.path.isdir(dest):
+        return R.error(msg=f'主题目录 {code} 已存在')
+    os.makedirs(themes_root, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        zip_path = os.path.join(tmp, 'theme.zip')
+        f.save(zip_path)
+        with zipfile.ZipFile(zip_path, 'r') as zf:
+            zf.extractall(tmp)
+        # 若 zip 内仅一层目录，进入该目录
+        entries = [e for e in os.listdir(tmp) if e not in ('theme.zip',)]
+        src = os.path.join(tmp, entries[0]) if len(entries) == 1 and os.path.isdir(os.path.join(tmp, entries[0])) else tmp
+        if not os.path.isfile(os.path.join(src, 'index.html')):
+            return R.error(msg='主题包需包含 index.html')
+        shutil.copytree(src, dest)
+    added, message = template_manager.scan_themes()
+    return R.success(msg=f'主题 {code} 已安装。{message}')

@@ -381,6 +381,33 @@ body.bp-app a:hover:not(.bp-btn):not(.bp-life-tool-btn):not(.bp-debate-tool-btn)
     margin-left: auto;
 }
 
+.bp-lang-switch {
+    display: inline-flex;
+    border: 1px solid var(--bp-border);
+    border-radius: var(--bp-radius);
+    overflow: hidden;
+}
+
+.bp-lang-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+    color: var(--bp-text-muted);
+    background: transparent;
+    text-decoration: none;
+}
+
+.bp-lang-btn.is-active,
+.bp-lang-btn:hover {
+    color: var(--bp-primary);
+    background: var(--bp-primary-light);
+    text-decoration: none;
+}
+
 .bp-btn {
     display: inline-flex;
     align-items: center;
@@ -2755,6 +2782,32 @@ body.bp-app .errorpage {
     font-size: 12px;
     color: var(--bp-text-muted);
     margin-top: 2px;
+}
+
+.bp-debate-vote-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--bp-text-muted);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--bp-border);
+    background: transparent;
+    cursor: pointer;
+    margin-left: auto;
+}
+
+.bp-debate-vote-btn.is-active {
+    color: var(--bp-primary);
+    border-color: var(--bp-primary);
+    background: var(--bp-primary-light);
+}
+
+.bp-debate-vote-readonly {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--bp-text-muted);
 }
 
 .bp-comment-reply-btn {
@@ -5844,3 +5897,130 @@ body.bp-dark .bp-feature-card:hover {
     color: var(--bp-text-secondary);
 }
 body.bp-app a:hover { color: var(--bp-primary); }
+
+/* ── 统一 Toast / 对话框（替代原生 alert） ── */
+.bp-toast-stack {
+    position: fixed;
+    top: calc(var(--bp-header-height, 56px) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10050;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    width: min(92vw, 420px);
+}
+
+.bp-toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--bp-radius-lg, 12px);
+    background: var(--bp-card-bg, #fff);
+    border: 1px solid var(--bp-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.14);
+    color: var(--bp-text);
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+    pointer-events: auto;
+}
+
+.bp-toast.is-show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.bp-toast .fa {
+    flex-shrink: 0;
+    font-size: 18px;
+}
+
+.bp-toast-msg {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+}
+
+.bp-toast-close {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: var(--bp-text-muted);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+.bp-toast-close:hover { color: var(--bp-text); }
+
+.bp-toast--success { border-color: rgba(82, 196, 26, 0.45); }
+.bp-toast--success .fa { color: #52c41a; }
+.bp-toast--error { border-color: rgba(255, 77, 79, 0.45); }
+.bp-toast--error .fa { color: #ff4d4f; }
+.bp-toast--warn { border-color: rgba(250, 173, 20, 0.45); }
+.bp-toast--warn .fa { color: #faad14; }
+.bp-toast--info .fa { color: var(--bp-primary); }
+
+.bp-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.bp-dialog-overlay.is-show { opacity: 1; }
+
+.bp-dialog {
+    width: min(92vw, 400px);
+    background: var(--bp-card-bg, #fff);
+    border-radius: var(--bp-radius-lg, 12px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--bp-border);
+    overflow: hidden;
+    transform: scale(0.96);
+    transition: transform 0.22s ease;
+}
+
+.bp-dialog-overlay.is-show .bp-dialog {
+    transform: scale(1);
+}
+
+.bp-dialog-head {
+    padding: 16px 20px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--bp-text);
+}
+
+.bp-dialog-body {
+    padding: 12px 20px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--bp-text-secondary);
+}
+
+.bp-dialog-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 20px 16px;
+}
+
+body.bp-dark .bp-toast,
+body.bp-dark .bp-dialog {
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}

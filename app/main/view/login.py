@@ -121,6 +121,14 @@ def regist():
             db.session.rollback()
             flash_error('注册失败，请更换账号后重试')
             return render_template(build_template_path('regist.html'))
+        from app.util.enhance_services import ensure_referral_code, record_referral
+        ref = (request.form.get('ref') or request.args.get('ref') or '').strip().upper()
+        if ref:
+            inviter = Member.query.filter(Member.referral_code == ref, Member.deleted == 0).first()
+            if inviter and inviter.id != user.id:
+                record_referral(inviter.id, user.id)
+        ensure_referral_code(user)
+        db.session.commit()
         login_user(user=user)
         flash_success(f'欢迎{user.username}注册成功')
         return redirect(url_for('main.index'))

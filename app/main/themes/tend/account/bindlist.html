@@ -19,7 +19,7 @@
             <tr>
                 <td><code style="font-size:12px;">{{d.mcode}}</code></td>
                 <td>{{d.ctime}}</td>
-                <td><a href="{{url_for('.unbind', mcode_id = d.id)}}" onclick="return confirm('确定解绑该设备？')">解绑</a></td>
+                <td><a href="#" class="bp-unbind-link" data-url="{{url_for('.unbind', mcode_id = d.id)}}">解绑</a></td>
             </tr>
             {% else %}
             <tr><td colspan="3" class="bp-table-empty">暂无绑定设备</td></tr>
@@ -27,4 +27,18 @@
         </tbody>
     </table>
 </div>
+{% endblock %}
+{% block js %}
+{{ super() }}
+<script>
+document.querySelectorAll('.bp-unbind-link').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+        e.preventDefault();
+        var url = link.getAttribute('data-url');
+        bpConfirm('确定解绑该设备？').then(function (ok) {
+            if (ok) window.location.href = url;
+        });
+    });
+});
+</script>
 {% endblock %}

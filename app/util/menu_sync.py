@@ -70,6 +70,34 @@ _FEATURE_MENUS = [
     ),
 ]
 
+_SYS_FEATURE_MENUS = [
+    (
+        '扩展工具',
+        '/admin/sys/enhance/',
+        'sys:enhance:view',
+        'fa fa-puzzle-piece',
+        90,
+        [
+            ('查看', 'sys:enhance:view'),
+            ('备份', 'sys:enhance:backup'),
+            ('优惠券', 'sys:enhance:coupon'),
+        ],
+    ),
+]
+
+
+def _sys_parent_id():
+    parent = Menu.query.filter(
+        Menu.deleted == 0,
+        Menu.parent_id.is_(None),
+        Menu.menu_type == 'M',
+        Menu.name.in_(('系统管理', '系统工具', 'System')),
+    ).order_by(Menu.order_num.asc()).first()
+    if parent:
+        return parent.id
+    fallback = Menu.query.filter(Menu.id == 1, Menu.deleted == 0).first()
+    return fallback.id if fallback else None
+
 
 def _cms_parent_id():
     """内容管理 / 网站管理 一级目录"""
@@ -244,6 +272,13 @@ def sync_feature_menus():
         if is_new:
             created += 1
         _ensure_buttons(menu, buttons)
+    sys_parent = _sys_parent_id()
+    if sys_parent:
+        for name, url, perms, icon, order_num, buttons in _SYS_FEATURE_MENUS:
+            menu, is_new = _ensure_menu(sys_parent, name, url, perms, icon, order_num)
+            if is_new:
+                created += 1
+            _ensure_buttons(menu, buttons)
     db.session.commit()
     _clear_menu_cache()
     return created

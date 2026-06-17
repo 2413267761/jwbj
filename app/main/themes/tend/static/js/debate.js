@@ -8,10 +8,8 @@
 
     function toast(msg, type) {
         if (typeof window.showToast === 'function') {
-            window.showToast(msg, type);
-            return;
+            window.showToast(msg, type || 'info');
         }
-        alert(msg);
     }
 
     function scrollToWrite() {
@@ -152,6 +150,39 @@
 
     bindRepButtons();
 
+    function bindVoteButtons() {
+        document.querySelectorAll('.bp-debate-vote-btn[data-reply-id]').forEach(function (btn) {
+            if (btn._voteBound) return;
+            btn._voteBound = true;
+            btn.addEventListener('click', function (e) {
+                e.preventDefault();
+                var replyId = btn.getAttribute('data-reply-id');
+                if (!replyId) return;
+                fetch('/debate/reply/' + replyId + '/vote/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrf(),
+                    },
+                    body: '{}',
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (res) {
+                        if (res.code !== 1) {
+                            toast(res.msg || '操作失败', 'error');
+                            return;
+                        }
+                        btn.classList.toggle('is-active', !!res.voted);
+                        var countEl = btn.querySelector('.bp-debate-vote-count');
+                        if (countEl && res.count != null) countEl.textContent = res.count;
+                    })
+                    .catch(function () { toast('网络错误', 'error'); });
+            });
+        });
+    }
+
+    bindVoteButtons();
+
     pushReply.addEventListener('click', function () {
         if (replyLock) return;
         var content = replyEl ? replyEl.value.trim() : '';
@@ -209,6 +240,7 @@
                                 list.insertBefore(node, list.firstChild);
                             }
                             bindRepButtons();
+                            bindVoteButtons();
                         }
                     }
                     if (res.data.reply_count != null) {

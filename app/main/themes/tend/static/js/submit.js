@@ -10,18 +10,9 @@
     }
 
     function toast(msg, type) {
-        var box = document.getElementById('submit-toast');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'submit-toast';
-            box.className = 'bp-submit-toast';
-            document.body.appendChild(box);
+        if (typeof window.showToast === 'function') {
+            window.showToast(msg, type || 'info');
         }
-        box.className = 'bp-submit-toast bp-submit-toast--' + (type || 'info');
-        box.innerHTML = msg;
-        box.style.display = 'block';
-        clearTimeout(box._timer);
-        box._timer = setTimeout(function () { box.style.display = 'none'; }, 4500);
     }
 
     function showResult(html, ok) {

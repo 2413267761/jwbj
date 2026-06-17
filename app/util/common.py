@@ -233,6 +233,11 @@ def allowed_file(filename):
            filename.rsplit('.', 1)[1].lower() in current_app.config['H3BLOG_ALLOWED_IMAGE_EXTENSIONS']
 
 
+def should_convert_webp(filename: str) -> bool:
+    from app.util.image_optimize import should_convert_webp as _sc
+    return _sc(filename)
+
+
 def get_download_file_path(filename:str, folder:str = 'export')->str:
     """获取导出文件地址"""
     file_folder = current_app.config['H3BLOG_UPLOAD_PATH']
@@ -269,6 +274,11 @@ def upload(form_name:str, folder:str = '', rename=True, upload_type='') -> str:
                     os.makedirs(file_folder)
                 url_fileanme = folder + '/' + filename
             file.save(os.path.join(file_folder,filename))
+            full_path = os.path.join(file_folder, filename)
+            from app.util.image_optimize import save_as_webp, should_convert_webp
+            if should_convert_webp(file.filename):
+                webp_path = save_as_webp(file, full_path)
+                url_fileanme = folder + '/' + os.path.basename(webp_path) if folder else os.path.basename(webp_path)
             from app.util.media_url import uploaded_file_url
             url_path = uploaded_file_url(url_fileanme)
         elif upload_type == 'aliyun-oss':

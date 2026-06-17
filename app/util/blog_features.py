@@ -17,7 +17,11 @@ def reading_minutes(text: str, wpm: int = 300) -> int:
 
 def get_related_articles(article, limit: int = 5) -> list:
     from app.model import Article, Tag
-    from sqlalchemy import or_
+    from app.util.search_index import find_similar_articles
+
+    similar = find_similar_articles(article, limit=limit)
+    if similar:
+        return similar
 
     tag_ids = [t.id for t in article.tags]
     q = Article.query.filter(

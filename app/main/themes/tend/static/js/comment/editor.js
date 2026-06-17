@@ -97,11 +97,11 @@ $(function() {
     $("#push-com").click(function() {
         var content = simplemde.value();
         if (content.length == 0) {
-            alert("评论内容不能为空！");
+            showToast("评论内容不能为空！", 'warn');
             return;
         }
         if (content.length > 1048) {
-            alert("评论字数(含空格)为：" + content.length + "，超过1048，请精简后再提交！");
+            showToast("评论字数(含空格)为：" + content.length + "，超过1048，请精简后再提交！", 'warn');
             return;
         }
 		var base_t = sessionStorage.getItem('base_t');
@@ -110,7 +110,7 @@ $(function() {
         if (base_t) {
             var tt = now_t - base_t;
             if (tt < 40000) {
-                alert('两次评论时间间隔必须大于40秒，还需等待' + (40 - parseInt(tt / 1000)) + '秒');
+                showToast('两次评论时间间隔必须大于40秒，还需等待' + (40 - parseInt(tt / 1000)) + '秒', 'warn');
                 return;
             } else {
                 sessionStorage.setItem('base_t', now_t);
@@ -140,7 +140,7 @@ $(function() {
 					sessionStorage.setItem('new_point', ret.id);
 					window.location.reload();
 				} else {
-					alert(ret.msg || '评论发表失败，请稍后再试');
+					showToast(ret.msg || '评论发表失败，请稍后再试', 'error');
 				}
             },
             error: function(xhr) {
@@ -149,7 +149,7 @@ $(function() {
                     var data = xhr.responseJSON;
                     if (data && data.msg) msg = data.msg;
                 } catch (e) {}
-                alert(msg);
+                showToast(msg, 'error');
             }
         });
     });

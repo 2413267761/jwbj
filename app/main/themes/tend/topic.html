@@ -1,0 +1,28 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}#{{ topic.name }} - {{ config.H3BLOG_TITLE }}{% endblock %}
+{% block content %}
+<div class="bp-card mb-3">
+    <div class="bp-card-body">
+        <h1 class="h4">#{{ topic.name }}</h1>
+        <p class="bp-hint mb-0">共 {{ topic.use_count or 0 }} 条关联内容</p>
+    </div>
+</div>
+{% if articles %}
+<div class="bp-card mb-3"><div class="bp-card-body">
+    <h2 class="h6">文章</h2>
+    <ul class="bp-widget-list">{% for a in articles %}<li><a href="{{ url_for('main.article', name=a.name) }}">{{ a.title }}</a></li>{% endfor %}</ul>
+</div></div>
+{% endif %}
+{% if lives %}
+<div class="bp-card mb-3"><div class="bp-card-body">
+    <h2 class="h6">生活分享</h2>
+    <ul class="bp-widget-list">{% for x in lives %}<li><a href="{{ url_for('main.life_detail', item_id=x.id) }}">{{ x.content|truncate(40) }}</a></li>{% endfor %}</ul>
+</div></div>
+{% endif %}
+{% if videos %}
+<div class="bp-card mb-3"><div class="bp-card-body">
+    <h2 class="h6">轻松时刻</h2>
+    <ul class="bp-widget-list">{% for x in videos %}<li><a href="{{ url_for('main.shorts_feed') }}?v={{ x.id }}">{{ x.title or '短视频' }}</a></li>{% endfor %}</ul>
+</div></div>
+{% endif %}
+{% endblock %}

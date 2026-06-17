@@ -8,7 +8,7 @@
     </div>
     <form class="bp-search" role="search" method="get" action="{{url_for('main.search')}}">
         <i class="fa fa-search"></i>
-        <input type="search" name="q" placeholder="搜索文章..." autocomplete="off" required value="{{request.values.get('q','')}}">
+        <input type="search" name="q" placeholder="{{ t('search_ph') }}" autocomplete="off" required value="{{request.values.get('q','')}}">
     </form>
     <div class="bp-header-actions">
         {% if current_user.is_authenticated %}
@@ -21,19 +21,23 @@
             </div>
         </div>
         {% else %}
-        <a class="bp-btn bp-btn-outline" href="{{url_for('main.regist')}}">注册</a>
-        <a class="bp-btn bp-btn-primary" href="{{url_for('main.login')}}?next={{request.path}}">登录</a>
+        <a class="bp-btn bp-btn-outline" href="{{url_for('main.regist')}}">{{ t('register') }}</a>
+        <a class="bp-btn bp-btn-primary" href="{{url_for('main.login')}}?next={{request.path}}">{{ t('login') }}</a>
         {% endif %}
         {% if current_user.is_authenticated %}
         <div class="bp-notify-wrap">
-            <button type="button" class="bp-btn-icon bp-header-notify" id="bp-notify-btn" title="通知">
+            <button type="button" class="bp-btn-icon bp-header-notify" id="bp-notify-btn" title="{{ t('notify') }}">
                 <i class="fa fa-bell-o"></i><span class="bp-notify-badge" id="bp-notify-badge"></span>
             </button>
             <div class="bp-notify-panel" id="bp-notify-panel" hidden></div>
         </div>
         {% endif %}
-        <button type="button" class="bp-btn-icon" id="bp-dark-toggle-header" title="暗色模式">
+        <button type="button" class="bp-btn-icon" id="bp-dark-toggle-header" title="{{ t('dark_mode') }}">
             <i class="fa fa-moon-o"></i>
         </button>
+        <div class="bp-lang-switch" role="group" aria-label="Language">
+            <a href="{{ url_for('main.set_locale', lang='zh') }}" class="bp-lang-btn{% if current_locale == 'zh' %} is-active{% endif %}">中</a>
+            <a href="{{ url_for('main.set_locale', lang='en') }}" class="bp-lang-btn{% if current_locale == 'en' %} is-active{% endif %}">EN</a>
+        </div>
     </div>
 </header>

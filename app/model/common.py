@@ -272,6 +272,12 @@ class Member(BaseUser):
     name = db.Column(db.String(64), nullable=False, default='', comment='姓名')
     user_type = db.Column(db.String(64), default='member', comment='member=普通会员 vip=VIP会员')
     vip_deadline = db.Column(db.DateTime, default=None, comment='VIP到期时间')
+    points = db.Column(db.Integer, default=0, comment='积分')
+    level = db.Column(db.Integer, default=1, comment='等级')
+    referral_code = db.Column(db.String(32), index=True, default=None, nullable=True, comment='邀请码')
+    email_notify = db.Column(db.Integer, default=1, comment='1开启邮件通知')
+    locale = db.Column(db.String(8), default='zh', comment='语言 zh/en')
+    font_scale = db.Column(db.Integer, default=100, comment='字体缩放百分比')
     org_id = db.Column(db.Integer, db.ForeignKey('org.id'))
     org = relationship('Org')
 

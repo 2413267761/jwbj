@@ -15,8 +15,18 @@
             <div class="bp-comment-time">{{reply.timestamp.strftime('%Y年%m月%d日 %H:%M') if reply.timestamp else ''}}</div>
         </div>
         {% if current_user.is_authenticated %}
+        <button type="button" class="bp-debate-vote-btn{% if debate_vote_ids and reply.id in debate_vote_ids %} is-active{% endif %}"
+                data-reply-id="{{reply.id}}" aria-label="{{ t('vote') }}">
+            <i class="fa fa-thumbs-o-up"></i>
+            <span class="bp-debate-vote-count">{{ reply.upvote_count or 0 }}</span>
+        </button>
         <a class="bp-comment-reply-btn debate-rep-btn" href="#debate-write"
            data-repid="{{reply.id}}" data-repuser="{{reply.user.username if reply.user else ''}}">回复</a>
+        {% else %}
+        <span class="bp-debate-vote-btn bp-debate-vote-readonly" aria-hidden="true">
+            <i class="fa fa-thumbs-o-up"></i>
+            <span class="bp-debate-vote-count">{{ reply.upvote_count or 0 }}</span>
+        </span>
         {% endif %}
     </div>
     <div class="bp-comment-body">{{reply.content|safe}}</div>

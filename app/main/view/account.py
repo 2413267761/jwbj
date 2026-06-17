@@ -162,7 +162,13 @@ def vip_pay():
         }
         return R.success(result)
     prices = VipPrice.query.all()
-    return render_template(build_template_path(tpl_profix + 'vip_pay.html'), prices = prices)
+    from app.util.enhance_services import get_vip_auto_renew
+    auto_renew = get_vip_auto_renew(current_user.id)
+    return render_template(
+        build_template_path(tpl_profix + 'vip_pay.html'),
+        prices=prices,
+        auto_renew=auto_renew,
+    )
 
 
 

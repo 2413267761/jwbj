@@ -46,6 +46,8 @@ def create_app(config_name=None, app_mode=None):
     register_request_handlers(app)
     register_template_filter(app)
     register_template_global(app)
+    from app.util.i18n import init_i18n
+    init_i18n(app)
 
     return app
 
@@ -284,3 +286,12 @@ def register_commands(app):
         ).order_by(Article.publish_time.desc()).limit(limit).all()
         result = push_article_urls(articles)
         click.echo(result)
+
+    @app.cli.command('vip-renew-remind')
+    @click.option('--days', default=7, help='到期前天数')
+    def vip_renew_remind(days):
+        """VIP 到期邮件提醒"""
+        from app.util.enhance_services import send_vip_renew_reminders
+        n = send_vip_renew_reminders(days_ahead=days)
+        db.session.commit()
+        click.echo(f'已发送 {n} 封 VIP 续费提醒')

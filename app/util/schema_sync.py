@@ -27,16 +27,27 @@ _LIFE_SHARE_COLS = {
     'comment_count': 'INT DEFAULT 0',
 }
 
+_DEBATE_REPLY_COLS = {
+    'upvote_count': 'INT DEFAULT 0',
+}
+
 _MEMBER_COLS = {
     'email': "VARCHAR(64) DEFAULT ''",
     'user_type': "VARCHAR(64) DEFAULT 'member'",
     'vip_deadline': 'DATETIME DEFAULT NULL',
+    'points': 'INT DEFAULT 0',
+    'level': 'INT DEFAULT 1',
+    'referral_code': 'VARCHAR(32) DEFAULT NULL',
+    'email_notify': 'INT DEFAULT 1',
+    'locale': "VARCHAR(8) DEFAULT 'zh'",
+    'font_scale': 'INT DEFAULT 100',
 }
 
 
 def sync_feature_schema():
     """创建新表并补齐扩展字段"""
     from app.model import extras  # noqa: F401
+    from app.model import enhance  # noqa: F401
 
     db.create_all()
     insp = inspect(db.engine)
@@ -60,4 +71,9 @@ def sync_feature_schema():
         for name, ddl in _MEMBER_COLS.items():
             if name not in existing:
                 db.session.execute(text(f'ALTER TABLE member ADD COLUMN {name} {ddl}'))
+    if insp.has_table('cms_debate_reply'):
+        existing = {c['name'] for c in insp.get_columns('cms_debate_reply')}
+        for name, ddl in _DEBATE_REPLY_COLS.items():
+            if name not in existing:
+                db.session.execute(text(f'ALTER TABLE cms_debate_reply ADD COLUMN {name} {ddl}'))
     db.session.commit()

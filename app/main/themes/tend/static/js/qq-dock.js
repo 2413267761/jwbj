@@ -321,7 +321,7 @@
 
     function respondRequest(id, action) {
         if (!id) {
-            alert('申请记录无效');
+            showToast('申请记录无效', 'warn');
             return;
         }
         $.ajax({
@@ -338,11 +338,11 @@
                     var q = document.getElementById('bp-qq-add-search');
                     if (q && q.value.trim()) searchUsers(q.value.trim());
                 } else {
-                    alert(res.msg || '操作失败');
+                    showToast(res.msg || '操作失败', 'error');
                 }
             },
             error: function () {
-                alert('操作失败，请刷新后重试');
+                showToast('操作失败，请刷新后重试', 'error');
             }
         });
     }
@@ -415,7 +415,7 @@
                 if (res.code === 1) {
                     searchUsers(document.getElementById('bp-qq-add-search').value);
                 } else {
-                    alert(res.msg || '发送失败');
+                    showToast(res.msg || '发送失败', 'error');
                 }
             }
         });
@@ -426,7 +426,7 @@
             if (res.code !== 1) return;
             friends = res.items || [];
             if (!friends.length) {
-                alert('请先添加好友再创建群聊');
+                showToast('请先添加好友再创建群聊', 'warn');
                 return;
             }
             var box = document.getElementById('bp-qq-group-members');
@@ -462,7 +462,7 @@
                         openChat('group', res.group_id, { id: res.group_id, name: name, avatar: '' });
                     }
                 } else {
-                    alert(res.msg || '创建失败');
+                    showToast(res.msg || '创建失败', 'error');
                 }
             }
         });
@@ -567,7 +567,7 @@
                     input.value = '';
                     loadMessages();
                 } else {
-                    alert(res.msg || '发送失败');
+                    showToast(res.msg || '发送失败', 'error');
                 }
             }
         });

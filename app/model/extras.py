@@ -183,6 +183,7 @@ class DebateReply(db.Model):
     user = db.relationship('Member', backref=db.backref('debate_replies', lazy='dynamic'), lazy=True)
     content = db.Column(db.String(2048), default='')
     status = db.Column(db.Integer, default=1, comment='0待审 1通过 2拒绝')
+    upvote_count = db.Column(db.Integer, default=0, comment='赞同数')
     reply_id = db.Column(db.Integer, db.ForeignKey('cms_debate_reply.id'), default=None, comment='回复的评论id')
     replies = db.relationship('DebateReply', back_populates='parent_reply')
     parent_reply = db.relationship('DebateReply', back_populates='replies', remote_side=[id])

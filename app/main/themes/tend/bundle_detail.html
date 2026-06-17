@@ -1,0 +1,107 @@
+{% extends 'tend/common/base.html' %}
+{% import "tend/macros/_breadcrumb.html" as crumb_macros %}
+
+{% block title %}{{ bundle.title }} - {{ config.H3BLOG_TITLE }}{% endblock %}
+
+{% block content %}
+<div class="bp-feature-page">
+{{ crumb_macros.breadcrumb([
+    {'label': category.title if category else '专题', 'url': url_for('main.category', name=category.name) if category else '#'},
+    {'label': bundle.title}
+]) }}
+
+<article class="bp-article-detail">
+    <h1>{{ bundle.title }}</h1>
+    <p class="bp-page-desc">
+        {% if category %}{{ category.title }} · {% endif %}
+        {{ articles|length }} 篇文章 · ¥{{ '%.2f'|format(bundle.price or 0) }}
+    </p>
+
+    {% if purchased %}
+    <div class="bp-info-banner"><i class="fa fa-check-circle"></i> 您已购买，可阅读下列全部文章</div>
+    {% elif current_user.is_authenticated %}
+    <button type="button" class="bp-btn bp-btn-primary" id="bundle-pay-btn" data-bundle-id="{{ bundle.id }}">
+        <i class="fa fa-shopping-cart"></i> 购买专题 ¥{{ '%.2f'|format(bundle.price or 0) }}
+    </button>
+    {% else %}
+    <p class="bp-hint"><a href="{{ url_for('main.login', next=request.path) }}">登录</a> 后购买</p>
+    {% endif %}
+
+    <ul class="bp-bundle-article-list" style="margin-top:24px;list-style:none;padding:0;">
+        {% for a in articles %}
+        <li style="padding:10px 0;border-bottom:1px solid var(--bp-border);">
+            {% if purchased or not bundle.price %}
+            <a href="{{ url_for('main.article', name=a.name) }}">{{ a.title }}</a>
+            {% else %}
+            <span>{{ a.title }}</span>
+            <span class="bp-tag" style="margin-left:8px;">购买后解锁</span>
+            {% endif %}
+        </li>
+        {% else %}
+        <li class="bp-hint">暂无文章</li>
+        {% endfor %}
+    </ul>
+</article>
+</div>
+
+<div id="modal-bundle-pay" class="modal fade" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">支付宝扫码支付</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body text-center">
+                <div id="bundle-qrcode" style="width:256px;height:256px;margin:0 auto;"></div>
+                <p id="bundle-pay-status" class="bp-hint" style="margin-top:12px;">正在加载二维码…</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+{{ super() }}
+<script src="{{ url_for('main.static', filename='js/qrcode.js') }}"></script>
+<script>
+(function () {
+    var btn = document.getElementById('bundle-pay-btn');
+    if (!btn) return;
+    var csrf = document.querySelector('meta[name="csrf-token"]');
+    var token = csrf ? csrf.getAttribute('content') : '';
+    var qrcode = new QRCode('bundle-qrcode', { width: 256, height: 256, correctLevel: QRCode.CorrectLevel.H });
+    var orderNo = null, timer = null;
+
+    btn.addEventListener('click', function () {
+        var bundleId = btn.getAttribute('data-bundle-id');
+        fetch('/bundle/' + bundleId + '/pay/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+            body: '{}',
+        }).then(function (r) { return r.json(); }).then(function (res) {
+            if (res.code !== 1) { showToast(res.msg || '下单失败', 'error'); return; }
+            orderNo = res.data.out_trade_no;
+            qrcode.clear();
+            qrcode.makeCode(res.data.qrcode_url);
+            $('#modal-bundle-pay').modal('show');
+            clearInterval(timer);
+            timer = setInterval(checkPay, 2000);
+        });
+    });
+
+    function checkPay() {
+        if (!orderNo) return;
+        var fd = new FormData();
+        fd.append('order_no', orderNo);
+        fetch('/is_pay/', { method: 'POST', body: fd, headers: { 'X-CSRFToken': token } })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res.code === 0) {
+                    clearInterval(timer);
+                    location.reload();
+                }
+            });
+    }
+})();
+</script>
+{% endblock %}

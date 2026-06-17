@@ -134,28 +134,10 @@ def search():
     sort = request.args.get('sort', 'time')
     category_name = request.args.get('category', '').strip()
 
-    query = Article.query.filter(
-        Article.state == 1, Article.deleted == 0,
-    )
-    if kw:
-        query = query.filter(or_(
-            Article.title.like(f'%{kw}%'),
-            Article.summary.like(f'%{kw}%'),
-            Article.content_html.like(f'%{kw}%'),
-        ))
-    if category_name:
-        cat = Category.query.filter_by(name=category_name, deleted=0).first()
-        if cat:
-            query = query.filter(Article.category_id.in_(cat._children_ids()))
-    if sort == 'views':
-        query = query.order_by(Article.vc.desc(), Article.publish_time.desc())
-    else:
-        query = query.order_by(Article.publish_time.desc())
-
-    pagelist = query.paginate(
-        page=page,
+    from app.util.enhance_services import search_articles_weighted
+    pagelist = search_articles_weighted(
+        kw, category_name=category_name, sort=sort, page=page,
         per_page=current_app.config['H3BLOG_POST_PER_PAGE'],
-        error_out=False,
     )
     ai_search_tip = None
     if page == 1 and kw:
@@ -357,7 +339,9 @@ def alipay_nofity():
                     else:
                         member.user_type = 'vip'
                         member.vip_deadline = datetime.now() + timedelta(days=days)
-            pass
+                elif log.action_type == '专题打包':
+                    pass
+            db.session.commit()
         return 'success'
 
     print('验证签名失败')

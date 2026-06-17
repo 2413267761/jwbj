@@ -1,0 +1,20 @@
+{
+  "search_ph": "搜索文章...",
+  "continue_reading": "继续阅读",
+  "comments": "评论",
+  "login": "登录",
+  "register": "注册",
+  "home": "首页",
+  "archives": "归档",
+  "hot_articles": "热门文章",
+  "site_stats": "站点数据",
+  "post_comment": "发表评论",
+  "dark_mode": "暗色模式",
+  "light_mode": "亮色模式",
+  "learning_path": "学习路径",
+  "related": "相关推荐",
+  "vote": "赞同",
+  "notify": "通知",
+  "language": "语言",
+  "vip_renew_remind": "您的 VIP 即将到期，请及时续费"
+}

@@ -1,0 +1,23 @@
+{% extends 'tend/common/base.html' %}
+{% block title %}{{ profile_user.username }} 的主页 - {{ config.H3BLOG_TITLE }}{% endblock %}
+{% block content %}
+<div class="bp-card">
+    <div class="bp-card-body">
+        <div class="d-flex align-items-center gap-3 mb-3">
+            <img class="bp-comment-avatar" src="{{ profile_user.avatar or url_for('main.static', filename='img/avatar.png') }}" alt="">
+            <div>
+                <h1 class="h4 mb-1">{{ profile_user.username }}</h1>
+                <p class="mb-0 bp-hint">Lv.{{ level }} · 积分 {{ points }} · 收藏 {{ fav_count }}</p>
+            </div>
+        </div>
+        <h2 class="h6">最近文章</h2>
+        <ul class="bp-widget-list">
+            {% for a in articles %}
+            <li><a href="{{ url_for('main.article', name=a.name) }}">{{ a.title }}</a></li>
+            {% else %}
+            <li class="bp-hint">暂无公开文章</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

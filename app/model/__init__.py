@@ -6,3 +6,9 @@ from app.model.extras import (
     DebateTopic, DebateReply, LifeShare, LifeShareLike, LifeShareComment,
     ShortVideo, ShortVideoLike, ShortVideoComment, ShortVideoDanmaku,
 )
+from app.model.enhance import (
+    ArticleReadProgress, MemberPointsLog, Hashtag, HashtagLink, DebateReplyVote,
+    Coupon, CouponRedemption, ReferralRecord, AiResponseCache, EditorAutosave,
+    CategoryEmailSubscription, AuditEvent, ArticleSearchIndex, CategoryBundle,
+    VipAutoRenew,
+)

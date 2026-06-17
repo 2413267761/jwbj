@@ -129,7 +129,11 @@ $(document).ready(function(){
 			label.remove();
 		},
 		submitHandler:function(form){
-			alert("保存成功!");
+			if (window.layer && layer.msg) {
+				layer.msg('保存成功!', { icon: 1, time: 2000 });
+			} else if (window.$ && $.modal && $.modal.msgSuccess) {
+				$.modal.msgSuccess('保存成功!');
+			}
 		}
 	});
 	

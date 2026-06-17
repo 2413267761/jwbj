@@ -149,6 +149,9 @@ def add():
         if o.name == '':
             o.name = o.id
             db.session.commit()
+        from app.util.search_index import sync_article_index
+        sync_article_index(o)
+        db.session.commit()
         return R.success(msg='成功')
     category = None
     category_id = request.args.get('category_id', type=int)
@@ -205,6 +208,9 @@ def edit():
             t = Tag.add(tag)
             if t not in o.tags:
                 o.tags.append(t)
+        from app.util.search_index import sync_article_index
+        sync_article_index(o)
+        db.session.commit()
         return R.success()
 
     id = request.args.get('id', 0, type=int)
@@ -290,7 +296,13 @@ def remove():
     """
     ids = request.values.get('ids', type=str)
     ids = [int(i) for i in ids.split(',')]
-    Article.query.filter(Article.id.in_(ids)).update({'deleted': 1})
+    for aid in ids:
+        o = Article.query.get(aid)
+        if o:
+            o.deleted = 1
+            from app.util.search_index import sync_article_index
+            sync_article_index(o)
+    db.session.commit()
     return R.success()
 
 

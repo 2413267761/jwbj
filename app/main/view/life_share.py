@@ -165,6 +165,9 @@ def life_create():
         create_by=current_user.id,
     )
     db.session.add(item)
+    db.session.flush()
+    from app.util.enhance_services import sync_hashtags_from_text
+    sync_hashtags_from_text(content, 'life_share', item.id)
     db.session.commit()
     return R.success({'id': item.id, 'url': url_for('main.life_detail', item_id=item.id)})
 
@@ -258,6 +261,9 @@ def life_comment(item_id):
         content=content,
     )
     db.session.add(comment)
+    db.session.flush()
+    from app.util.enhance_services import sync_hashtags_from_text
+    sync_hashtags_from_text(content, 'life_comment', comment.id)
     item.comment_count = (item.comment_count or 0) + 1
     notify_if(
         item.create_by,

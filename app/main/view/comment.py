@@ -173,7 +173,13 @@ def comment_add():
     if parent_user_id or (not parent_user_id and not moderate and article.create_by):
         db.session.commit()
 
-
+    from app.util.enhance_services import add_points, sync_hashtags_from_text
+    from app.util.notify import notify_mentions
+    if not moderate:
+        add_points(current_user.id, 2, 'comment', 'article', article_id, '发表评论')
+        sync_hashtags_from_text(content_md, 'article', article_id)
+        notify_mentions(content_md, current_user.id, '有人在评论中提到了你', article_link)
+        db.session.commit()
 
     if moderate:
 

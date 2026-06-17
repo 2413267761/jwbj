@@ -16,7 +16,6 @@
     <meta name="renderer" content="webkit">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <style>label.error { position: inherit; }</style>
-    <script>if(window.top!==window.self){alert('未登录或登录超时。请重新登录');window.top.location=window.location};</script>
 </head>
 <body class="signin bp-admin-login">
     <button type="button" class="bp-admin-login-dark-toggle" data-bp-admin-dark-toggle title="暗色模式" aria-label="暗色模式"><i class="fa fa-moon-o"></i></button>
@@ -61,6 +60,8 @@
 <script src="{{url_for('admin.static',filename='ajax/libs/validate/jquery.validate.min.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/validate/messages_zh.min.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ajax/libs/layer/layer.min.js')}}"></script>
+<script src="{{url_for('admin.static',filename='js/admin-bp-ui.js')}}?v=20250619"></script>
+<script>if(window.top!==window.self){alert('未登录或登录超时。请重新登录');window.top.location=window.location}</script>
 <script src="{{url_for('admin.static',filename='ajax/libs/blockUI/jquery.blockUI.js')}}"></script>
 <script src="{{url_for('admin.static',filename='ruoyi/js/ry-ui.js')}}?v=4.6.0"></script>
 <script src="{{url_for('admin.static',filename='ruoyi/login.js')}}"></script>

@@ -44,7 +44,7 @@
             }).then(function (r) { return r.json(); }).then(function (res) {
                 commentBtn.disabled = false;
                 if (res.code !== 0) {
-                    alert(res.msg || '评论失败');
+                    showToast(res.msg || '评论失败', 'error');
                     return;
                 }
                 if (input) input.value = '';

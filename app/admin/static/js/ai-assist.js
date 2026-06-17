@@ -181,6 +181,11 @@
     }
 
     function showMsg(msg, isError) {
+        var ly = window.layer || (window.parent && window.parent.layer);
+        if (ly && ly.msg) {
+            ly.msg(msg, { icon: isError ? 2 : 1, time: 2500 });
+            return;
+        }
         if (window.$ && $.modal) {
             if (isError && $.modal.alertWarning) {
                 $.modal.alertWarning(msg);
@@ -188,11 +193,7 @@
                 $.modal.alert(msg);
             } else if ($.modal.msgError) {
                 $.modal.msgError(msg);
-            } else {
-                alert(msg);
             }
-        } else {
-            alert(msg);
         }
     }
 

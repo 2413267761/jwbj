@@ -69,6 +69,14 @@ class BaseConfig(object):
     H3BLOG_DEBATE_MODERATE = _parse_bool(os.getenv('H3BLOG_DEBATE_MODERATE'), False)
     H3BLOG_LIFE_SHARE = _parse_bool(os.getenv('H3BLOG_LIFE_SHARE'), True)
     H3BLOG_SHORT_VIDEO = _parse_bool(os.getenv('H3BLOG_SHORT_VIDEO'), True)
+    H3BLOG_NOTIFY_EMAIL = _parse_bool(os.getenv('H3BLOG_NOTIFY_EMAIL'), True)
+    H3BLOG_REFERRAL_POINTS = int(os.getenv('H3BLOG_REFERRAL_POINTS', '50'))
+    H3BLOG_POINTS_ENABLED = _parse_bool(os.getenv('H3BLOG_POINTS_ENABLED'), True)
+    H3BLOG_PWA_ENABLED = _parse_bool(os.getenv('H3BLOG_PWA_ENABLED'), True)
+    H3BLOG_WEBP_UPLOAD = _parse_bool(os.getenv('H3BLOG_WEBP_UPLOAD'), True)
+    MEILISEARCH_URL = os.getenv('MEILISEARCH_URL', '')
+    MEILISEARCH_API_KEY = os.getenv('MEILISEARCH_API_KEY', '')
+    MEILISEARCH_INDEX = os.getenv('MEILISEARCH_INDEX', 'articles')
     H3BLOG_EDITOR = os.getenv('H3BLOG_EDITOR', 'markdown') # 默认编辑器
     H3BLOG_TEMPLATE = os.getenv('H3BLOG_TEMPLATE', 'tend') # 前端模板
 
@@ -173,6 +181,7 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     CACHE_TYPE = 'SimpleCache'
     CACHE_OPTIONS = {}
+    H3BLOG_NOTIFY_EMAIL = False
 
 
 class ProductionConfig(BaseConfig):

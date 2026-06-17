@@ -89,7 +89,7 @@
     if (loadUrlBtn) {
         loadUrlBtn.addEventListener('click', function () {
             var url = (document.getElementById('ark-vision-url').value || '').trim();
-            if (!url) { alert('请输入图片链接'); return; }
+            if (!url) { showToast('请输入图片链接', 'warn'); return; }
             visionData = '';
             showVision(url, '');
             visionData = url;
@@ -149,7 +149,7 @@
                 } else if (urlInput) {
                     payload.image_url = urlInput;
                 } else {
-                    alert('请上传图片或填写链接');
+                    showToast('请上传图片或填写链接', 'warn');
                     btn.disabled = false;
                     return;
                 }
@@ -165,7 +165,7 @@
             if (action === 'image') {
                 var outImg = document.getElementById('ark-image-result');
                 var prompt = (document.getElementById('ark-image-prompt').value || '').trim();
-                if (!prompt) { alert('请输入描述'); btn.disabled = false; return; }
+                if (!prompt) { showToast('请输入描述', 'warn'); btn.disabled = false; return; }
                 setResult(outImg, loading());
                 post('/ai-studio/image/', {
                     prompt: prompt,
@@ -184,7 +184,7 @@
             if (action === 'video') {
                 var outVid = document.getElementById('ark-video-result');
                 var vprompt = (document.getElementById('ark-video-prompt').value || '').trim();
-                if (!vprompt) { alert('请输入视频描述'); btn.disabled = false; return; }
+                if (!vprompt) { showToast('请输入视频描述', 'warn'); btn.disabled = false; return; }
                 var refs = [];
                 var img1 = (document.getElementById('ark-ref-img1').value || '').trim();
                 var img2 = (document.getElementById('ark-ref-img2').value || '').trim();

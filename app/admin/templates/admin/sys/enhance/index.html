@@ -1,0 +1,70 @@
+{% extends 'admin/common/base.html' %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="ibox">
+                <div class="ibox-title"><h5>扩展工具</h5></div>
+                <div class="ibox-content">
+                    <h4>数据库备份</h4>
+                    <form method="post" action="{{ url_for('admin.sys.enhance_backup') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button class="btn btn-primary btn-sm" type="submit">一键备份 SQLite</button>
+                    </form>
+                    <hr>
+                    <h4>定时任务（CLI）</h4>
+                    <ul>{% for t in tasks %}<li><code>{{ t.cmd }}</code> — {{ t.desc }}</li>{% endfor %}</ul>
+                    <hr>
+                    <h4>创建优惠券</h4>
+                    <form method="post" action="{{ url_for('admin.sys.enhance_coupon_add') }}" class="form-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input class="form-control input-sm m-r-xs" name="code" placeholder="CODE" required>
+                        <input class="form-control input-sm m-r-xs" name="title" placeholder="标题">
+                        <select class="form-control input-sm m-r-xs" name="discount_type">
+                            <option value="vip_days">VIP天数</option>
+                            <option value="points">积分</option>
+                        </select>
+                        <input class="form-control input-sm m-r-xs" name="discount_value" type="number" value="7" min="1">
+                        <button class="btn btn-success btn-sm" type="submit">创建</button>
+                    </form>
+                    <table class="table table-striped m-t-sm">
+                        <thead><tr><th>码</th><th>标题</th><th>类型</th><th>值</th><th>已用</th></tr></thead>
+                        <tbody>{% for c in coupons %}<tr>
+                            <td>{{ c.code }}</td><td>{{ c.title }}</td><td>{{ c.discount_type }}</td>
+                            <td>{{ c.discount_value }}</td><td>{{ c.used_count }}/{{ c.max_uses or '∞' }}</td>
+                        </tr>{% else %}<tr><td colspan="5">暂无</td></tr>{% endfor %}</tbody>
+                    </table>
+                    <hr>
+                    <h4>专题打包</h4>
+                    <form method="post" action="{{ url_for('admin.sys.enhance_bundle_add') }}" class="form-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input class="form-control input-sm m-r-xs" name="title" placeholder="专题标题" required>
+                        <input class="form-control input-sm m-r-xs" name="category_id" type="number" placeholder="栏目ID" required>
+                        <input class="form-control input-sm m-r-xs" name="price" type="number" step="0.01" placeholder="价格" value="9.9">
+                        <input class="form-control input-sm m-r-xs" name="article_ids" placeholder="文章ID,逗号分隔" style="min-width:180px;">
+                        <button class="btn btn-success btn-sm" type="submit">创建</button>
+                    </form>
+                    <table class="table table-striped m-t-sm">
+                        <thead><tr><th>标题</th><th>栏目</th><th>价格</th><th>前台链接</th></tr></thead>
+                        <tbody>{% for b in bundles %}<tr>
+                            <td>{{ b.title }}</td><td>{{ b.category_id }}</td><td>¥{{ b.price }}</td>
+                            <td><a href="/bundle/{{ b.id }}/" target="_blank">/bundle/{{ b.id }}/</a></td>
+                        </tr>{% else %}<tr><td colspan="4">暂无</td></tr>{% endfor %}</tbody>
+                    </table>
+                    <hr>
+                    <h4>审计日志（最近 50 条）</h4>
+                    <table class="table table-condensed">
+                        <thead><tr><th>时间</th><th>动作</th><th>目标</th><th>详情</th></tr></thead>
+                        <tbody>{% for a in audits %}<tr>
+                            <td>{{ a.ctime.strftime('%m-%d %H:%M') if a.ctime else '' }}</td>
+                            <td>{{ a.action }}</td>
+                            <td>{{ a.target_type }}#{{ a.target_id }}</td>
+                            <td>{{ a.detail|truncate(60) }}</td>
+                        </tr>{% else %}<tr><td colspan="4">暂无</td></tr>{% endfor %}</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

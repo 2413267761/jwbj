@@ -133,6 +133,16 @@ def debate_create():
     return R.success({'id': topic.id, 'url': url_for('main.debate_detail', topic_id=topic.id)})
 
 
+def _collect_reply_ids(replies):
+    ids = []
+    for r in replies:
+        ids.append(r.id)
+        children = getattr(r, 'replies', None)
+        if children:
+            ids.extend(_collect_reply_ids(children))
+    return ids
+
+
 @main_bp.route('/debate/<int:topic_id>/')
 def debate_detail(topic_id):
     if not _debate_enabled():
@@ -145,6 +155,12 @@ def debate_detail(topic_id):
     topic.vc = (topic.vc or 0) + 1
     db.session.commit()
     replies = _visible_replies(topic).all()
+    debate_vote_ids = set()
+    if current_user.is_authenticated and replies:
+        from app.util.enhance_services import get_debate_vote_reply_ids
+        debate_vote_ids = get_debate_vote_reply_ids(
+            current_user.id, _collect_reply_ids(replies),
+        )
     is_owner = (
         current_user.is_authenticated
         and topic.create_by == current_user.id
@@ -155,6 +171,7 @@ def debate_detail(topic_id):
         replies=replies,
         reply_moderate=_reply_moderate(),
         is_owner=is_owner,
+        debate_vote_ids=debate_vote_ids,
     )
 
 
@@ -237,7 +254,7 @@ def debate_reply(topic_id):
     })
 
 
-def _reply_html(reply, parent=None):
+def _reply_html(reply, parent=None, voted=False):
     """生成单条回复 HTML 片段（供 AJAX 追加）"""
     user = reply.user
     username = user.username if user else '用户'
@@ -249,6 +266,14 @@ def _reply_html(reply, parent=None):
             f'<span style="color:var(--bp-text-muted);font-weight:400;font-size:12px;">'
             f'回复 @{parent_name}</span>'
         )
+    vote_cls = ' is-active' if voted else ''
+    upvotes = reply.upvote_count or 0
+    vote_btn = (
+        f'<button type="button" class="bp-debate-vote-btn{vote_cls}" '
+        f'data-reply-id="{reply.id}" aria-label="赞同">'
+        f'<i class="fa fa-thumbs-o-up"></i> <span class="bp-debate-vote-count">{upvotes}</span>'
+        f'</button>'
+    )
     return (
         f'<div class="bp-comment-item" id="debate-reply-{reply.id}">'
         f'<div class="bp-comment-head">'
@@ -257,6 +282,7 @@ def _reply_html(reply, parent=None):
         f'<div class="bp-comment-user">{username} {parent_line}</div>'
         f'<div class="bp-comment-time">{time_str}</div>'
         f'</div>'
+        f'{vote_btn}'
         f'<a class="bp-comment-reply-btn debate-rep-btn" href="#debate-write" '
         f'data-repid="{reply.id}" data-repuser="{username}">回复</a>'
         f'</div>'

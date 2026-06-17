@@ -15,4 +15,4 @@ def change_static_folder(blueprint: Blueprint,template_path: str = None):
 
 # 在末尾导入相关模块，是为了避免循环导入依赖，因为在下面的模块中还要导入蓝本main
 from . import errors
-from .view import account, index, login, tool, ai_chat, ark_studio, comment, features, submission, debate, life_share, short_video, games, social
+from .view import account, index, login, tool, ai_chat, ark_studio, comment, features, submission, debate, life_share, short_video, games, social, enhance

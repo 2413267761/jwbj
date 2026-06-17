@@ -1,0 +1,29 @@
+{% extends 'tend/account/common/base.html' %}
+{% block title %}邀请好友 - {{ config.H3BLOG_TITLE }}{% endblock %}
+{% block contents %}
+<div class="bp-card">
+    <div class="bp-card-body">
+        <h1 class="h5">邀请好友</h1>
+        <p class="bp-hint">分享链接，好友注册后双方均可获得积分奖励。</p>
+        <div class="bp-form-row">
+            <label>邀请码</label>
+            <input class="bp-form-control" readonly value="{{ referral_code }}">
+        </div>
+        <div class="bp-form-row">
+            <label>邀请链接</label>
+            <input class="bp-form-control" readonly value="{{ invite_url }}" id="invite-url">
+        </div>
+        <button type="button" class="bp-btn bp-btn-primary" id="copy-invite-btn">复制链接</button>
+    </div>
+</div>
+{% endblock %}
+{% block js %}
+{{ super() }}
+<script>
+document.getElementById('copy-invite-btn').addEventListener('click', function () {
+    navigator.clipboard.writeText(document.getElementById('invite-url').value).then(function () {
+        showToast('已复制', 'success');
+    });
+});
+</script>
+{% endblock %}

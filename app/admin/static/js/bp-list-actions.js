@@ -27,8 +27,6 @@
         var ly = getLayer();
         if (ly && ly.msg) {
             ly.msg(msg, { icon: icon || 1, time: 1500 });
-        } else {
-            alert(msg);
         }
     }
 
@@ -36,8 +34,6 @@
         var ly = getLayer();
         if (ly && ly.alert) {
             ly.alert(msg, { icon: icon || 0, title: '系统提示', btn: ['确认'] });
-        } else {
-            alert(msg);
         }
     }
 

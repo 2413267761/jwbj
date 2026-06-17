@@ -18,6 +18,10 @@
     </p>
     {% if current_user.user_type == 'vip' %}
     <p class="bp-hint">到期时间：{{current_user.vip_deadline}}</p>
+    <label class="bp-hint" style="display:inline-flex;align-items:center;gap:8px;margin-top:8px;">
+        <input type="checkbox" id="vip-auto-renew" {% if auto_renew and auto_renew.enabled %}checked{% endif %}>
+        到期前邮件提醒续费
+    </label>
     {% endif %}
 </div>
 
@@ -129,6 +133,21 @@
                     });
                 }
             }
+        });
+    }
+
+    var autoRenewEl = document.getElementById('vip-auto-renew');
+    if (autoRenewEl) {
+        autoRenewEl.addEventListener('change', function () {
+            var csrf = document.querySelector('meta[name="csrf-token"]');
+            fetch('/api/vip-auto-renew/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrf ? csrf.getAttribute('content') : '',
+                },
+                body: JSON.stringify({ enabled: autoRenewEl.checked }),
+            });
         });
     }
 </script>

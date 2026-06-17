@@ -69,7 +69,7 @@
                 headers: { 'X-CSRFToken': csrf ? csrf.getAttribute('content') : '' },
             }).then(function (r) { return r.json(); }).then(function (res) {
                 if (res.code === 0) {
-                    alert(res.msg || '请先登录');
+                    showToast(res.msg || '请先登录', 'warn');
                     return;
                 }
                 var icon = btn.querySelector('i');

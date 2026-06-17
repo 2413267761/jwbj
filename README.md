@@ -223,5 +223,5 @@ MIT License — 详见仓库根目录 `LICENSE`。
 
 ## 交流与反馈
 
-- 提交 Issue：https://gitee.com/pojoin/h3blog/issues  
+- 提交 Issue：https://gitee.com/fghhjkkjhgddg/jwbj.git 
 - 欢迎 Star、Fork 与 Pull Request
